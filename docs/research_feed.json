@@ -1,17 +1,152 @@
 {
   "meta": {
-    "generated_at": "Pending first run",
-    "mode": "init",
+    "generated_at": "2026-12-30 20:30 IST",
+    "mode": "morning",
     "watchlist_count": 0,
     "mapped_bse_count": 0,
     "high_signal_count": 0,
     "health": {
       "status": "EMPTY_WATCHLIST",
-      "message": "Watchlist is empty. Open the Watchlist tab to add stocks or bulk upload a CSV/XLSX file.",
-      "sources": {}
+      "message": "Watchlist is empty. Use the Watchlist tab to add stocks or bulk upload a CSV/XLSX file.",
+      "sources": {
+        "bse_announcements": "EMPTY_WATCHLIST",
+        "bse_actions": "EMPTY_WATCHLIST",
+        "bse_results": "EMPTY_WATCHLIST",
+        "bse_notices": "EMPTY_WATCHLIST",
+        "global_macro": "OK",
+        "broker_news": "EMPTY_WATCHLIST",
+        "youtube": "NOT_CONFIGURED"
+      }
     }
   },
-  "global_macro": [],
+  "global_macro": [
+    {
+      "region": "US",
+      "name": "S&P 500",
+      "ticker": "^GSPC",
+      "last": 7392.05,
+      "chg_1d": -0.02,
+      "chg_5d": 1.01,
+      "date": "2026-12-30"
+    },
+    {
+      "region": "US",
+      "name": "Nasdaq Comp",
+      "ticker": "^IXIC",
+      "last": 24973.39,
+      "chg_1d": 0.15,
+      "chg_5d": 0.92,
+      "date": "2026-12-30"
+    },
+    {
+      "region": "EU",
+      "name": "Euro Stoxx 50",
+      "ticker": "^STOXX50E",
+      "last": 6313.84,
+      "chg_1d": 0.27,
+      "chg_5d": 2.49,
+      "date": "2026-12-30"
+    },
+    {
+      "region": "EU",
+      "name": "DAX (Germany)",
+      "ticker": "^GDAXI",
+      "last": 26585.06,
+      "chg_1d": 0.35,
+      "chg_5d": 3.09,
+      "date": "2026-12-30"
+    },
+    {
+      "region": "China",
+      "name": "Shanghai Comp",
+      "ticker": "000001.SS",
+      "last": 3583.57,
+      "chg_1d": 0.59,
+      "chg_5d": 0.14,
+      "date": "2026-12-30"
+    },
+    {
+      "region": "China",
+      "name": "Hang Seng (HK)",
+      "ticker": "^HSI",
+      "last": 22723.81,
+      "chg_1d": 1.01,
+      "chg_5d": 2.22,
+      "date": "2026-12-30"
+    },
+    {
+      "region": "Japan",
+      "name": "Nikkei 225",
+      "ticker": "^N225",
+      "last": 60755.81,
+      "chg_1d": 1.35,
+      "chg_5d": -0.42,
+      "date": "2026-12-29"
+    },
+    {
+      "region": "S. Korea",
+      "name": "KOSPI",
+      "ticker": "^KS11",
+      "last": 5238.44,
+      "chg_1d": 1.93,
+      "chg_5d": -0.98,
+      "date": "2026-12-29"
+    },
+    {
+      "region": "UK",
+      "name": "FTSE 100",
+      "ticker": "^FTSE",
+      "last": 10970.61,
+      "chg_1d": 0.23,
+      "chg_5d": 2.02,
+      "date": "2026-12-30"
+    },
+    {
+      "region": "India",
+      "name": "Nifty 50",
+      "ticker": "^NSEI",
+      "last": 25078.65,
+      "chg_1d": -0.78,
+      "chg_5d": -1.52,
+      "date": "2026-12-30"
+    },
+    {
+      "region": "India",
+      "name": "India VIX",
+      "ticker": "^INDIAVIX",
+      "last": 13.39,
+      "chg_1d": 2.19,
+      "chg_5d": 0.06,
+      "date": "2026-12-30"
+    },
+    {
+      "region": "Macro",
+      "name": "USD / INR",
+      "ticker": "INR=X",
+      "last": 93.68,
+      "chg_1d": 0.19,
+      "chg_5d": 1.41,
+      "date": "2026-12-30"
+    },
+    {
+      "region": "Macro",
+      "name": "Brent Crude",
+      "ticker": "BZ=F",
+      "last": 85.04,
+      "chg_1d": -4.85,
+      "chg_5d": -9.44,
+      "date": "2026-12-30"
+    },
+    {
+      "region": "Macro",
+      "name": "Gold Futures",
+      "ticker": "GC=F",
+      "last": 3558.5,
+      "chg_1d": -0.16,
+      "chg_5d": -1.35,
+      "date": "2026-12-30"
+    }
+  ],
   "filings": [],
   "corporate_actions": [],
   "results_calendar": [],

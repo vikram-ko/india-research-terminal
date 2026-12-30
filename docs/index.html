@@ -424,15 +424,17 @@
         <div class="company">100% privacy-safe: parses inside your browser and strips all quantities, prices, P&amp;L, and PANs before saving.</div>
 
         <div class="form-grid-2" style="margin-top:10px;">
-          <input class="inp" id="bulkFile" type="file" accept=".csv,.txt,.tsv,.xlsx,.xls" />
+          <input class="inp" id="bulkFile" type="file" accept=".csv,.txt,.tsv,.xlsx,.xls" multiple />
           <input class="inp" id="bulkGroup" placeholder="Group tag for upload" value="Core" />
         </div>
+        <div class="meta-line" style="margin-top:6px;">Supports selecting multiple Yahoo Finance / broker CSV or Excel files at once. Auto-skips mutual fund IDs (<code>0P...</code>) and strips all quantities, prices, dates &amp; comments locally.</div>
         <div style="margin-top:8px;">
-          <textarea id="bulkPaste" placeholder="Or paste symbols here (one per line, comma-separated, or copied from Excel/Zerodha)..."></textarea>
+          <textarea id="bulkPaste" placeholder="Or paste symbols here (one per line, comma-separated, or copied from Excel/Yahoo/Zerodha)..."></textarea>
         </div>
         <div class="toolbar" style="margin-top:8px;">
           <label class="toggle-lbl"><input type="radio" name="bulkMode" value="merge" checked /> Merge with existing</label>
           <label class="toggle-lbl"><input type="radio" name="bulkMode" value="replace" /> Replace entire watchlist</label>
+          <label class="toggle-lbl"><input type="checkbox" id="skipZeroQty" checked /> Skip net-zero (sold) stocks</label>
         </div>
         <div class="form-grid-2">
           <button class="btn accent" id="applyBulkBtn">Import &amp; Deduplicate</button>
@@ -640,58 +642,88 @@
       return out.map(s => s.trim());
     }
 
-    function parseWatchlistCsvText(text) {
+    function parseWatchlistCsvText(text, opts = {}) {
+      const skipZeroQty = Boolean(opts.skipZeroQty);
       const lines = String(text || "").replace(/\r\n/g, "\n").split("\n").filter(l => l.trim());
-      if (!lines.length) return [];
-      const firstCols = parseCsvLine(lines[0]).map(c => c.toLowerCase());
+      if (!lines.length) return { items: [], skippedMf: 0, skippedZero: 0 };
+
       const symAliases = ["symbol", "tradingsymbol", "trading symbol", "ticker", "nse symbol", "stock", "scrip"];
       const isinAliases = ["isin", "isin code", "isin_code"];
       const bseAliases = ["bse code", "scrip code", "bse_code", "scrip_code", "bse"];
       const nameAliases = ["company name", "company", "name", "instrument", "security name"];
       const grpAliases = ["group", "category", "tag", "bucket"];
+      const qtyAliases = ["quantity", "qty", "qty.", "net qty", "shares"];
+      const txAliases = ["transaction type", "trade type", "type", "side"];
 
-      const findIdx = (aliases) => firstCols.findIndex(c => aliases.includes(c));
-      let symIdx = findIdx(symAliases);
-      const isinIdx = findIdx(isinAliases);
-      const bseIdx = findIdx(bseAliases);
-      const nameIdx = findIdx(nameAliases);
-      const grpIdx = findIdx(grpAliases);
-
-      let startRow = 1;
-      if (symIdx === -1) {
-        // Check if header exists within first 20 rows (e.g. broker CSV exports)
-        for (let r = 0; r < Math.min(20, lines.length); r++) {
-          const cols = parseCsvLine(lines[r]).map(c => c.toLowerCase());
-          const idx = cols.findIndex(c => symAliases.includes(c));
-          if (idx !== -1) {
-            symIdx = idx;
-            startRow = r + 1;
-            break;
-          }
+      let headerRow = -1;
+      let headerCols = [];
+      for (let r = 0; r < Math.min(25, lines.length); r++) {
+        const cols = parseCsvLine(lines[r]).map(c => c.toLowerCase());
+        if (cols.some(c => symAliases.includes(c))) {
+          headerRow = r;
+          headerCols = cols;
+          break;
         }
       }
-      if (symIdx === -1) {
-        // Plain list of symbols without header
-        symIdx = 0;
-        startRow = 0;
-      }
+
+      const findIdx = (aliases) => headerCols.findIndex(c => aliases.includes(c));
+      const symIdx = headerRow >= 0 ? findIdx(symAliases) : 0;
+      const isinIdx = headerRow >= 0 ? findIdx(isinAliases) : -1;
+      const bseIdx = headerRow >= 0 ? findIdx(bseAliases) : -1;
+      const nameIdx = headerRow >= 0 ? findIdx(nameAliases) : -1;
+      const grpIdx = headerRow >= 0 ? findIdx(grpAliases) : -1;
+      const qtyIdx = headerRow >= 0 ? findIdx(qtyAliases) : -1;
+      const txIdx = headerRow >= 0 ? findIdx(txAliases) : -1;
+      const startRow = headerRow >= 0 ? headerRow + 1 : 0;
 
       const map = new Map();
-      const skipSet = new Set(["SYMBOL", "TRADINGSYMBOL", "TICKER", "TOTAL", "NAN", "NONE", "INSTRUMENT"]);
+      const netQty = new Map();
+      const mfSet = new Set();
+      const skipHeaders = new Set(["SYMBOL", "TRADINGSYMBOL", "TICKER", "NAN", "NONE", "INSTRUMENT"]);
+
       for (let i = startRow; i < lines.length; i++) {
         if (lines[i].trim().startsWith("#")) continue;
         const cols = parseCsvLine(lines[i]);
-        const sym = cleanSymbol(cols[symIdx] || "");
-        if (!sym || skipSet.has(sym)) continue;
-        map.set(sym, {
-          symbol: sym,
-          company: nameIdx >= 0 ? (cols[nameIdx] || "") : "",
-          bse_code: bseIdx >= 0 ? String(cols[bseIdx] || "").replace(/\.0$/, "") : "",
-          isin: isinIdx >= 0 ? String(cols[isinIdx] || "").toUpperCase() : "",
-          group: grpIdx >= 0 && cols[grpIdx] ? cols[grpIdx] : "",
-        });
+        const rawSym = String(cols[symIdx] || "").trim().toUpperCase();
+        if (!rawSym) continue;
+        if (rawSym.startsWith("$$") || /^0P[0-9A-Z]+(\.[A-Z]+)?$/.test(rawSym)) {
+          mfSet.add(rawSym);
+          continue;
+        }
+        const hasExch = /\.(NS|BO)$/i.test(rawSym);
+        const sym = cleanSymbol(rawSym);
+        if (!sym || skipHeaders.has(sym) || (sym === "TOTAL" && !hasExch)) continue;
+
+        if (qtyIdx >= 0) {
+          let q = parseFloat(String(cols[qtyIdx] || "0").replace(/,/g, ""));
+          if (!Number.isFinite(q)) q = 0;
+          const tx = txIdx >= 0 ? String(cols[txIdx] || "").toUpperCase() : "";
+          if (tx.includes("SELL") && q > 0) q = -q;
+          netQty.set(sym, (netQty.get(sym) || 0) + q);
+        }
+
+        if (!map.has(sym)) {
+          map.set(sym, {
+            symbol: sym,
+            company: nameIdx >= 0 ? (cols[nameIdx] || "") : "",
+            bse_code: bseIdx >= 0 ? String(cols[bseIdx] || "").replace(/\.0$/, "") : "",
+            isin: isinIdx >= 0 ? String(cols[isinIdx] || "").toUpperCase() : "",
+            group: grpIdx >= 0 && cols[grpIdx] ? cols[grpIdx] : "",
+          });
+        }
       }
-      return Array.from(map.values()).sort((a, b) => a.symbol.localeCompare(b.symbol));
+
+      let skippedZero = 0;
+      const items = [];
+      for (const [sym, item] of map.entries()) {
+        if (skipZeroQty && qtyIdx >= 0 && (netQty.get(sym) || 0) <= 1e-6) {
+          skippedZero++;
+          continue;
+        }
+        items.push(item);
+      }
+      items.sort((a, b) => a.symbol.localeCompare(b.symbol));
+      return { items, skippedMf: mfSet.size, skippedZero };
     }
 
     function buildWatchlistCsv(items) {
@@ -1089,7 +1121,7 @@
           try {
             const liveCsv = await ghFetchFile("watchlist.csv");
             if (liveCsv.exists) {
-              watchlistItems = parseWatchlistCsvText(liveCsv.text);
+              watchlistItems = parseWatchlistCsvText(liveCsv.text).items;
               setDirty(false);
             }
             const liveYt = await ghFetchFile("youtube_channels.csv");
@@ -1171,39 +1203,57 @@
       const pasteText = document.getElementById("bulkPaste").value.trim();
       const defaultGroup = (document.getElementById("bulkGroup").value || "Core").trim() || "Core";
       const mode = document.querySelector('input[name="bulkMode"]:checked').value;
+      const skipZeroQty = document.getElementById("skipZeroQty").checked;
 
       let imported = [];
+      let totalMfSkipped = 0;
+      let totalZeroSkipped = 0;
+      let filesProcessed = 0;
+
       try {
-        if (fileInput.files && fileInput.files[0]) {
-          const file = fileInput.files[0];
-          const fname = file.name.toLowerCase();
-          if (fname.endsWith(".xlsx") || fname.endsWith(".xls")) {
-            if (typeof XLSX === "undefined") {
-              showWlBanner("Excel parser library didn't load (offline). Save your sheet as CSV or copy-paste symbols into the box.", "err");
-              return;
+        if (fileInput.files && fileInput.files.length > 0) {
+          for (const file of Array.from(fileInput.files)) {
+            const fname = file.name.toLowerCase();
+            let parsed;
+            if (fname.endsWith(".xlsx") || fname.endsWith(".xls")) {
+              if (typeof XLSX === "undefined") {
+                showWlBanner("Excel parser library didn't load (offline). Save your sheet as CSV or paste symbols into the box.", "err");
+                return;
+              }
+              const buf = await file.arrayBuffer();
+              const wb = XLSX.read(buf, { type: "array" });
+              const ws = wb.Sheets[wb.SheetNames[0]];
+              parsed = parseWatchlistCsvText(XLSX.utils.sheet_to_csv(ws), { skipZeroQty });
+            } else {
+              const txt = await file.text();
+              parsed = parseWatchlistCsvText(txt, { skipZeroQty });
             }
-            const buf = await file.arrayBuffer();
-            const wb = XLSX.read(buf, { type: "array" });
-            const ws = wb.Sheets[wb.SheetNames[0]];
-            const csvText = XLSX.utils.sheet_to_csv(ws);
-            imported = parseWatchlistCsvText(csvText);
-          } else {
-            const txt = await file.text();
-            imported = parseWatchlistCsvText(txt);
+            imported = imported.concat(parsed.items);
+            totalMfSkipped += parsed.skippedMf;
+            totalZeroSkipped += parsed.skippedZero;
+            filesProcessed++;
           }
         }
         if (pasteText) {
-          // Support comma/tab/newline separated symbols OR pasted CSV rows
           if (pasteText.includes(",") && pasteText.toLowerCase().includes("symbol")) {
-            imported = imported.concat(parseWatchlistCsvText(pasteText));
+            const parsed = parseWatchlistCsvText(pasteText, { skipZeroQty });
+            imported = imported.concat(parsed.items);
+            totalMfSkipped += parsed.skippedMf;
+            totalZeroSkipped += parsed.skippedZero;
           } else {
-            const tokens = pasteText.split(/[\s,;\t]+/).map(cleanSymbol).filter(Boolean);
-            tokens.forEach(sym => imported.push({ symbol: sym, company: "", bse_code: "", isin: "", group: defaultGroup }));
+            const tokens = pasteText.split(/[\s,;\t]+/).filter(Boolean);
+            tokens.forEach(raw => {
+              const u = raw.trim().toUpperCase();
+              if (u.startsWith("$$") || /^0P[0-9A-Z]+(\.[A-Z]+)?$/.test(u)) { totalMfSkipped++; return; }
+              const sym = cleanSymbol(u);
+              if (sym) imported.push({ symbol: sym, company: "", bse_code: "", isin: "", group: defaultGroup });
+            });
           }
         }
 
         if (!imported.length) {
-          showWlBanner("No valid symbols detected. Pick a CSV/XLSX file or paste tickers into the box.", "err");
+          const mfNote = totalMfSkipped ? ` (${totalMfSkipped} mutual fund IDs skipped)` : "";
+          showWlBanner(`No valid equity symbols detected${mfNote}. Pick one or more CSV/XLSX files or paste tickers.`, "err");
           return;
         }
 
@@ -1234,7 +1284,12 @@
         document.getElementById("bulkPaste").value = "";
         setDirty(true);
         renderWatchlistTable();
-        showWlBanner(`Imported ${imported.length} rows -> ${watchlistItems.length} unique privacy-safe symbols ready. Click 'Save to GitHub' to publish.`, "ok");
+        const notes = [];
+        if (filesProcessed) notes.push(`${filesProcessed} file(s)`);
+        if (totalMfSkipped) notes.push(`${totalMfSkipped} mutual fund ID(s) skipped`);
+        if (totalZeroSkipped) notes.push(`${totalZeroSkipped} sold/zero-qty skipped`);
+        const noteStr = notes.length ? ` [${notes.join(" · ")}]` : "";
+        showWlBanner(`Imported cleanly${noteStr} -> ${watchlistItems.length} unique privacy-safe symbols ready. Click 'Save to GitHub' or 'Download watchlist.csv'.`, "ok");
       } catch (e) {
         showWlBanner(`Import error: ${e.message}`, "err");
       }

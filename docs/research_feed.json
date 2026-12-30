@@ -1,20 +1,20 @@
 {
   "meta": {
-    "generated_at": "2026-12-30 20:30 IST",
-    "mode": "morning",
-    "watchlist_count": 0,
-    "mapped_bse_count": 0,
+    "generated_at": "2026-12-30 22:52 IST",
+    "mode": "evening",
+    "watchlist_count": 79,
+    "mapped_bse_count": 32,
     "high_signal_count": 0,
     "health": {
-      "status": "EMPTY_WATCHLIST",
-      "message": "Watchlist is empty. Use the Watchlist tab to add stocks or bulk upload a CSV/XLSX file.",
+      "status": "DEGRADED",
+      "message": "Feed warning on bse_announcements, bse_results — BSE or cloud throttling possible; cross-check key stocks if needed.",
       "sources": {
-        "bse_announcements": "EMPTY_WATCHLIST",
-        "bse_actions": "EMPTY_WATCHLIST",
-        "bse_results": "EMPTY_WATCHLIST",
-        "bse_notices": "EMPTY_WATCHLIST",
+        "bse_announcements": "HTTP_403",
+        "bse_actions": "OK",
+        "bse_results": "HTTP_403",
+        "bse_notices": "OK",
         "global_macro": "OK",
-        "broker_news": "EMPTY_WATCHLIST",
+        "broker_news": "OK",
         "youtube": "NOT_CONFIGURED"
       }
     }
@@ -24,27 +24,27 @@
       "region": "US",
       "name": "S&P 500",
       "ticker": "^GSPC",
-      "last": 7392.05,
-      "chg_1d": -0.02,
-      "chg_5d": 1.01,
+      "last": 7348.14,
+      "chg_1d": -0.61,
+      "chg_5d": 0.41,
       "date": "2026-12-30"
     },
     {
       "region": "US",
       "name": "Nasdaq Comp",
       "ticker": "^IXIC",
-      "last": 24973.39,
-      "chg_1d": 0.15,
-      "chg_5d": 0.92,
+      "last": 24774.29,
+      "chg_1d": -0.65,
+      "chg_5d": 0.11,
       "date": "2026-12-30"
     },
     {
       "region": "EU",
       "name": "Euro Stoxx 50",
       "ticker": "^STOXX50E",
-      "last": 6313.84,
-      "chg_1d": 0.27,
-      "chg_5d": 2.49,
+      "last": 6311.32,
+      "chg_1d": 0.23,
+      "chg_5d": 2.45,
       "date": "2026-12-30"
     },
     {
@@ -60,19 +60,19 @@
       "region": "China",
       "name": "Shanghai Comp",
       "ticker": "000001.SS",
-      "last": 3583.57,
-      "chg_1d": 0.59,
-      "chg_5d": 0.14,
-      "date": "2026-12-30"
+      "last": 3562.5,
+      "chg_1d": 0.25,
+      "chg_5d": -1.13,
+      "date": "2026-12-29"
     },
     {
       "region": "China",
       "name": "Hang Seng (HK)",
       "ticker": "^HSI",
-      "last": 22723.81,
-      "chg_1d": 1.01,
-      "chg_5d": 2.22,
-      "date": "2026-12-30"
+      "last": 22496.09,
+      "chg_1d": 0.5,
+      "chg_5d": 1.27,
+      "date": "2026-12-29"
     },
     {
       "region": "Japan",
@@ -96,9 +96,9 @@
       "region": "UK",
       "name": "FTSE 100",
       "ticker": "^FTSE",
-      "last": 10970.61,
-      "chg_1d": 0.23,
-      "chg_5d": 2.02,
+      "last": 10948.63,
+      "chg_1d": 0.03,
+      "chg_5d": 1.81,
       "date": "2026-12-30"
     },
     {
@@ -132,26 +132,87 @@
       "region": "Macro",
       "name": "Brent Crude",
       "ticker": "BZ=F",
-      "last": 85.04,
-      "chg_1d": -4.85,
-      "chg_5d": -9.44,
+      "last": 84.94,
+      "chg_1d": -4.96,
+      "chg_5d": -9.54,
       "date": "2026-12-30"
     },
     {
       "region": "Macro",
       "name": "Gold Futures",
       "ticker": "GC=F",
-      "last": 3558.5,
-      "chg_1d": -0.16,
-      "chg_5d": -1.35,
+      "last": 3529.5,
+      "chg_1d": -0.97,
+      "chg_5d": -2.16,
       "date": "2026-12-30"
     }
   ],
   "filings": [],
-  "corporate_actions": [],
+  "corporate_actions": [
+    {
+      "symbol": "TCS",
+      "company": "Tata Consultancy Services Ltd.",
+      "group": "Core",
+      "bse_code": "532540",
+      "purpose": "Interim Dividend",
+      "ex_date": "15 Jan 2027",
+      "record_date": "16 Jan 2027",
+      "payment_date": "-",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=TCS&tabIndex=equity"
+    }
+  ],
   "results_calendar": [],
   "surveillance_notices": [],
-  "broker_news": [],
+  "broker_news": [
+    {
+      "symbol": "POWERINDIA",
+      "title": "Hitachi Energy India Ltd Hits Intraday Low Amid Price Pressure - MarketsMojo",
+      "published": "Wed, 30 Dec 2026 07:04:55 GMT",
+      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOcWRvRG5hUXFMQ3ZnYTdUUGw1YXBnMDZFUzBFMGFqYkIySzBFc1Boa0dLdjBKLWxGN0ZteEJvUGhUM1VWVlZuYnAxQkdNZEkta1lDZGVSb1FsXzlIdzFpd0kzSUZtRFBSVHhabS1lcHpFbDJqa3I1ZG5NYzdZU2tIYnVMSDY4TUQtaU96bGtkcVZOdHZzOFg1SnBzaHBIRDB2WnkzVE1Yc1d1VzlINEhoMGI2cjdKSExWN2dMVw?oc=5"
+    },
+    {
+      "symbol": "LICI",
+      "title": "Life Insurance Corporation of India Hits Intraday Low Amid Price Pressure - MarketsMojo",
+      "published": "Wed, 30 Dec 2026 08:04:26 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNMTZqc1M5YUpsLXZYanQtR2VTMGdIQ0NpNzFpQm9SZjY2ZmJqVkJTbzVMUU9uMFM1cVJMLWVmeHdnZ1ZhQVU0bi1kMElSbXBPZTlUd0NrZWNYbm4zN01TWHpwMTVmMUJ2Y0gzdGhkNUxkV1dQTVdETjFUMGpWWjktRUpId0hmV3N3VVFFczRuWWpoa05adnZPTXAwemdxUDFZMUI0ay1TNEd1dklNck1uZ2V3NEVHZFI5cG5kNmp6WXRtZzVQSGFDRGlpRQ?oc=5"
+    },
+    {
+      "symbol": "ICICIBANK",
+      "title": "P/E at 22.9x vs Industry's 18.5x: What the Data Shows for ICICI Bank Ltd. - MarketsMojo",
+      "published": "Tue, 29 Dec 2026 03:50:33 GMT",
+      "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQTVEwdFJGSjlvWFpHMS1MYjktMm1MaEkxa3R1Z3VRREIwUVRwak16Q2NoZ1BrNzZraTJwM3owd2hGaC1kc1BpbzRMV1NVWWh1ZVk4Z3Y0Sl9aYXpoR1o1S01PSl9sSi1CaWx5UGt0TmxFb1Z0SHNJdmlvM3JWaS1NcnFzNll2cGh2dWw2OFp6eTlqWi1vbjVSa2I1ejhQTDlZeVNQWE1OZWRsOU1MYVF0cVl2SUd2RUpFRjJ5YnVRc1RSUWNvV2xfUUtiZFBmYTJVNEZ3eDg1cWIwaWNFSkdCdEp0dnFnUQ?oc=5"
+    },
+    {
+      "symbol": "GAIL",
+      "title": "GAIL (India) publishes Q1 FY27 earnings call transcript - scanx.trade",
+      "published": "Wed, 30 Dec 2026 00:43:33 GMT",
+      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNOF9yWDRNcjQ3MWtuTHpoTHdVSHFHUDRNYWpaRE5UckJUa3ZLSDdsLW1hTE1RbEJ3WWk5UWdzQmdLU1R4aXpQeVFFWTlCNVFaNUxDSGYxYUtLZ19DMjhXckhwY2cxMDRGMC10MnpzY3lLQ3FrdnpHT1FXaWtWeEZ0blhGR3dscGs4RE9yVVBNQzB6LXFycjhSQlhrV1VaS1lKazc2by1adEFnUVdLa1F3d3pjcXVFd00?oc=5"
+    },
+    {
+      "symbol": "RELIANCE",
+      "title": "Reliance Industries Share Price - Live NSE: RELIANCE Stock Price & Chart - Upstox",
+      "published": "Tue, 29 Dec 2026 13:41:29 GMT",
+      "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFB6bHBYSldaWTEwM0pneWlBUVNlVjM0Njl2NFVCNGR3NTlneGlzM3VRa3Zha1RQWXJDRkxjUjR6V0hPTGsyN2FKTmFtak50X0pjUjNtQmhvMmRCTHJnNXdhYzI4c0lKU3hlVnB4cWRNbw?oc=5"
+    },
+    {
+      "symbol": "TATASTEEL",
+      "title": "Vedanta Aluminium, Vedanta, Tata Steel, SAIL, Jindal Steel: Best metal socks to buy for long term; check targets - Livemint",
+      "published": "Wed, 30 Dec 2026 14:20:28 GMT",
+      "link": "https://news.google.com/rss/articles/CBMihwJBVV95cUxNVHczbGFWMUNjT3VEVnVxSXJNRnBwNFF4Njh6NWVRV21DNEZzdnlPXzg5NTBUV3Y4a3l4Tnc5QnZndTF0ZGRjbXlmdmtmV1MxUDZGeE9QWHZqa3ZHU2szbmlZSlBZNmpaWGVaQ2VJMmZOUjNVQ1VCYU1idGN4M2NJOE1NZGhESUNkOVg2UVN1aWx4cnhPS0JfMTAtVHNRYmNzeUd2VE5pdTNRN0o4RVlVNzFmcVFMZUc2aGZpLTVfbkdPRHl2Y3REX3NoTFdOMi1EZEd0bThsT1pvb0V6SExSckV4c3FjSzVMTzRENHNRaFFJNUhjbGpINFhQaFZNVjJKOFNhUDVxY9IBjAJBVV95cUxOSWRZNFJ3Zk1XNkhNYW54aVM3ZXRNVTZfU1pxd0xTZUYxamZnWW5pRVpFZ1Jud2ItMEd5ejJ4Vm1uWjdDbFhJbWtaNXhWYjB1OVNvVDN0cy16WlkxNmhreWRPV0VGbEplSF9PdFlBaHdRN3N4Yk9ndWg4bmRXTzFjUk1fMVY4VTBMM0lwZEJxX01hNVZYdXU5UFJrQi0ybHhlcGR0dXJjLXYzak1rZ0I2aFJTdWo5YTkzOHBRZjEzSjRZanNUbHc3b1FrcTdqZkFaVC1rWncySERQbWpybXVSREZPZUMwQkl3YzZhRHN6RDlJeVc0REJZZk43dzgxa3FjbTNaQTlfSnVVYnZm?oc=5"
+    },
+    {
+      "symbol": "IDEA",
+      "title": "Vodafone Idea Q2FY27 results: Revenue up 6.2%, ARPU rises 9.7% to ₹198 - scanx.trade",
+      "published": "Wed, 30 Dec 2026 01:21:07 GMT",
+      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPeVVmVUUzdHN1R3lHQmlWSWRkVjBqSjl6cGp5NlNkS21HZXNiVmcxdkw3NFNPMEJ1UFJMeDhRSzh1RC04UW1aeFZ2UHpCd0k0aDhWQ3NxY2VUVjFPR3JYTktzOVRQZjFDMDNWSzM1VnR2eWdpN09paWprSVNLQTVCMXlRVUVNQ0l3cW5sYjRUdkdPa0NmM0ptVDRMaUN3X3ZjcG1KcGo5WnlIaDN5WHY3NUlFUUZHNjhjLTN1X3BZTHlWdw?oc=5"
+    },
+    {
+      "symbol": "IDEA",
+      "title": "Vodafone Idea Q1 Results: Earnings call scheduled for Aug 11 - scanx.trade",
+      "published": "Mon, 28 Dec 2026 22:00:10 GMT",
+      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQWTFDMnYyb0NVYncwM3FKVXhuR0pYUkdmQ3N4djA3Y1EtdXlrekJfUThGc0p1R09nTnZhLUxQTjNMVmZKYnpIa2VvNDhncXVzUWRwaVFweGRWRlRfb1NqaEtpM2pvbFJIVTBqRWtMS0V2RjB1YnMyOU1Ob3VDcEZSM3c2R1lsVzlCMFBwWl9wODN3QWtvYk1WWVVQWHJZTWdReEk4TzlUUnZHRXlRNkJJTXZjMnBYZFU?oc=5"
+    }
+  ],
   "youtube_videos": [],
   "weekly_summary": null
 }

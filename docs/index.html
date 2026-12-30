@@ -692,7 +692,7 @@
         }
         const hasExch = /\.(NS|BO)$/i.test(rawSym);
         const sym = cleanSymbol(rawSym);
-        if (!sym || skipHeaders.has(sym) || (sym === "TOTAL" && !hasExch)) continue;
+        if (!sym || skipHeaders.has(sym) || (sym === "TOTAL" && !hasExch && qtyIdx >= 0)) continue;
 
         if (qtyIdx >= 0) {
           let q = parseFloat(String(cols[qtyIdx] || "0").replace(/,/g, ""));
@@ -1116,22 +1116,33 @@
         ]);
         feedData = await fRes.json();
 
-        // Load live watchlist.csv from GitHub API if connected (always freshest), else fallback to docs/watchlist.json
+        const resolvedList = (wRes && wRes.ok) ? ((await wRes.json()).items || []) : [];
+        const resolvedMap = new Map(resolvedList.map(x => [x.symbol, x]));
+
+        // Load live watchlist.csv from GitHub API if connected (always freshest), and enrich with resolved BSE codes
         if (ghConfig.owner && ghConfig.repo && ghConfig.token) {
           try {
             const liveCsv = await ghFetchFile("watchlist.csv");
             if (liveCsv.exists) {
-              watchlistItems = parseWatchlistCsvText(liveCsv.text).items;
+              watchlistItems = parseWatchlistCsvText(liveCsv.text).items.map(w => {
+                const r = resolvedMap.get(w.symbol);
+                return r ? {
+                  ...w,
+                  company: w.company || r.company || "",
+                  bse_code: w.bse_code || r.bse_code || "",
+                  isin: w.isin || r.isin || "",
+                } : w;
+              });
               setDirty(false);
             }
             const liveYt = await ghFetchFile("youtube_channels.csv");
             if (liveYt.exists) ytItems = parseYoutubeCsvText(liveYt.text);
           } catch (e) {
             console.warn("Live GitHub CSV load fallback:", e);
-            if (wRes && wRes.ok) watchlistItems = (await wRes.json()).items || [];
+            watchlistItems = resolvedList;
           }
-        } else if (wRes && wRes.ok) {
-          watchlistItems = (await wRes.json()).items || [];
+        } else {
+          watchlistItems = resolvedList;
         }
 
         const meta = feedData.meta || {};

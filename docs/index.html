@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Research" />
+  <meta name="theme-color" content="#07111a" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Equity Research Terminal</title>
+  <!-- Optional SheetJS for browser-side XLSX parsing (falls back cleanly to CSV/TXT/Paste if offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #07111a;
+      --surface: #0d1b28;
+      --card: #122232;
+      --border: #1e354a;
+      --text: #f1f5f9;
+      --muted: #8da2b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --blue: #38bdf8;
+      --gold: #f59e0b;
+      --red: #f87171;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      padding-bottom: calc(84px + var(--safe-bottom));
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(7, 17, 26, 0.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+    }
+    .hdr-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: #fff; }
+    .brand .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .refresh-btn {
+      background: var(--surface);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-strip {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .pill-strip::-webkit-scrollbar { display: none; }
+    .pill {
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+    .pill b { color: #fff; }
+    .pill.ok b { color: var(--accent); }
+    .pill.warn b { color: var(--gold); }
+
+    main { max-width: 780px; margin: 0 auto; padding: 14px 14px 28px; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    .banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(120, 53, 15, 0.25);
+      color: #fde68a;
+    }
+    .banner.show { display: block; }
+    .banner.ok {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(6, 78, 59, 0.3);
+      color: #a7f3d0;
+    }
+    .banner.err {
+      border-color: rgba(248, 113, 113, 0.5);
+      background: rgba(127, 29, 29, 0.3);
+      color: #fecaca;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .sym { font-size: 17px; font-weight: 800; letter-spacing: 0.01em; }
+    .company { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .headline { font-size: 13.5px; line-height: 1.45; color: #e2e8f0; margin-top: 8px; }
+    .meta-line { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+    .sec-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #94a3b8;
+      margin: 14px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .b-green { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .b-blue { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .b-gold { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .b-red { background: rgba(248, 113, 113, 0.18); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.4); }
+    .b-gray { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+    .search-box, .inp, select, textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+    .search-box:focus, .inp:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 92px; resize: vertical; }
+
+    .chip-row {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: rgba(16, 185, 129, 0.2); border-color: var(--accent); color: #fff; }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toggle-lbl { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #e2e8f0; font-weight: 600; }
+
+    .link-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .mini-btn.pdf { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: var(--blue); }
+    .mini-btn.warn { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: var(--gold); }
+    .mini-btn.danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.4); color: #fca5a5; }
+    .mini-btn.primary { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.5); color: #34d399; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--surface);
+      color: #fff;
+      text-decoration: none;
+    }
+    .btn.accent { background: #059669; border-color: #10b981; color: #fff; }
+    .btn.blue { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn.danger { background: rgba(153, 27, 27, 0.45); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+    .btn.full { width: 100%; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .macro-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .macro-reg { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .macro-name { font-size: 13px; font-weight: 700; margin-top: 2px; }
+    .macro-nums { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .macro-chg { font-size: 14.5px; font-weight: 800; }
+    .macro-5d { font-size: 11px; color: var(--muted); }
+    .up { color: #34d399; }
+    .dn { color: #f87171; }
+
+    .wl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .wl-row:last-child { border-bottom: none; }
+    .wl-left { min-width: 0; }
+    .wl-sym { font-size: 14px; font-weight: 800; }
+    .wl-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 420px; }
+
+    .sched-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .sched-row:last-child { border-bottom: none; }
+
+    details {
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+      padding-top: 10px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+
+    .empty-box {
+      text-align: center;
+      padding: 32px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+    }
+    .empty-box h2 { margin: 0 0 8px; color: #fff; font-size: 16px; }
+    .empty-box p { margin: 0; font-size: 12.5px; line-height: 1.5; }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(7, 17, 26, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px calc(8px + var(--safe-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .nav-btn .ico { font-size: 17px; line-height: 1; }
+    .nav-btn.active { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-top">
+      <div class="brand">
+        <h1>Equity Research Terminal</h1>
+        <div class="sub" id="lastSync">Syncing terminal feed...</div>
+      </div>
+      <button class="refresh-btn" id="refreshBtn">Refresh</button>
+    </div>
+    <div class="pill-strip">
+      <span class="pill ok">Tracked: <b id="pCount">0</b></span>
+      <span class="pill">BSE Mapped: <b id="pMapped">0</b></span>
+      <span class="pill">High-Signal: <b id="pHigh">0</b></span>
+      <span class="pill">Actions: <b id="pAct">0</b></span>
+      <span class="pill" id="pSyncWrap">GitHub Sync: <b id="pSync">Read-Only</b></span>
+    </div>
+  </header>
+
+  <main>
+    <div class="banner" id="globalBanner"></div>
+
+    <!-- TAB 1: FILINGS -->
+    <section class="tab-view active" id="tab-filings">
+      <input class="search-box" id="filSearch" type="search" placeholder="Search symbol, headline, dividend, order, rating..." />
+      <div class="toolbar">
+        <div class="chip-row" id="groupChips" style="margin-bottom:0;"></div>
+        <label class="toggle-lbl"><input type="checkbox" id="highOnly" checked /> High-Signal Only</label>
+      </div>
+      <div id="filingsList"></div>
+    </section>
+
+    <!-- TAB 2: CALENDAR (CORP ACTIONS + RESULTS) -->
+    <section class="tab-view" id="tab-calendar">
+      <input class="search-box" id="calSearch" type="search" placeholder="Filter corporate actions or results dates by symbol..." />
+      <div id="calendarList"></div>
+    </section>
+
+    <!-- TAB 3: GLOBAL MACRO -->
+    <section class="tab-view" id="tab-macro">
+      <div id="macroContent"></div>
+    </section>
+
+    <!-- TAB 4: MEDIA (BROKER NEWS + YOUTUBE) -->
+    <section class="tab-view" id="tab-media">
+      <input class="search-box" id="mediaSearch" type="search" placeholder="Filter broker reports, targets, or YouTube videos..." />
+      <div id="mediaContent"></div>
+    </section>
+
+    <!-- TAB 5: WATCHLIST MANAGER (ADD / REMOVE / BULK UPLOAD / GITHUB SYNC) -->
+    <section class="tab-view" id="tab-watchlist">
+      <div class="banner" id="wlBanner"></div>
+
+      <!-- Card 1: Add Single Stock -->
+      <div class="card">
+        <div style="font-size:15px;font-weight:800;">Add Stock to Watchlist</div>
+        <div class="company">Enter any NSE/BSE ticker symbol. BSE Scrip Code &amp; company name auto-resolve on scan.</div>
+        <div class="form-grid">
+          <input class="inp" id="addSym" placeholder="Ticker Symbol (NSE/BSE)" autocapitalize="characters" />
+          <input class="inp" id="addGroup" placeholder="Group (Core / Sector)" value="Core" />
+          <button class="btn accent" id="addSingleBtn">+ Add</button>
+        </div>
+        <div class="form-grid-2">
+          <input class="inp" id="addIsin" placeholder="Optional ISIN (INE...)" autocapitalize="characters" />
+          <input class="inp" id="addBse" placeholder="Optional BSE Code (6 digits)" inputmode="numeric" />
+        </div>
+      </div>
+
+      <!-- Card 2: Bulk Upload (CSV / XLSX / Paste) -->
+      <div class="card">
+        <div style="font-size:15px;font-weight:800;">Bulk Upload (CSV / Excel / Paste)</div>
+        <div class="company">100% privacy-safe: parses inside your browser and strips all quantities, prices, P&amp;L, and PANs before saving.</div>
+
+        <div class="form-grid-2" style="margin-top:10px;">
+          <input class="inp" id="bulkFile" type="file" accept=".csv,.txt,.tsv,.xlsx,.xls" />
+          <input class="inp" id="bulkGroup" placeholder="Group tag for upload" value="Core" />
+        </div>
+        <div style="margin-top:8px;">
+          <textarea id="bulkPaste" placeholder="Or paste symbols here (one per line, comma-separated, or copied from Excel/Zerodha)..."></textarea>
+        </div>
+        <div class="toolbar" style="margin-top:8px;">
+          <label class="toggle-lbl"><input type="radio" name="bulkMode" value="merge" checked /> Merge with existing</label>
+          <label class="toggle-lbl"><input type="radio" name="bulkMode" value="replace" /> Replace entire watchlist</label>
+        </div>
+        <div class="form-grid-2">
+          <button class="btn accent" id="applyBulkBtn">Import &amp; Deduplicate</button>
+          <button class="btn danger" id="clearWlBtn">Clear All</button>
+        </div>
+      </div>
+
+      <!-- Card 3: Save to GitHub / Trigger Scan / Download CSV -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div style="font-size:15px;font-weight:800;">Publish Watchlist (<span id="wlCountHdr">0</span> stocks)</div>
+            <div class="company" id="dirtyHint">All changes synced.</div>
+          </div>
+          <span class="badge b-gray" id="syncBadge">Read-Only</span>
+        </div>
+
+        <div class="form-grid-2" style="margin-top:10px;">
+          <button class="btn accent" id="saveGhBtn">Save to GitHub</button>
+          <button class="btn blue" id="triggerScanBtn">Run Cloud Scan Now</button>
+        </div>
+        <div class="link-row">
+          <button class="mini-btn" id="downloadCsvBtn">Download watchlist.csv</button>
+          <a class="mini-btn" id="actionsLink" href="https://github.com" target="_blank" rel="noopener">Open GitHub Actions ↗</a>
+        </div>
+
+        <!-- GitHub PAT Connection Accordion (stored strictly in local browser storage) -->
+        <details id="ghConfigDetails">
+          <summary>
+            <span>Connect GitHub Token (enables 1-tap Save &amp; Run from Phone/PC)</span>
+            <span style="font-size:11px;color:#8da2b8;">Setup ▾</span>
+          </summary>
+          <div class="company" style="margin-top:8px;">
+            Create a Fine-Grained Personal Access Token on GitHub scoped <b>only</b> to this repository with <b>Contents: Read &amp; write</b> and <b>Actions: Read &amp; write</b>. The token is stored strictly in your browser's local storage and is never uploaded to GitHub.
+          </div>
+          <div class="form-grid-2" style="margin-top:8px;">
+            <input class="inp" id="ghOwner" placeholder="GitHub Username" />
+            <input class="inp" id="ghRepo" placeholder="Repository Name" />
+          </div>
+          <div style="margin-top:8px;">
+            <input class="inp" id="ghToken" type="password" placeholder="Paste Fine-Grained PAT (github_pat_...)" />
+          </div>
+          <div class="form-grid-2" style="margin-top:8px;">
+            <button class="btn accent" id="saveTokenBtn">Connect &amp; Load Live CSV</button>
+            <button class="btn danger" id="clearTokenBtn">Disconnect Token</button>
+          </div>
+        </details>
+
+        <!-- YouTube Channels Accordion -->
+        <details>
+          <summary>
+            <span>YouTube Channels Manager (Free XML Feed)</span>
+            <span style="font-size:11px;color:#8da2b8;">Manage ▾</span>
+          </summary>
+          <div class="company" style="margin-top:8px;">
+            Add any YouTube Channel ID (starts with <code>UC...</code>). Saved to <code>youtube_channels.csv</code> when connected to GitHub, or downloadable below.
+          </div>
+          <div class="form-grid" style="margin-top:8px;">
+            <input class="inp" id="ytName" placeholder="Channel Name" />
+            <input class="inp" id="ytId" placeholder="Channel ID (UC...)" />
+            <button class="btn accent" id="addYtBtn">+ Add</button>
+          </div>
+          <div id="ytListBox" style="margin-top:8px;"></div>
+          <div class="link-row">
+            <button class="mini-btn primary" id="saveYtGhBtn">Save Channels to GitHub</button>
+            <button class="mini-btn" id="downloadYtBtn">Download youtube_channels.csv</button>
+          </div>
+        </details>
+
+        <!-- Schedule & Diagnostics Accordion -->
+        <details>
+          <summary>
+            <span>Automated Schedule &amp; Feed Health</span>
+            <span style="font-size:11px;color:#8da2b8;">View ▾</span>
+          </summary>
+          <div style="margin-top:8px;">
+            <div class="sched-row"><span><b>08:15 AM IST</b> (Mon–Fri)</span><span class="badge b-blue">Pre-Market + Macro</span></div>
+            <div class="sched-row"><span><b>12:30 PM IST</b> (Mon–Fri)</span><span class="badge b-gold">Mid-Day Filings (Quiet if 0)</span></div>
+            <div class="sched-row"><span><b>07:30 PM IST</b> (Mon–Fri)</span><span class="badge b-green">Evening Full Digest</span></div>
+            <div class="sched-row"><span><b>09:00 AM IST</b> (Sunday)</span><span class="badge b-gray">Weekly Movers &amp; Calendar</span></div>
+            <div id="sourceHealthBox" class="meta-line" style="margin-top:8px;"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Card 4: Current Watchlist Search & Remove -->
+      <div class="card">
+        <div style="font-size:15px;font-weight:800;margin-bottom:8px;">Current Watchlist</div>
+        <input class="search-box" id="wlSearch" type="search" placeholder="Search symbol, company, group, or ISIN to remove..." />
+        <div id="wlTableBox" style="margin-top:6px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" data-tab="filings"><span class="ico">🏛️</span>Filings</button>
+    <button class="nav-btn" data-tab="calendar"><span class="ico">📅</span>Calendar</button>
+    <button class="nav-btn" data-tab="macro"><span class="ico">🌍</span>Macro</button>
+    <button class="nav-btn" data-tab="media"><span class="ico">🎬</span>Media</button>
+    <button class="nav-btn" data-tab="watchlist"><span class="ico">⚙️</span>Watchlist</button>
+  </nav>
+
+  <script>
+    const LS_KEY = "eq_research_terminal_gh_v1";
+    let feedData = null;
+    let watchlistItems = [];
+    let ytItems = [];
+    let activeGroup = "ALL";
+    let isDirty = false;
+    let ghConfig = { owner: "", repo: "", token: "" };
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, d = 2) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n.toFixed(d) : "—";
+    }
+
+    function cleanSymbol(raw) {
+      return String(raw || "")
+        .trim()
+        .toUpperCase()
+        .replace(/\.(NS|BO)$/i, "")
+        .replace(/-(EQ|BE|BZ|SM|ST)$/i, "")
+        .replace(/[^A-Z0-9&\-]/g, "");
+    }
+
+    function showWlBanner(msg, type = "ok") {
+      const el = document.getElementById("wlBanner");
+      el.textContent = msg;
+      el.className = `banner show ${type}`;
+    }
+
+    function setDirty(flag) {
+      isDirty = flag;
+      const hint = document.getElementById("dirtyHint");
+      hint.textContent = flag
+        ? "Unsaved local edits — click 'Save to GitHub' (or Download CSV)."
+        : "Watchlist is synced.";
+      hint.style.color = flag ? "#fbbf24" : "#8da2b8";
+    }
+
+    function detectRepoDefaults() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+        if (saved.owner) ghConfig.owner = saved.owner;
+        if (saved.repo) ghConfig.repo = saved.repo;
+        if (saved.token) ghConfig.token = saved.token;
+      } catch {}
+
+      const host = window.location.hostname || "";
+      const parts = (window.location.pathname || "").split("/").filter(Boolean);
+      if (host.endsWith(".github.io") && parts.length >= 1) {
+        if (!ghConfig.owner) ghConfig.owner = host.replace(".github.io", "");
+        if (!ghConfig.repo) ghConfig.repo = parts[0];
+      }
+
+      document.getElementById("ghOwner").value = ghConfig.owner;
+      document.getElementById("ghRepo").value = ghConfig.repo;
+      document.getElementById("ghToken").value = ghConfig.token;
+      updateSyncIndicators();
+    }
+
+    function updateSyncIndicators() {
+      const connected = Boolean(ghConfig.owner && ghConfig.repo && ghConfig.token);
+      document.getElementById("pSync").textContent = connected ? "Connected" : "Read-Only";
+      document.getElementById("pSyncWrap").className = `pill ${connected ? "ok" : "warn"}`;
+      const badge = document.getElementById("syncBadge");
+      badge.textContent = connected ? "GitHub Connected" : "Read-Only";
+      badge.className = `badge ${connected ? "b-green" : "b-gray"}`;
+      if (ghConfig.owner && ghConfig.repo) {
+        document.getElementById("actionsLink").href = `https://github.com/${ghConfig.owner}/${ghConfig.repo}/actions`;
+      }
+    }
+
+    // ---- CSV Helpers (RFC-safe) ----
+    function csvEscape(v) {
+      const s = String(v ?? "");
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function parseCsvLine(line) {
+      const out = [];
+      let cur = "";
+      let inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQ) {
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === ",") { out.push(cur); cur = ""; }
+          else cur += ch;
+        }
+      }
+      out.push(cur);
+      return out.map(s => s.trim());
+    }
+
+    function parseWatchlistCsvText(text) {
+      const lines = String(text || "").replace(/\r\n/g, "\n").split("\n").filter(l => l.trim());
+      if (!lines.length) return [];
+      const firstCols = parseCsvLine(lines[0]).map(c => c.toLowerCase());
+      const symAliases = ["symbol", "tradingsymbol", "trading symbol", "ticker", "nse symbol", "stock", "scrip"];
+      const isinAliases = ["isin", "isin code", "isin_code"];
+      const bseAliases = ["bse code", "scrip code", "bse_code", "scrip_code", "bse"];
+      const nameAliases = ["company name", "company", "name", "instrument", "security name"];
+      const grpAliases = ["group", "category", "tag", "bucket"];
+
+      const findIdx = (aliases) => firstCols.findIndex(c => aliases.includes(c));
+      let symIdx = findIdx(symAliases);
+      const isinIdx = findIdx(isinAliases);
+      const bseIdx = findIdx(bseAliases);
+      const nameIdx = findIdx(nameAliases);
+      const grpIdx = findIdx(grpAliases);
+
+      let startRow = 1;
+      if (symIdx === -1) {
+        // Check if header exists within first 20 rows (e.g. broker CSV exports)
+        for (let r = 0; r < Math.min(20, lines.length); r++) {
+          const cols = parseCsvLine(lines[r]).map(c => c.toLowerCase());
+          const idx = cols.findIndex(c => symAliases.includes(c));
+          if (idx !== -1) {
+            symIdx = idx;
+            startRow = r + 1;
+            break;
+          }
+        }
+      }
+      if (symIdx === -1) {
+        // Plain list of symbols without header
+        symIdx = 0;
+        startRow = 0;
+      }
+
+      const map = new Map();
+      const skipSet = new Set(["SYMBOL", "TRADINGSYMBOL", "TICKER", "TOTAL", "NAN", "NONE", "INSTRUMENT"]);
+      for (let i = startRow; i < lines.length; i++) {
+        if (lines[i].trim().startsWith("#")) continue;
+        const cols = parseCsvLine(lines[i]);
+        const sym = cleanSymbol(cols[symIdx] || "");
+        if (!sym || skipSet.has(sym)) continue;
+        map.set(sym, {
+          symbol: sym,
+          company: nameIdx >= 0 ? (cols[nameIdx] || "") : "",
+          bse_code: bseIdx >= 0 ? String(cols[bseIdx] || "").replace(/\.0$/, "") : "",
+          isin: isinIdx >= 0 ? String(cols[isinIdx] || "").toUpperCase() : "",
+          group: grpIdx >= 0 && cols[grpIdx] ? cols[grpIdx] : "",
+        });
+      }
+      return Array.from(map.values()).sort((a, b) => a.symbol.localeCompare(b.symbol));
+    }
+
+    function buildWatchlistCsv(items) {
+      const header = "Symbol,Company Name,BSE Code,ISIN,Group";
+      const rows = [...items]
+        .sort((a, b) => a.symbol.localeCompare(b.symbol))
+        .map(w => [
+          csvEscape(w.symbol),
+          csvEscape(w.company || ""),
+          csvEscape(w.bse_code || ""),
+          csvEscape(w.isin || ""),
+          csvEscape(w.group || "Core"),
+        ].join(","));
+      return [header, ...rows].join("\n") + "\n";
+    }
+
+    function buildYoutubeCsv(items) {
+      const header = "Channel Name,Channel ID,Category";
+      const rows = items.map(y => [
+        csvEscape(y.name),
+        csvEscape(y.id),
+        csvEscape(y.category || "Research"),
+      ].join(","));
+      return [header, ...rows].join("\n") + "\n";
+    }
+
+    function parseYoutubeCsvText(text) {
+      const lines = String(text || "").replace(/\r\n/g, "\n").split("\n").filter(l => l.trim());
+      const out = [];
+      for (let i = 1; i < lines.length; i++) {
+        if (lines[i].trim().startsWith("#")) continue;
+        const cols = parseCsvLine(lines[i]);
+        if (cols[0] && cols[1] && cols[1].startsWith("UC")) {
+          out.push({ name: cols[0], id: cols[1], category: cols[2] || "Research" });
+        }
+      }
+      return out;
+    }
+
+    // ---- GitHub Contents API (Read / Write CSV + Dispatch Workflow) ----
+    function b64EncodeUnicode(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function b64DecodeUnicode(b64) {
+      const bin = atob(b64.replace(/\s/g, ""));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function ghFetchFile(path) {
+      const url = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents/${path}`;
+      const res = await fetch(url, {
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${ghConfig.token}`,
+        },
+      });
+      if (res.status === 404) return { exists: false, sha: null, text: "" };
+      if (!res.ok) throw new Error(`GitHub GET ${path} failed (${res.status})`);
+      const data = await res.json();
+      return { exists: true, sha: data.sha, text: b64DecodeUnicode(data.content || "") };
+    }
+
+    async function ghPutFile(path, text, commitMsg) {
+      if (!ghConfig.owner || !ghConfig.repo || !ghConfig.token) {
+        throw new Error("Connect your GitHub token in the Setup panel below first.");
+      }
+      const existing = await ghFetchFile(path);
+      const url = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents/${path}`;
+      const body = {
+        message: commitMsg,
+        content: b64EncodeUnicode(text),
+      };
+      if (existing.sha) body.sha = existing.sha;
+
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${ghConfig.token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        throw new Error(`GitHub PUT ${path} failed (${res.status}): ${errTxt.slice(0, 140)}`);
+      }
+      return await res.json();
+    }
+
+    async function ghDispatchWorkflow(mode = "evening") {
+      if (!ghConfig.owner || !ghConfig.repo || !ghConfig.token) {
+        throw new Error("Connect your GitHub token first to trigger scans from the app.");
+      }
+      const url = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/actions/workflows/research_terminal.yml/dispatches`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${ghConfig.token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ref: "main", inputs: { mode } }),
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        throw new Error(`Workflow dispatch failed (${res.status}): ${errTxt.slice(0, 140)}`);
+      }
+    }
+
+    function downloadTextFile(filename, text) {
+      const blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ---- Renderers ----
+    function renderGroupChips() {
+      const filings = (feedData && feedData.filings) || [];
+      const groups = Array.from(new Set(filings.map(f => f.group).filter(Boolean))).sort();
+      const row = document.getElementById("groupChips");
+      const all = ["ALL", ...groups];
+      if (!all.includes(activeGroup)) activeGroup = "ALL";
+      row.innerHTML = all.map(g =>
+        `<button class="chip ${activeGroup === g ? "active" : ""}" data-grp="${esc(g)}">${g === "ALL" ? "All Groups" : esc(g)}</button>`
+      ).join("");
+      row.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeGroup = btn.dataset.grp;
+          renderGroupChips();
+          renderFilings();
+        });
+      });
+    }
+
+    function renderFilings() {
+      const box = document.getElementById("filingsList");
+      const q = (document.getElementById("filSearch").value || "").trim().toLowerCase();
+      const highOnly = document.getElementById("highOnly").checked;
+      const filings = (feedData && feedData.filings) || [];
+      const notices = (feedData && feedData.surveillance_notices) || [];
+
+      const fNotices = notices.filter(n => !q || `${n.symbol} ${n.company} ${n.title}`.toLowerCase().includes(q));
+      const fFilings = filings.filter(f => {
+        if (highOnly && !f.high_signal) return false;
+        if (activeGroup !== "ALL" && f.group !== activeGroup) return false;
+        if (!q) return true;
+        return `${f.symbol} ${f.company} ${f.headline} ${f.tag} ${f.group}`.toLowerCase().includes(q);
+      });
+
+      let html = "";
+      if (fNotices.length) {
+        html += `<div class="sec-title">🚨 BSE Surveillance &amp; Exchange Notices (${fNotices.length})</div>`;
+        html += fNotices.map(n => `
+          <article class="card">
+            <div class="card-head">
+              <div><div class="sym">${esc(n.symbol)}</div><div class="company">${esc(n.company)}</div></div>
+              <span class="badge b-gold">BSE Notice</span>
+            </div>
+            <div class="headline">${esc(n.title)}</div>
+            <div class="meta-line">${esc(n.published || "")}</div>
+            ${n.link ? `<div class="link-row"><a class="mini-btn warn" href="${esc(n.link)}" target="_blank" rel="noopener">Open Notice ↗</a></div>` : ""}
+          </article>`).join("");
+      }
+
+      if (!fFilings.length) {
+        const wlEmpty = watchlistItems.length === 0;
+        html += `
+          <div class="empty-box">
+            <h2>${wlEmpty ? "Your Watchlist Is Empty" : "No Matching Filings"}</h2>
+            <p>${wlEmpty
+              ? "Tap the Watchlist tab below to add symbols or bulk-upload a CSV/Excel file. No stocks are hardcoded."
+              : (highOnly ? "No high-signal filings match your filter. Uncheck 'High-Signal Only' to view routine filings." : "No filings in this window.")
+            }</p>
+          </div>`;
+      } else {
+        html += fFilings.map(f => `
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="sym">${esc(f.symbol)} <span style="font-size:11px;color:#8da2b8;font-weight:600;">${esc(f.group || "")}</span></div>
+                <div class="company">${esc(f.company)}</div>
+              </div>
+              <span class="badge ${f.high_signal ? "b-green" : "b-gray"}">${esc(f.tag || "Filing")}</span>
+            </div>
+            <div class="headline">${esc(f.headline)}</div>
+            <div class="meta-line">${esc(f.timestamp || "")} • ${esc(f.category || "")}</div>
+            <div class="link-row">
+              ${f.pdf_url ? `<a class="mini-btn pdf" href="${esc(f.pdf_url)}" target="_blank" rel="noopener">BSE PDF ↗</a>` : ""}
+              <a class="mini-btn" href="${esc(f.nse_url)}" target="_blank" rel="noopener">NSE AI Summary ↗</a>
+              <a class="mini-btn" href="${esc(f.screener_url)}" target="_blank" rel="noopener">Screener ↗</a>
+              <a class="mini-btn" href="${esc(f.tv_url)}" target="_blank" rel="noopener">Chart ↗</a>
+            </div>
+          </article>`).join("");
+      }
+      box.innerHTML = html;
+    }
+
+    function renderCalendar() {
+      const box = document.getElementById("calendarList");
+      const q = (document.getElementById("calSearch").value || "").trim().toLowerCase();
+      const actions = ((feedData && feedData.corporate_actions) || []).filter(a => !q || `${a.symbol} ${a.company} ${a.purpose} ${a.ex_date}`.toLowerCase().includes(q));
+      const results = ((feedData && feedData.results_calendar) || []).filter(r => !q || `${r.symbol} ${r.company} ${r.meeting_date}`.toLowerCase().includes(q));
+
+      let html = `<div class="sec-title">💎 Upcoming Corporate Actions (${actions.length})</div>`;
+      if (!actions.length) {
+        html += `<div class="card"><div class="company">No upcoming dividends, splits, bonuses, or buybacks in the next 45 days.</div></div>`;
+      } else {
+        html += actions.map(a => `
+          <article class="card">
+            <div class="card-head">
+              <div><div class="sym">${esc(a.symbol)}</div><div class="company">${esc(a.company)}</div></div>
+              <span class="badge b-blue">Ex: ${esc(a.ex_date)}</span>
+            </div>
+            <div class="headline">${esc(a.purpose)}</div>
+            <div class="meta-line">Record Date: ${esc(a.record_date || "-")} • Payment: ${esc(a.payment_date || "-")}</div>
+            <div class="link-row"><a class="mini-btn" href="${esc(a.nse_url)}" target="_blank" rel="noopener">NSE Filings ↗</a></div>
+          </article>`).join("");
+      }
+
+      html += `<div class="sec-title">📊 Upcoming Results / Board Meetings (${results.length})</div>`;
+      if (!results.length) {
+        html += `<div class="card"><div class="company">No upcoming results dates published on BSE calendar yet.</div></div>`;
+      } else {
+        html += results.map(r => `
+          <article class="card">
+            <div class="card-head">
+              <div><div class="sym">${esc(r.symbol)}</div><div class="company">${esc(r.company)}</div></div>
+              <span class="badge b-gold">${esc(r.meeting_date)}</span>
+            </div>
+            <div class="meta-line">${esc(r.purpose || "Financial Results")}</div>
+          </article>`).join("");
+      }
+      box.innerHTML = html;
+    }
+
+    function renderMacro() {
+      const box = document.getElementById("macroContent");
+      const macro = (feedData && feedData.global_macro) || [];
+      let html = `<div class="sec-title">🌍 Global Markets &amp; Macro Cross-Assets (US · EU · China · Japan · S. Korea · UK · India)</div>`;
+      if (!macro.length) {
+        html += `<div class="card"><div class="company">Run the cloud workflow once to populate global indices.</div></div>`;
+      } else {
+        html += `<div class="macro-grid">` + macro.map(m => {
+          const cls = m.chg_1d >= 0 ? "up" : "dn";
+          return `
+            <div class="macro-tile">
+              <div class="macro-reg">${esc(m.region)}</div>
+              <div class="macro-name">${esc(m.name)}</div>
+              <div class="macro-nums">
+                <span class="macro-chg ${cls}">${m.chg_1d >= 0 ? "+" : ""}${fmtNum(m.chg_1d, 2)}%</span>
+                <span class="macro-5d">5d: ${m.chg_5d >= 0 ? "+" : ""}${fmtNum(m.chg_5d, 1)}%</span>
+              </div>
+              <div class="meta-line">${fmtNum(m.last, 2)} • ${esc(m.date || "")}</div>
+            </div>`;
+        }).join("") + `</div>`;
+      }
+
+      const ws = feedData && feedData.weekly_summary;
+      if (ws && ((ws.top_gainers && ws.top_gainers.length) || (ws.top_losers && ws.top_losers.length))) {
+        html += `<div class="sec-title">📅 Sunday Weekly Watchlist Movers (${ws.scanned || 0} stocks)</div><div class="card">`;
+        if (ws.top_gainers && ws.top_gainers.length) {
+          html += `<div class="meta-line" style="margin-bottom:8px;"><b class="up">Top Gainers (5d):</b> ` +
+            ws.top_gainers.map(x => `${esc(x.symbol)} (+${fmtNum(x.chg_5d, 1)}%)`).join(" • ") + `</div>`;
+        }
+        if (ws.top_losers && ws.top_losers.length) {
+          html += `<div class="meta-line"><b class="dn">Top Losers (5d):</b> ` +
+            ws.top_losers.map(x => `${esc(x.symbol)} (${fmtNum(x.chg_5d, 1)}%)`).join(" • ") + `</div>`;
+        }
+        html += `</div>`;
+      }
+      box.innerHTML = html;
+    }
+
+    function renderMedia() {
+      const box = document.getElementById("mediaContent");
+      const q = (document.getElementById("mediaSearch").value || "").trim().toLowerCase();
+      const bnews = ((feedData && feedData.broker_news) || []).filter(n => !q || `${n.symbol} ${n.title}`.toLowerCase().includes(q));
+      const vids = ((feedData && feedData.youtube_videos) || []).filter(v => !q || `${v.channel} ${v.title} ${(v.matched_symbols || []).join(" ")}`.toLowerCase().includes(q));
+
+      let html = `<div class="sec-title">🏦 Broker Targets &amp; Coverage News (${bnews.length})</div>`;
+      if (!bnews.length) {
+        html += `<div class="card"><div class="company">No matched brokerage/target headlines for your watchlist in the last 48 hours.</div></div>`;
+      } else {
+        html += bnews.map(n => `
+          <article class="card">
+            <div class="card-head">
+              <div class="sym">${esc(n.symbol)}</div>
+              <span class="badge b-blue">Coverage</span>
+            </div>
+            <div class="headline">${esc(n.title)}</div>
+            <div class="meta-line">${esc(n.published || "")}</div>
+            <div class="link-row"><a class="mini-btn" href="${esc(n.link)}" target="_blank" rel="noopener">Read Article ↗</a></div>
+          </article>`).join("");
+      }
+
+      html += `<div class="sec-title">🎬 YouTube Research Feed (${vids.length})</div>`;
+      if (!vids.length) {
+        html += `<div class="card"><div class="company">No YouTube channels configured yet. Add any YouTube Channel ID (<code>UC...</code>) inside the Watchlist tab.</div></div>`;
+      } else {
+        html += vids.map(v => `
+          <article class="card">
+            <div class="card-head">
+              <div><div class="company" style="color:#fff;font-weight:700;">${esc(v.channel)}</div><div class="meta-line">${esc(v.published || "")}</div></div>
+              <span class="badge b-gray">${esc(v.category || "Video")}</span>
+            </div>
+            <div class="headline">${esc(v.title)}</div>
+            ${(v.matched_symbols && v.matched_symbols.length) ? `<div class="meta-line" style="color:#34d399;">Watchlist Mentions: ${esc(v.matched_symbols.join(", "))}</div>` : ""}
+            <div class="link-row"><a class="mini-btn pdf" href="${esc(v.link)}" target="_blank" rel="noopener">Watch on YouTube ↗</a></div>
+          </article>`).join("");
+      }
+      box.innerHTML = html;
+    }
+
+    function renderWatchlistTable() {
+      document.getElementById("wlCountHdr").textContent = String(watchlistItems.length);
+      const q = (document.getElementById("wlSearch").value || "").trim().toLowerCase();
+      const filtered = watchlistItems.filter(w =>
+        !q || `${w.symbol} ${w.company} ${w.group} ${w.isin} ${w.bse_code}`.toLowerCase().includes(q)
+      );
+
+      const box = document.getElementById("wlTableBox");
+      if (!filtered.length) {
+        box.innerHTML = `<div class="company" style="padding:12px 0;">${watchlistItems.length ? "No stocks match your search." : "No stocks in watchlist yet. Add a symbol or bulk upload above."}</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(w => `
+        <div class="wl-row">
+          <div class="wl-left">
+            <div class="wl-sym">${esc(w.symbol)} <span class="badge b-gray" style="margin-left:4px;">${esc(w.group || "Core")}</span></div>
+            <div class="wl-sub">${esc(w.company || "Auto-resolves on scan")}${w.bse_code ? ` • BSE ${esc(w.bse_code)}` : ""}${w.isin ? ` • ${esc(w.isin)}` : ""}</div>
+          </div>
+          <button class="mini-btn danger" data-rm="${esc(w.symbol)}">Remove</button>
+        </div>`).join("");
+
+      box.querySelectorAll("[data-rm]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sym = btn.dataset.rm;
+          watchlistItems = watchlistItems.filter(x => x.symbol !== sym);
+          setDirty(true);
+          renderWatchlistTable();
+          showWlBanner(`Removed ${sym} locally. Click 'Save to GitHub' to publish.`, "ok");
+        });
+      });
+    }
+
+    function renderYoutubeList() {
+      const box = document.getElementById("ytListBox");
+      if (!ytItems.length) {
+        box.innerHTML = `<div class="company">No channels added yet.</div>`;
+        return;
+      }
+      box.innerHTML = ytItems.map((y, idx) => `
+        <div class="wl-row">
+          <div class="wl-left">
+            <div class="wl-sym" style="font-size:13px;">${esc(y.name)}</div>
+            <div class="wl-sub">${esc(y.id)} • ${esc(y.category || "Research")}</div>
+          </div>
+          <button class="mini-btn danger" data-rm-yt="${idx}">Remove</button>
+        </div>`).join("");
+      box.querySelectorAll("[data-rm-yt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          ytItems.splice(Number(btn.dataset.rmYt), 1);
+          renderYoutubeList();
+        });
+      });
+    }
+
+    // ---- Load All Data ----
+    async function loadAll() {
+      const btn = document.getElementById("refreshBtn");
+      btn.textContent = "Syncing...";
+      const bust = `?t=${Date.now()}`;
+      try {
+        const [fRes, wRes] = await Promise.all([
+          fetch(`./research_feed.json${bust}`),
+          fetch(`./watchlist.json${bust}`).catch(() => null),
+        ]);
+        feedData = await fRes.json();
+
+        // Load live watchlist.csv from GitHub API if connected (always freshest), else fallback to docs/watchlist.json
+        if (ghConfig.owner && ghConfig.repo && ghConfig.token) {
+          try {
+            const liveCsv = await ghFetchFile("watchlist.csv");
+            if (liveCsv.exists) {
+              watchlistItems = parseWatchlistCsvText(liveCsv.text);
+              setDirty(false);
+            }
+            const liveYt = await ghFetchFile("youtube_channels.csv");
+            if (liveYt.exists) ytItems = parseYoutubeCsvText(liveYt.text);
+          } catch (e) {
+            console.warn("Live GitHub CSV load fallback:", e);
+            if (wRes && wRes.ok) watchlistItems = (await wRes.json()).items || [];
+          }
+        } else if (wRes && wRes.ok) {
+          watchlistItems = (await wRes.json()).items || [];
+        }
+
+        const meta = feedData.meta || {};
+        document.getElementById("lastSync").textContent = `Updated: ${meta.generated_at || "—"} (${(meta.mode || "").toUpperCase()})`;
+        document.getElementById("pCount").textContent = String(watchlistItems.length || meta.watchlist_count || 0);
+        document.getElementById("pMapped").textContent = String(meta.mapped_bse_count || 0);
+        document.getElementById("pHigh").textContent = String(meta.high_signal_count || 0);
+        document.getElementById("pAct").textContent = String((feedData.corporate_actions || []).length + (feedData.results_calendar || []).length);
+
+        const h = meta.health || {};
+        const gb = document.getElementById("globalBanner");
+        if (h.status && h.status !== "OK") {
+          gb.innerHTML = `⚠️ <b>${esc(h.status)}:</b> ${esc(h.message || "")}`;
+          gb.className = "banner show";
+        } else {
+          gb.className = "banner";
+        }
+
+        const srcObj = (h.sources || {});
+        document.getElementById("sourceHealthBox").textContent =
+          Object.keys(srcObj).length
+            ? "Source status: " + Object.entries(srcObj).map(([k, v]) => `${k}=${v}`).join(" | ")
+            : "";
+
+        renderGroupChips();
+        renderFilings();
+        renderCalendar();
+        renderMacro();
+        renderMedia();
+        renderWatchlistTable();
+        renderYoutubeList();
+      } catch (err) {
+        document.getElementById("lastSync").textContent = "Sync error — tap Refresh";
+      } finally {
+        btn.textContent = "Refresh";
+      }
+    }
+
+    // ---- Watchlist Event Handlers ----
+    document.getElementById("addSingleBtn").addEventListener("click", () => {
+      const sym = cleanSymbol(document.getElementById("addSym").value);
+      const grp = (document.getElementById("addGroup").value || "Core").trim();
+      const isin = (document.getElementById("addIsin").value || "").trim().toUpperCase();
+      const bse = (document.getElementById("addBse").value || "").trim().replace(/\D/g, "");
+      if (!sym) {
+        showWlBanner("Please enter a valid ticker symbol.", "err");
+        return;
+      }
+      const existing = watchlistItems.find(x => x.symbol === sym);
+      if (existing) {
+        existing.group = grp || existing.group;
+        if (isin) existing.isin = isin;
+        if (bse) existing.bse_code = bse;
+        showWlBanner(`Updated ${sym} in local list. Click 'Save to GitHub' to publish.`, "ok");
+      } else {
+        watchlistItems.push({ symbol: sym, company: "", bse_code: bse, isin, group: grp || "Core" });
+        watchlistItems.sort((a, b) => a.symbol.localeCompare(b.symbol));
+        showWlBanner(`Added ${sym} (${watchlistItems.length} total). Click 'Save to GitHub' to publish.`, "ok");
+      }
+      document.getElementById("addSym").value = "";
+      document.getElementById("addIsin").value = "";
+      document.getElementById("addBse").value = "";
+      setDirty(true);
+      renderWatchlistTable();
+    });
+
+    document.getElementById("applyBulkBtn").addEventListener("click", async () => {
+      const fileInput = document.getElementById("bulkFile");
+      const pasteText = document.getElementById("bulkPaste").value.trim();
+      const defaultGroup = (document.getElementById("bulkGroup").value || "Core").trim() || "Core";
+      const mode = document.querySelector('input[name="bulkMode"]:checked').value;
+
+      let imported = [];
+      try {
+        if (fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          const fname = file.name.toLowerCase();
+          if (fname.endsWith(".xlsx") || fname.endsWith(".xls")) {
+            if (typeof XLSX === "undefined") {
+              showWlBanner("Excel parser library didn't load (offline). Save your sheet as CSV or copy-paste symbols into the box.", "err");
+              return;
+            }
+            const buf = await file.arrayBuffer();
+            const wb = XLSX.read(buf, { type: "array" });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const csvText = XLSX.utils.sheet_to_csv(ws);
+            imported = parseWatchlistCsvText(csvText);
+          } else {
+            const txt = await file.text();
+            imported = parseWatchlistCsvText(txt);
+          }
+        }
+        if (pasteText) {
+          // Support comma/tab/newline separated symbols OR pasted CSV rows
+          if (pasteText.includes(",") && pasteText.toLowerCase().includes("symbol")) {
+            imported = imported.concat(parseWatchlistCsvText(pasteText));
+          } else {
+            const tokens = pasteText.split(/[\s,;\t]+/).map(cleanSymbol).filter(Boolean);
+            tokens.forEach(sym => imported.push({ symbol: sym, company: "", bse_code: "", isin: "", group: defaultGroup }));
+          }
+        }
+
+        if (!imported.length) {
+          showWlBanner("No valid symbols detected. Pick a CSV/XLSX file or paste tickers into the box.", "err");
+          return;
+        }
+
+        const map = new Map();
+        if (mode === "merge") {
+          watchlistItems.forEach(w => map.set(w.symbol, { ...w }));
+        }
+        imported.forEach(item => {
+          const grp = item.group || defaultGroup;
+          if (!map.has(item.symbol)) {
+            map.set(item.symbol, {
+              symbol: item.symbol,
+              company: item.company || "",
+              bse_code: item.bse_code || "",
+              isin: item.isin || "",
+              group: grp,
+            });
+          } else {
+            const ex = map.get(item.symbol);
+            if (item.company && !ex.company) ex.company = item.company;
+            if (item.isin && !ex.isin) ex.isin = item.isin;
+            if (item.bse_code && !ex.bse_code) ex.bse_code = item.bse_code;
+          }
+        });
+
+        watchlistItems = Array.from(map.values()).sort((a, b) => a.symbol.localeCompare(b.symbol));
+        fileInput.value = "";
+        document.getElementById("bulkPaste").value = "";
+        setDirty(true);
+        renderWatchlistTable();
+        showWlBanner(`Imported ${imported.length} rows -> ${watchlistItems.length} unique privacy-safe symbols ready. Click 'Save to GitHub' to publish.`, "ok");
+      } catch (e) {
+        showWlBanner(`Import error: ${e.message}`, "err");
+      }
+    });
+
+    document.getElementById("clearWlBtn").addEventListener("click", () => {
+      if (!confirm("Clear all symbols from the local watchlist?")) return;
+      watchlistItems = [];
+      setDirty(true);
+      renderWatchlistTable();
+      showWlBanner("Cleared watchlist locally. Click 'Save to GitHub' to confirm.", "ok");
+    });
+
+    document.getElementById("saveGhBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("saveGhBtn");
+      btn.textContent = "Saving...";
+      try {
+        const csvText = buildWatchlistCsv(watchlistItems);
+        await ghPutFile("watchlist.csv", csvText, `chore: update watchlist (${watchlistItems.length} symbols)`);
+        setDirty(false);
+        document.getElementById("pCount").textContent = String(watchlistItems.length);
+        showWlBanner(`Saved ${watchlistItems.length} symbols to GitHub (watchlist.csv). Tap 'Run Cloud Scan Now' to refresh filings immediately.`, "ok");
+      } catch (e) {
+        showWlBanner(e.message, "err");
+      } finally {
+        btn.textContent = "Save to GitHub";
+      }
+    });
+
+    document.getElementById("triggerScanBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("triggerScanBtn");
+      btn.textContent = "Triggering...";
+      try {
+        if (isDirty) {
+          const csvText = buildWatchlistCsv(watchlistItems);
+          await ghPutFile("watchlist.csv", csvText, `chore: update watchlist (${watchlistItems.length} symbols)`);
+          setDirty(false);
+        }
+        await ghDispatchWorkflow("evening");
+        showWlBanner("Cloud scan triggered on GitHub Actions! Wait ~60–90 seconds, then tap Refresh at the top.", "ok");
+      } catch (e) {
+        showWlBanner(e.message, "err");
+      } finally {
+        btn.textContent = "Run Cloud Scan Now";
+      }
+    });
+
+    document.getElementById("downloadCsvBtn").addEventListener("click", () => {
+      downloadTextFile("watchlist.csv", buildWatchlistCsv(watchlistItems));
+      showWlBanner(`Downloaded clean watchlist.csv (${watchlistItems.length} symbols).`, "ok");
+    });
+
+    document.getElementById("saveTokenBtn").addEventListener("click", async () => {
+      ghConfig = {
+        owner: document.getElementById("ghOwner").value.trim(),
+        repo: document.getElementById("ghRepo").value.trim(),
+        token: document.getElementById("ghToken").value.trim(),
+      };
+      if (!ghConfig.owner || !ghConfig.repo || !ghConfig.token) {
+        showWlBanner("Fill in GitHub Username, Repository Name, and Fine-Grained PAT.", "err");
+        return;
+      }
+      localStorage.setItem(LS_KEY, JSON.stringify(ghConfig));
+      updateSyncIndicators();
+      showWlBanner("Connected! Loading live watchlist.csv from GitHub...", "ok");
+      await loadAll();
+      document.getElementById("ghConfigDetails").open = false;
+    });
+
+    document.getElementById("clearTokenBtn").addEventListener("click", () => {
+      localStorage.removeItem(LS_KEY);
+      ghConfig.token = "";
+      document.getElementById("ghToken").value = "";
+      updateSyncIndicators();
+      showWlBanner("Disconnected GitHub token from this browser.", "ok");
+    });
+
+    document.getElementById("addYtBtn").addEventListener("click", () => {
+      const name = document.getElementById("ytName").value.trim();
+      const id = document.getElementById("ytId").value.trim();
+      if (!name || !id.startsWith("UC")) {
+        showWlBanner("Enter a Channel Name and a valid YouTube Channel ID starting with 'UC'.", "err");
+        return;
+      }
+      ytItems.push({ name, id, category: "Research" });
+      document.getElementById("ytName").value = "";
+      document.getElementById("ytId").value = "";
+      renderYoutubeList();
+    });
+
+    document.getElementById("saveYtGhBtn").addEventListener("click", async () => {
+      try {
+        await ghPutFile("youtube_channels.csv", buildYoutubeCsv(ytItems), `chore: update youtube channels (${ytItems.length})`);
+        showWlBanner(`Saved ${ytItems.length} YouTube channel(s) to GitHub.`, "ok");
+      } catch (e) {
+        showWlBanner(e.message, "err");
+      }
+    });
+
+    document.getElementById("downloadYtBtn").addEventListener("click", () => {
+      downloadTextFile("youtube_channels.csv", buildYoutubeCsv(ytItems));
+    });
+
+    // ---- Navigation & Search Listeners ----
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    document.getElementById("filSearch").addEventListener("input", renderFilings);
+    document.getElementById("highOnly").addEventListener("change", renderFilings);
+    document.getElementById("calSearch").addEventListener("input", renderCalendar);
+    document.getElementById("mediaSearch").addEventListener("input", renderMedia);
+    document.getElementById("wlSearch").addEventListener("input", renderWatchlistTable);
+    document.getElementById("refreshBtn").addEventListener("click", loadAll);
+
+    detectRepoDefaults();
+    loadAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "generated_at": "Pending first run",
+    "mode": "init",
+    "watchlist_count": 0,
+    "mapped_bse_count": 0,
+    "high_signal_count": 0,
+    "health": {
+      "status": "EMPTY_WATCHLIST",
+      "message": "Watchlist is empty. Open the Watchlist tab to add stocks or bulk upload a CSV/XLSX file.",
+      "sources": {}
+    }
+  },
+  "global_macro": [],
+  "filings": [],
+  "corporate_actions": [],
+  "results_calendar": [],
+  "surveillance_notices": [],
+  "broker_news": [],
+  "youtube_videos": [],
+  "weekly_summary": null
+}

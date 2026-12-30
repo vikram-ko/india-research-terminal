@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-30 22:52 IST",
-  "count": 79,
+  "updated_at": "2026-12-30 23:09 IST",
+  "count": 80,
   "items": [
     {
       "symbol": "ADVENTHTL",
       "company": "",
-      "bse_code": "",
+      "bse_code": "544446",
       "isin": "",
       "group": "Core"
     },
@@ -19,7 +19,7 @@
     {
       "symbol": "ATL",
       "company": "",
-      "bse_code": "",
+      "bse_code": "543954",
       "isin": "",
       "group": "Core"
     },
@@ -33,14 +33,14 @@
     {
       "symbol": "BAJAJ-AUTO",
       "company": "Bajaj Auto Ltd.",
-      "bse_code": "",
+      "bse_code": "532977",
       "isin": "INE917I01010",
       "group": "Core"
     },
     {
       "symbol": "BAJAJFINSV",
       "company": "Bajaj Finserv Ltd.",
-      "bse_code": "",
+      "bse_code": "532978",
       "isin": "INE918I01026",
       "group": "Core"
     },
@@ -54,7 +54,7 @@
     {
       "symbol": "BAJAJHIND",
       "company": "",
-      "bse_code": "",
+      "bse_code": "500032",
       "isin": "",
       "group": "Core"
     },
@@ -68,28 +68,28 @@
     {
       "symbol": "BATAINDIA",
       "company": "Bata India Ltd.",
-      "bse_code": "",
+      "bse_code": "500043",
       "isin": "INE176A01028",
       "group": "Core"
     },
     {
       "symbol": "BEL",
       "company": "Bharat Electronics Ltd.",
-      "bse_code": "",
+      "bse_code": "500049",
       "isin": "INE263A01024",
       "group": "Core"
     },
     {
       "symbol": "BLUESTONE",
       "company": "BlueStone Jewellery and Lifestyle Ltd.",
-      "bse_code": "",
+      "bse_code": "544484",
       "isin": "INE304W01038",
       "group": "Core"
     },
     {
       "symbol": "BPCL",
       "company": "Bharat Petroleum Corporation Ltd.",
-      "bse_code": "",
+      "bse_code": "500547",
       "isin": "INE029A01011",
       "group": "Core"
     },
@@ -103,21 +103,21 @@
     {
       "symbol": "CASTROLIND",
       "company": "Castrol India Ltd.",
-      "bse_code": "",
+      "bse_code": "500870",
       "isin": "INE172A01027",
       "group": "Core"
     },
     {
       "symbol": "COLPAL",
       "company": "Colgate Palmolive (India) Ltd.",
-      "bse_code": "",
+      "bse_code": "500830",
       "isin": "INE259A01022",
       "group": "Core"
     },
     {
       "symbol": "DBREALTY",
       "company": "VALOR ESTATE Ltd.",
-      "bse_code": "",
+      "bse_code": "533160",
       "isin": "INE879I01012",
       "group": "Core"
     },
@@ -138,7 +138,7 @@
     {
       "symbol": "EASEMYTRIP",
       "company": "",
-      "bse_code": "",
+      "bse_code": "543272",
       "isin": "",
       "group": "Core"
     },
@@ -165,22 +165,22 @@
     },
     {
       "symbol": "GUJENERGY",
-      "company": "",
-      "bse_code": "",
-      "isin": "",
+      "company": "Gujarat Energy Ltd",
+      "bse_code": "539336",
+      "isin": "INE844O01030",
       "group": "Core"
     },
     {
       "symbol": "HCC",
       "company": "Hindustan Construction Co. Ltd.",
-      "bse_code": "",
+      "bse_code": "500185",
       "isin": "INE549A01026",
       "group": "Core"
     },
     {
       "symbol": "HDBFS",
       "company": "HDB Financial Services Ltd.",
-      "bse_code": "",
+      "bse_code": "544429",
       "isin": "INE756I01012",
       "group": "Core"
     },
@@ -194,7 +194,7 @@
     {
       "symbol": "HDFCLIFE",
       "company": "HDFC Life Insurance Company Ltd.",
-      "bse_code": "",
+      "bse_code": "540777",
       "isin": "INE795G01014",
       "group": "Core"
     },
@@ -222,7 +222,7 @@
     {
       "symbol": "ICICIBANK",
       "company": "ICICI Bank Ltd.",
-      "bse_code": "",
+      "bse_code": "532174",
       "isin": "INE090A01021",
       "group": "Core"
     },
@@ -236,7 +236,7 @@
     {
       "symbol": "IDFCFIRSTB",
       "company": "IDFC First Bank Ltd.",
-      "bse_code": "",
+      "bse_code": "539437",
       "isin": "INE092T01019",
       "group": "Core"
     },
@@ -250,14 +250,14 @@
     {
       "symbol": "IOC",
       "company": "Indian Oil Corporation Ltd.",
-      "bse_code": "",
+      "bse_code": "530965",
       "isin": "INE242A01010",
       "group": "Core"
     },
     {
       "symbol": "ITC",
       "company": "ITC Ltd.",
-      "bse_code": "",
+      "bse_code": "500875",
       "isin": "INE154A01025",
       "group": "Core"
     },
@@ -271,14 +271,14 @@
     {
       "symbol": "JPPOWER",
       "company": "Jaiprakash Power Ventures Ltd.",
-      "bse_code": "",
+      "bse_code": "532627",
       "isin": "INE351F01018",
       "group": "Core"
     },
     {
       "symbol": "JSWINFRA",
       "company": "JSW Infrastructure Ltd.",
-      "bse_code": "",
+      "bse_code": "543994",
       "isin": "INE880J01026",
       "group": "Core"
     },
@@ -313,7 +313,7 @@
     {
       "symbol": "LT",
       "company": "Larsen & Toubro Ltd.",
-      "bse_code": "",
+      "bse_code": "500510",
       "isin": "INE018A01030",
       "group": "Core"
     },
@@ -326,15 +326,15 @@
     },
     {
       "symbol": "MAHSEAMLES",
-      "company": "",
+      "company": "Maharashtra Seamless Ltd",
       "bse_code": "500265",
-      "isin": "",
+      "isin": "INE271B01025",
       "group": "Core"
     },
     {
       "symbol": "MARUTI",
       "company": "Maruti Suzuki India Ltd.",
-      "bse_code": "",
+      "bse_code": "532500",
       "isin": "INE585B01010",
       "group": "Core"
     },
@@ -348,7 +348,7 @@
     {
       "symbol": "NBCC",
       "company": "NBCC (India) Ltd.",
-      "bse_code": "",
+      "bse_code": "534309",
       "isin": "INE095N01031",
       "group": "Core"
     },
@@ -362,7 +362,7 @@
     {
       "symbol": "NTPC",
       "company": "NTPC Ltd.",
-      "bse_code": "",
+      "bse_code": "532555",
       "isin": "INE733E01010",
       "group": "Core"
     },
@@ -376,28 +376,28 @@
     {
       "symbol": "ONGC",
       "company": "Oil & Natural Gas Corporation Ltd.",
-      "bse_code": "",
+      "bse_code": "500312",
       "isin": "INE213A01029",
       "group": "Core"
     },
     {
       "symbol": "PGHH",
-      "company": "",
-      "bse_code": "",
-      "isin": "",
+      "company": "Procter & Gamble Hygiene and Health Care Ltd",
+      "bse_code": "500459",
+      "isin": "INE179A01014",
       "group": "Core"
     },
     {
       "symbol": "POLYMED",
       "company": "Poly Medicure Ltd.",
-      "bse_code": "",
+      "bse_code": "531768",
       "isin": "INE205C01021",
       "group": "Core"
     },
     {
       "symbol": "POWERGRID",
       "company": "Power Grid Corporation of India Ltd.",
-      "bse_code": "",
+      "bse_code": "532898",
       "isin": "INE752E01010",
       "group": "Core"
     },
@@ -411,7 +411,7 @@
     {
       "symbol": "PRSMJOHNSN",
       "company": "",
-      "bse_code": "",
+      "bse_code": "500338",
       "isin": "",
       "group": "Core"
     },
@@ -425,42 +425,42 @@
     {
       "symbol": "RCF",
       "company": "Rashtriya Chemicals & Fertilizers Ltd.",
-      "bse_code": "",
+      "bse_code": "524230",
       "isin": "INE027A01015",
       "group": "Core"
     },
     {
       "symbol": "RELIANCE",
       "company": "Reliance Industries Ltd.",
-      "bse_code": "",
+      "bse_code": "500325",
       "isin": "INE002A01018",
       "group": "Core"
     },
     {
       "symbol": "RELINFRA",
       "company": "",
-      "bse_code": "",
+      "bse_code": "500390",
       "isin": "",
       "group": "Core"
     },
     {
       "symbol": "RITCO",
       "company": "",
-      "bse_code": "",
+      "bse_code": "542383",
       "isin": "",
       "group": "Core"
     },
     {
       "symbol": "RPOWER",
       "company": "Reliance Power Ltd.",
-      "bse_code": "",
+      "bse_code": "532939",
       "isin": "INE614G01033",
       "group": "Core"
     },
     {
       "symbol": "RTNINDIA",
       "company": "",
-      "bse_code": "",
+      "bse_code": "534597",
       "isin": "",
       "group": "Core"
     },
@@ -474,21 +474,21 @@
     {
       "symbol": "SUNTV",
       "company": "Sun TV Network Ltd.",
-      "bse_code": "",
+      "bse_code": "532733",
       "isin": "INE424H01027",
       "group": "Core"
     },
     {
       "symbol": "SUZLON",
       "company": "Suzlon Energy Ltd.",
-      "bse_code": "",
+      "bse_code": "532667",
       "isin": "INE040H01021",
       "group": "Core"
     },
     {
       "symbol": "TATASTEEL",
       "company": "Tata Steel Ltd.",
-      "bse_code": "",
+      "bse_code": "500470",
       "isin": "INE081A01020",
       "group": "Core"
     },
@@ -516,42 +516,49 @@
     {
       "symbol": "TMPV",
       "company": "Tata Motors Passenger Vehicles Ltd.",
-      "bse_code": "",
+      "bse_code": "500570",
       "isin": "INE155A01022",
+      "group": "Core"
+    },
+    {
+      "symbol": "TOTAL",
+      "company": "",
+      "bse_code": "542066",
+      "isin": "",
       "group": "Core"
     },
     {
       "symbol": "TRIDENT",
       "company": "Trident Ltd.",
-      "bse_code": "",
+      "bse_code": "521064",
       "isin": "INE064C01022",
       "group": "Core"
     },
     {
       "symbol": "ULTRACEMCO",
       "company": "UltraTech Cement Ltd.",
-      "bse_code": "",
+      "bse_code": "532538",
       "isin": "INE481G01011",
       "group": "Core"
     },
     {
       "symbol": "VBL",
       "company": "Varun Beverages Ltd.",
-      "bse_code": "",
+      "bse_code": "540180",
       "isin": "INE200M01039",
       "group": "Core"
     },
     {
       "symbol": "WIPRO",
       "company": "Wipro Ltd.",
-      "bse_code": "",
+      "bse_code": "507685",
       "isin": "INE075A01022",
       "group": "Core"
     },
     {
       "symbol": "YESBANK",
       "company": "Yes Bank Ltd.",
-      "bse_code": "",
+      "bse_code": "532648",
       "isin": "INE528G01035",
       "group": "Core"
     }

@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 """
-Standalone Equity Research & Filings Terminal (₹0/month)
---------------------------------------------------------
+Standalone Equity Research & Filings Terminal (v1.2 — ₹0/month)
+---------------------------------------------------------------
 Completely independent from any swing-trading scanner.
 Zero hardcoded stocks — reads dynamically from `watchlist.csv`.
 
-Tracks:
-  1. BSE Unified Daily Announcements (zero missed filings + direct PDF links)
-  2. BSE Upcoming Corporate Actions (dividends, splits, bonuses, buybacks, rights)
-  3. BSE Results Calendar / Board Meetings
-  4. BSE Surveillance & Exchange Notices RSS (notices.xml: ASM/GSM, price bands, tenders)
-  5. Global Macro Scorecard via yfinance (US, EU, China, Japan, S. Korea, UK, India, FX/Oil/Gold)
-  6. Broker Target & Coverage News (Google News RSS scoped dynamically to watchlist)
-  7. YouTube Research Feed (free native XML feeds from `youtube_channels.csv`)
-  8. Sunday Weekly Highlights & Top Movers across your watchlist
+Fixes in v1.2:
+  - Full BSE Scrip Code mapping on run 1 (no 30-stock cap; tries listSecurities
+    with default args, curl_cffi ListofScripData, then getScripCode/lookup).
+  - Queries BSE whole-market announcements ONE DAY AT A TIME (BSE rejects
+    multi-day market-wide queries) + preserves partial pages + curl_cffi Chrome
+    TLS fallback + per-scrip fallback.
+  - Resilient Results Calendar via bse client + curl_cffi Corpforthresults +
+    board-meeting results intimations extracted from filings.
 """
 
 import argparse
@@ -32,6 +31,11 @@ import feedparser
 import pandas as pd
 import requests
 import yfinance as yf
+
+try:
+    from curl_cffi import requests as cffi_requests
+except Exception:
+    cffi_requests = None
 
 try:
     from bse import BSE
@@ -55,11 +59,11 @@ DASHBOARD_URL = os.getenv("DASHBOARD_URL", "").strip()
 BSE_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
     "Referer": "https://www.bseindia.com/",
     "Origin": "https://www.bseindia.com",
 }
 
-# Broad regional market benchmarks & macro cross-assets (no individual stocks)
 GLOBAL_MACRO_TICKERS = [
     ("US", "S&P 500", "^GSPC"),
     ("US", "Nasdaq Comp", "^IXIC"),
@@ -149,6 +153,28 @@ def normalize_company(name: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def make_bse_http_session():
+    """Prefer curl_cffi with Chrome TLS fingerprint to prevent BSE 403 blocks on cloud IPs."""
+    if cffi_requests is not None:
+        try:
+            sess = cffi_requests.Session(impersonate="chrome")
+            sess.headers.update(BSE_HEADERS)
+            try:
+                sess.get("https://www.bseindia.com/", timeout=12)
+            except Exception:
+                pass
+            return sess
+        except Exception as e:
+            print(f"[WARN] curl_cffi init failed ({e}); falling back to requests.Session.")
+    sess = requests.Session()
+    sess.headers.update(BSE_HEADERS)
+    try:
+        sess.get("https://www.bseindia.com/", timeout=12)
+    except Exception:
+        pass
+    return sess
+
+
 def send_telegram(text: str):
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         print("[INFO] Telegram credentials not set; skipping Telegram push.")
@@ -183,7 +209,7 @@ def send_telegram(text: str):
 
 
 # ------------------------------------------------------------------
-# 1. Dynamic Watchlist Loader & BSE Scrip Code Auto-Resolver
+# 1. Dynamic Watchlist Loader & Full BSE Scrip Code Auto-Resolver
 # ------------------------------------------------------------------
 def load_watchlist() -> list[dict]:
     items = {}
@@ -215,8 +241,28 @@ def load_watchlist() -> list[dict]:
     return sorted(items.values(), key=lambda x: x["symbol"])
 
 
-def refresh_bse_scrip_map(watchlist: list[dict], bse_client) -> dict:
-    smap = load_json(SCRIP_MAP_FILE, {"updated_at": "", "by_isin": {}, "by_symbol": {}, "name_by_symbol": {}})
+def _extract_scrip_code_from_lookup(res) -> str:
+    if not res:
+        return ""
+    if isinstance(res, (str, int)):
+        m = re.search(r"\b(\d{6})\b", str(res))
+        return m.group(1) if m else ""
+    if isinstance(res, list):
+        for item in res:
+            c = _extract_scrip_code_from_lookup(item)
+            if c:
+                return c
+    if isinstance(res, dict):
+        for k in ("scrip_cd", "SCRIP_CD", "scrip_code", "ScripCode", "bse_code", "code"):
+            if res.get(k):
+                m = re.search(r"\b(\d{6})\b", str(res[k]))
+                if m:
+                    return m.group(1)
+    return ""
+
+
+def refresh_bse_scrip_map(watchlist: list[dict], bse_client, http_sess) -> dict:
+    smap = load_json(SCRIP_MAP_FILE, {"updated_at": "", "by_isin": {}, "by_symbol": {}, "name_by_symbol": {}, "isin_by_symbol": {}})
     by_isin = smap.get("by_isin", {})
     by_symbol = smap.get("by_symbol", {})
     name_by_symbol = smap.get("name_by_symbol", {})
@@ -231,40 +277,45 @@ def refresh_bse_scrip_map(watchlist: list[dict], bse_client) -> dict:
         except Exception:
             stale = True
 
-    if watchlist and (missing or stale or not by_symbol):
+    if watchlist and (missing or stale or len(by_symbol) < 100):
         rows = []
+        # Attempt 1: bse.listSecurities() with default arguments (most reliable in BseIndiaApi v3.3.4)
         if bse_client is not None and hasattr(bse_client, "listSecurities"):
-            try:
-                sig = inspect.signature(bse_client.listSecurities)
-                kwargs = {}
-                if "segment" in sig.parameters:
-                    kwargs["segment"] = "Equity"
-                if "status" in sig.parameters:
-                    kwargs["status"] = "Active"
-                res = bse_client.listSecurities(**kwargs)
-                rows = res if isinstance(res, list) else (res.get("Table", []) if isinstance(res, dict) else [])
-            except Exception as e:
-                print(f"[WARN] bse.listSecurities failed: {e}")
+            for call_kwargs in ({}, {"segment": "Equity", "status": "Active"}):
+                try:
+                    sig = inspect.signature(bse_client.listSecurities)
+                    valid_kw = {k: v for k, v in call_kwargs.items() if k in sig.parameters}
+                    res = bse_client.listSecurities(**valid_kw)
+                    cand = res if isinstance(res, list) else (res.get("Table", []) if isinstance(res, dict) else [])
+                    if cand:
+                        rows = cand
+                        print(f"[OK] bse.listSecurities({valid_kw}) returned {len(rows)} rows.")
+                        break
+                except Exception as e:
+                    print(f"[WARN] bse.listSecurities({call_kwargs}) failed: {e}")
 
+        # Attempt 2: Direct BSE ListofScripData via Chrome-impersonated session
         if not rows:
             try:
-                r = requests.get(
+                r = http_sess.get(
                     "https://api.bseindia.com/BseIndiaAPI/api/ListofScripData/w",
                     params={"Group": "", "Scripcode": "", "industry": "", "segment": "Equity", "status": "Active"},
-                    headers=BSE_HEADERS,
                     timeout=30,
                 )
-                if r.ok:
+                if r.status_code == 200:
                     data = r.json()
                     rows = data if isinstance(data, list) else (data.get("Table", []) if isinstance(data, dict) else [])
+                    print(f"[OK] Direct ListofScripData returned {len(rows)} rows.")
+                else:
+                    print(f"[WARN] Direct ListofScripData HTTP {r.status_code}")
             except Exception as e:
                 print(f"[WARN] Direct BSE ListofScripData failed: {e}")
 
         if rows:
             for item in rows:
-                code = str(item.get("SCRIP_CD") or item.get("scrip_cd") or "").strip()
-                isin = str(item.get("ISIN_NUMBER") or item.get("isin_number") or "").strip().upper()
-                sym = clean_symbol(item.get("scrip_id") or item.get("SCRIP_ID") or "")
+                code = str(item.get("SCRIP_CD") or item.get("scrip_cd") or item.get("Scrip_cd") or "").strip()
+                isin = str(item.get("ISIN_NUMBER") or item.get("isin_number") or item.get("ISIN") or "").strip().upper()
+                sym = clean_symbol(item.get("scrip_id") or item.get("SCRIP_ID") or item.get("Scrip_id") or "")
                 cname = str(item.get("Scrip_Name") or item.get("Issuer_Name") or item.get("SCRIP_NAME") or "").strip()
                 if code:
                     if isin:
@@ -275,44 +326,74 @@ def refresh_bse_scrip_map(watchlist: list[dict], bse_client) -> dict:
                             name_by_symbol[sym] = cname
                         if isin:
                             isin_by_symbol[sym] = isin
-            smap = {
-                "updated_at": now_ist_str(),
-                "by_isin": by_isin,
-                "by_symbol": by_symbol,
-                "name_by_symbol": name_by_symbol,
-                "isin_by_symbol": isin_by_symbol,
-            }
-            save_json(SCRIP_MAP_FILE, smap)
-            print(f"[OK] Refreshed BSE scrip master ({len(by_symbol)} symbols).")
 
+    # Resolve ALL remaining unmapped stocks (up to 300 per run) via getScripCode / lookupSymbol / PeerSmartSearch
     resolved_extra = 0
     for w in watchlist:
         if not w["bse_code"]:
             code = by_isin.get(w["isin"], "") or by_symbol.get(w["symbol"], "")
-            if not code and bse_client is not None and hasattr(bse_client, "getScripCode") and resolved_extra < 30:
-                try:
-                    c = bse_client.getScripCode(w["symbol"])
-                    if c:
-                        code = str(c).strip()
-                        by_symbol[w["symbol"]] = code
-                        if w["isin"]:
-                            by_isin[w["isin"]] = code
-                        resolved_extra += 1
-                except Exception:
-                    pass
+            if not code and resolved_extra < 300:
+                # Try bse.getScripCode(symbol) then bse.getScripCode(company)
+                if bse_client is not None and hasattr(bse_client, "getScripCode"):
+                    queries = [w["symbol"]]
+                    if w["isin"]:
+                        queries.append(w["isin"])
+                    if w["company"]:
+                        queries.append(w["company"].split(" Ltd")[0].strip())
+                    for q in queries:
+                        if not q:
+                            continue
+                        try:
+                            c = bse_client.getScripCode(q)
+                            c_str = _extract_scrip_code_from_lookup(c)
+                            if c_str:
+                                code = c_str
+                                break
+                        except Exception:
+                            pass
+                        time.sleep(0.12)
+                # Fallback: PeerSmartSearch via Chrome-impersonated session
+                if not code:
+                    for q in [w["isin"], w["symbol"]]:
+                        if not q:
+                            continue
+                        try:
+                            sr = http_sess.get(
+                                "https://api.bseindia.com/BseIndiaAPI/api/PeerSmartSearch/w",
+                                params={"Type": "SS", "text": q},
+                                timeout=10,
+                            )
+                            if sr.status_code == 200:
+                                m = re.search(r"\b(\d{6})\b", sr.text or "")
+                                if m:
+                                    code = m.group(1)
+                                    break
+                        except Exception:
+                            pass
+                        time.sleep(0.10)
+                if code:
+                    by_symbol[w["symbol"]] = code
+                    if w["isin"]:
+                        by_isin[w["isin"]] = code
+                    resolved_extra += 1
             w["bse_code"] = code
+
         if not w["company"] and w["symbol"] in name_by_symbol:
             w["company"] = name_by_symbol[w["symbol"]]
         if not w["isin"] and w["symbol"] in isin_by_symbol:
             w["isin"] = isin_by_symbol[w["symbol"]]
 
-    if resolved_extra > 0:
-        smap["updated_at"] = now_ist_str()
-        smap["by_isin"] = by_isin
-        smap["by_symbol"] = by_symbol
+    if resolved_extra > 0 or len(by_symbol) != len(smap.get("by_symbol", {})):
+        smap = {
+            "updated_at": now_ist_str(),
+            "by_isin": by_isin,
+            "by_symbol": by_symbol,
+            "name_by_symbol": name_by_symbol,
+            "isin_by_symbol": isin_by_symbol,
+        }
         save_json(SCRIP_MAP_FILE, smap)
+        print(f"[OK] Saved bse_scrip_map.json ({len(by_symbol)} symbols, +{resolved_extra} resolved via lookup).")
 
-    # Publish clean resolved watchlist.json for the PWA Watchlist tab
     save_json(OUT_WATCHLIST_JSON, {
         "updated_at": now_ist_str(),
         "count": len(watchlist),
@@ -354,90 +435,166 @@ def build_nse_filings_url(symbol: str) -> str:
 
 
 # ------------------------------------------------------------------
-# 3. BSE Unified Daily Announcements, Actions & Results Calendar
+# 3. BSE Announcements (Single-Day Pagination + curl_cffi + Per-Scrip Fallback)
 # ------------------------------------------------------------------
-def fetch_bse_announcements(bse_client, watchlist: list[dict], days_back: int = 1, max_pages: int = 60) -> tuple[list[dict], str]:
+def _fetch_bse_ann_single_day_client(bse_client, target_date, max_pages: int) -> tuple[list[dict], bool]:
+    """Fetch one calendar day of BSE announcements via bse.announcements()."""
+    if bse_client is None or not hasattr(bse_client, "announcements"):
+        return [], False
+    sig = inspect.signature(bse_client.announcements)
+    day_dt = datetime(target_date.year, target_date.month, target_date.day)
+    rows = []
+    any_ok = False
+    total_cnt = None
+
+    for page in range(1, max_pages + 1):
+        kwargs = {"page_no": page}
+        if "from_date" in sig.parameters:
+            kwargs["from_date"] = day_dt
+        if "to_date" in sig.parameters:
+            kwargs["to_date"] = day_dt
+
+        res = None
+        for attempt in range(2):
+            try:
+                res = bse_client.announcements(**kwargs)
+                break
+            except Exception as e:
+                if attempt == 0:
+                    time.sleep(0.5)
+                else:
+                    print(f"[WARN] bse.announcements({target_date}, p={page}) failed: {e}")
+
+        if not isinstance(res, dict):
+            break
+        any_ok = True
+        tbl = res.get("Table") or []
+        if page == 1:
+            t1 = res.get("Table1") or []
+            if t1 and isinstance(t1, list) and t1[0].get("ROWCNT") is not None:
+                try:
+                    total_cnt = int(t1[0]["ROWCNT"])
+                except Exception:
+                    total_cnt = None
+        if not tbl:
+            break
+        rows.extend(tbl)
+        if total_cnt is not None and len(rows) >= total_cnt:
+            break
+        time.sleep(0.12)
+
+    return rows, any_ok
+
+
+def _fetch_bse_ann_single_day_http(http_sess, target_date, max_pages: int) -> tuple[list[dict], str]:
+    """Fallback: Fetch one calendar day via Chrome-impersonated AnnSubCategoryGetData."""
+    d_str = target_date.strftime("%Y%m%d")
+    rows = []
+    total_cnt = None
+    status = "OK"
+    for page in range(1, max_pages + 1):
+        params = {
+            "pageno": page,
+            "strCat": "-1",
+            "strPrevDate": d_str,
+            "strScrip": "",
+            "strSearch": "P",
+            "strToDate": d_str,
+            "strType": "C",
+            "subcategory": "-1",
+        }
+        try:
+            r = http_sess.get("https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w", params=params, timeout=25)
+            if r.status_code != 200:
+                status = f"HTTP_{r.status_code}"
+                print(f"[WARN] Direct AnnSubCategoryGetData({d_str}, p={page}) -> HTTP {r.status_code}")
+                break
+            res = r.json()
+            tbl = res.get("Table") or []
+            if page == 1:
+                t1 = res.get("Table1") or []
+                if t1 and isinstance(t1, list) and t1[0].get("ROWCNT") is not None:
+                    try:
+                        total_cnt = int(t1[0]["ROWCNT"])
+                    except Exception:
+                        total_cnt = None
+            if not tbl:
+                break
+            rows.extend(tbl)
+            if total_cnt is not None and len(rows) >= total_cnt:
+                break
+            time.sleep(0.12)
+        except Exception as e:
+            print(f"[WARN] Direct AnnSubCategoryGetData({d_str}, p={page}) error: {e}")
+            status = "DEGRADED"
+            break
+    return rows, status
+
+
+def _fetch_bse_ann_per_scrip(bse_client, watchlist: list[dict], from_dt, to_dt) -> tuple[list[dict], bool]:
+    """Last-resort fallback: query bse.announcements(scripcode=...) per watchlist stock."""
+    if bse_client is None or not hasattr(bse_client, "announcements"):
+        return [], False
+    sig = inspect.signature(bse_client.announcements)
+    if "scripcode" not in sig.parameters:
+        return [], False
+    f_dt = datetime(from_dt.year, from_dt.month, from_dt.day)
+    t_dt = datetime(to_dt.year, to_dt.month, to_dt.day)
+    rows = []
+    any_ok = False
+    for w in watchlist:
+        code = w.get("bse_code")
+        if not code:
+            continue
+        try:
+            res = bse_client.announcements(page_no=1, from_date=f_dt, to_date=t_dt, scripcode=code)
+            if isinstance(res, dict):
+                any_ok = True
+                rows.extend(res.get("Table") or [])
+        except Exception:
+            pass
+        time.sleep(0.08)
+    return rows, any_ok
+
+
+def fetch_bse_announcements(bse_client, http_sess, watchlist: list[dict], days_back: int = 1, max_pages_per_day: int = 50) -> tuple[list[dict], str]:
     if not watchlist:
         return [], "EMPTY_WATCHLIST"
-    to_dt = now_ist().date()
-    from_dt = to_dt - timedelta(days=days_back)
 
+    today = now_ist().date()
+    day_list = [today - timedelta(days=offset) for offset in range(days_back + 1)]
     by_code = {w["bse_code"]: w for w in watchlist if w["bse_code"]}
     by_norm = {normalize_company(w["company"]): w for w in watchlist if len(normalize_company(w["company"])) >= 5}
 
     raw_rows = []
-    source_status = "OK"
+    any_day_ok = False
+    last_err_status = "OK"
 
-    if bse_client is not None and hasattr(bse_client, "announcements"):
-        try:
-            sig = inspect.signature(bse_client.announcements)
-            page = 1
-            total_cnt = None
-            while page <= max_pages:
-                kwargs = {"page_no": page}
-                if "from_date" in sig.parameters:
-                    kwargs["from_date"] = datetime(from_dt.year, from_dt.month, from_dt.day)
-                if "to_date" in sig.parameters:
-                    kwargs["to_date"] = datetime(to_dt.year, to_dt.month, to_dt.day)
-                res = bse_client.announcements(**kwargs)
-                if not isinstance(res, dict):
-                    break
-                tbl = res.get("Table") or []
-                if page == 1:
-                    t1 = res.get("Table1") or []
-                    if t1 and isinstance(t1, list) and "ROWCNT" in t1[0]:
-                        total_cnt = int(t1[0]["ROWCNT"])
-                if not tbl:
-                    break
-                raw_rows.extend(tbl)
-                if total_cnt is not None and len(raw_rows) >= total_cnt:
-                    break
-                page += 1
-                time.sleep(0.12)
-        except Exception as e:
-            print(f"[WARN] bse.announcements failed ({e}); using direct HTTP fallback.")
-            raw_rows = []
+    for d in day_list:
+        d_rows, ok = _fetch_bse_ann_single_day_client(bse_client, d, max_pages=max_pages_per_day)
+        if ok:
+            any_day_ok = True
+            raw_rows.extend(d_rows)
+            print(f"[OK] bse.announcements({d}): {len(d_rows)} market filings fetched.")
+        else:
+            h_rows, h_status = _fetch_bse_ann_single_day_http(http_sess, d, max_pages=max_pages_per_day)
+            if h_status == "OK":
+                any_day_ok = True
+                raw_rows.extend(h_rows)
+                print(f"[OK] Direct BSE announcements({d}): {len(h_rows)} market filings fetched.")
+            else:
+                last_err_status = h_status
 
-    if not raw_rows:
-        try:
-            sess = requests.Session()
-            sess.headers.update(BSE_HEADERS)
-            page = 1
-            total_cnt = None
-            while page <= max_pages:
-                params = {
-                    "pageno": page,
-                    "strCat": "-1",
-                    "strPrevDate": from_dt.strftime("%Y%m%d"),
-                    "strScrip": "",
-                    "strSearch": "P",
-                    "strToDate": to_dt.strftime("%Y%m%d"),
-                    "strType": "C",
-                    "subcategory": "-1",
-                }
-                r = sess.get("https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w", params=params, timeout=25)
-                if not r.ok:
-                    source_status = f"HTTP_{r.status_code}"
-                    break
-                res = r.json()
-                tbl = res.get("Table") or []
-                if page == 1:
-                    t1 = res.get("Table1") or []
-                    if t1 and isinstance(t1, list) and "ROWCNT" in t1[0]:
-                        total_cnt = int(t1[0]["ROWCNT"])
-                if not tbl:
-                    break
-                raw_rows.extend(tbl)
-                if total_cnt is not None and len(raw_rows) >= total_cnt:
-                    break
-                page += 1
-                time.sleep(0.12)
-        except Exception as e:
-            print(f"[WARN] Direct BSE announcements HTTP failed: {e}")
-            source_status = "DEGRADED"
+    # Fallback: per-scrip announcements if whole-market failed completely
+    if not any_day_ok:
+        print("[INFO] Whole-market BSE announcements unavailable; trying per-scrip fallback...")
+        ps_rows, ps_ok = _fetch_bse_ann_per_scrip(bse_client, watchlist, day_list[-1], day_list[0])
+        if ps_ok:
+            any_day_ok = True
+            raw_rows.extend(ps_rows)
+            print(f"[OK] Per-scrip BSE announcements fetched {len(ps_rows)} rows.")
 
-    if not raw_rows and source_status == "OK":
-        source_status = "EMPTY_OR_HOLIDAY"
+    source_status = "OK" if any_day_ok else (last_err_status if last_err_status != "OK" else "DEGRADED")
 
     matched = []
     seen_ids = set()
@@ -485,7 +642,10 @@ def fetch_bse_announcements(bse_client, watchlist: list[dict], days_back: int = 
     return high_list + rout_list, source_status
 
 
-def fetch_bse_corporate_actions(bse_client, watchlist: list[dict], days_ahead: int = 45) -> tuple[list[dict], str]:
+# ------------------------------------------------------------------
+# 4. Corporate Actions & Resilient Results Calendar
+# ------------------------------------------------------------------
+def fetch_bse_corporate_actions(bse_client, http_sess, watchlist: list[dict], days_ahead: int = 45) -> tuple[list[dict], str]:
     if not watchlist:
         return [], "EMPTY_WATCHLIST"
     from_dt = now_ist().date()
@@ -493,6 +653,7 @@ def fetch_bse_corporate_actions(bse_client, watchlist: list[dict], days_ahead: i
     by_code = {w["bse_code"]: w for w in watchlist if w["bse_code"]}
     raw_rows = []
     status = "OK"
+    got_response = False
 
     if bse_client is not None and hasattr(bse_client, "actions"):
         try:
@@ -503,13 +664,15 @@ def fetch_bse_corporate_actions(bse_client, watchlist: list[dict], days_ahead: i
             if "to_date" in sig.parameters:
                 kwargs["to_date"] = datetime(to_dt.year, to_dt.month, to_dt.day)
             res = bse_client.actions(**kwargs)
-            raw_rows = res if isinstance(res, list) else (res.get("Table", []) if isinstance(res, dict) else [])
+            if isinstance(res, (list, dict)):
+                got_response = True
+                raw_rows = res if isinstance(res, list) else (res.get("Table", []) or [])
         except Exception as e:
             print(f"[WARN] bse.actions failed: {e}")
 
-    if not raw_rows:
+    if not got_response:
         try:
-            r = requests.get(
+            r = http_sess.get(
                 "https://api.bseindia.com/BseIndiaAPI/api/DefaultData/w",
                 params={
                     "Fdate": from_dt.strftime("%Y%m%d"),
@@ -521,10 +684,9 @@ def fetch_bse_corporate_actions(bse_client, watchlist: list[dict], days_ahead: i
                     "segment": "0",
                     "strSearch": "S",
                 },
-                headers=BSE_HEADERS,
                 timeout=25,
             )
-            if r.ok:
+            if r.status_code == 200:
                 data = r.json()
                 raw_rows = data if isinstance(data, list) else (data.get("Table", []) or [])
             else:
@@ -553,57 +715,108 @@ def fetch_bse_corporate_actions(bse_client, watchlist: list[dict], days_ahead: i
     return actions, status
 
 
-def fetch_bse_results_calendar(bse_client, watchlist: list[dict]) -> tuple[list[dict], str]:
+def fetch_bse_results_calendar(bse_client, http_sess, watchlist: list[dict], filings: list[dict]) -> tuple[list[dict], str]:
     if not watchlist:
         return [], "EMPTY_WATCHLIST"
     by_code = {w["bse_code"]: w for w in watchlist if w["bse_code"]}
     raw_rows = []
+    got_response = False
     status = "OK"
 
-    if bse_client is not None and hasattr(bse_client, "resultCalendar"):
-        try:
-            res = bse_client.resultCalendar()
-            raw_rows = res if isinstance(res, list) else (res.get("Table", []) if isinstance(res, dict) else [])
-        except Exception as e:
-            print(f"[WARN] bse.resultCalendar failed: {e}")
+    # Attempt 1: Dynamically locate any results-calendar method on bse_client
+    if bse_client is not None:
+        for meth_name in ("resultCalendar", "result_calendar", "forthcomingResults", "forthcoming_results", "corporateResultCalendar"):
+            if hasattr(bse_client, meth_name):
+                try:
+                    meth = getattr(bse_client, meth_name)
+                    res = meth()
+                    if isinstance(res, (list, dict)):
+                        got_response = True
+                        raw_rows = res if isinstance(res, list) else (res.get("Table", []) or [])
+                        print(f"[OK] bse.{meth_name}() returned {len(raw_rows)} rows.")
+                        break
+                except Exception as e:
+                    print(f"[WARN] bse.{meth_name}() failed: {e}")
 
-    if not raw_rows:
-        try:
-            r = requests.get("https://api.bseindia.com/BseIndiaAPI/api/Corpforthresults/w", headers=BSE_HEADERS, timeout=25)
-            if r.ok:
-                data = r.json()
-                raw_rows = data if isinstance(data, list) else (data.get("Table", []) or [])
-            else:
-                status = f"HTTP_{r.status_code}"
-        except Exception as e:
-            print(f"[WARN] Direct BSE resultCalendar failed: {e}")
-            status = "DEGRADED"
+    # Attempt 2: Direct BSE Corpforthresults endpoint via Chrome-impersonated session
+    if not got_response:
+        from_s = now_ist().date().strftime("%Y%m%d")
+        to_s = (now_ist().date() + timedelta(days=45)).strftime("%Y%m%d")
+        urls_to_try = [
+            ("https://api.bseindia.com/BseIndiaAPI/api/Corpforthresults/w", {}),
+            ("https://api.bseindia.com/BseIndiaAPI/api/Corpforthresults/w", {"fromdate": from_s, "todate": to_s, "scripcode": ""}),
+            ("https://api.bseindia.com/BseIndiaAPI/api/ForthcomingResults/w", {}),
+        ]
+        for url, params in urls_to_try:
+            try:
+                r = http_sess.get(url, params=params, timeout=20)
+                if r.status_code == 200 and r.text.strip():
+                    data = r.json()
+                    cand = data if isinstance(data, list) else (data.get("Table", []) if isinstance(data, dict) else [])
+                    got_response = True
+                    raw_rows = cand
+                    print(f"[OK] Direct {url} returned {len(raw_rows)} rows.")
+                    break
+                else:
+                    status = f"HTTP_{r.status_code}"
+            except Exception as e:
+                print(f"[WARN] Direct {url} failed: {e}")
+                status = "DEGRADED"
 
     results = []
+    seen_syms = set()
     for row in raw_rows:
         code = str(row.get("scrip_Code") or row.get("SCRIP_CD") or row.get("scrip_code") or "").strip()
         w = by_code.get(code)
         if not w:
             continue
+        mdate = str(row.get("meeting_date") or row.get("MeetingDate") or row.get("result_date") or "-").strip()
+        key = (w["symbol"], mdate)
+        if key in seen_syms:
+            continue
+        seen_syms.add(key)
         results.append({
             "symbol": w["symbol"],
             "company": w["company"] or w["symbol"],
             "group": w["group"],
             "bse_code": code,
-            "meeting_date": str(row.get("meeting_date") or row.get("MeetingDate") or "-").strip(),
-            "purpose": str(row.get("short_name") or "Financial Results Board Meeting").strip(),
+            "meeting_date": mdate,
+            "purpose": str(row.get("short_name") or row.get("Purpose") or "Financial Results Board Meeting").strip(),
             "nse_url": build_nse_filings_url(w["symbol"]),
         })
+
+    # Always supplement with Board Meeting / Results intimations from today's BSE filings
+    for f in filings:
+        hl_low = f.get("headline", "").lower()
+        if ("board meeting" in hl_low and "result" in hl_low) or f.get("tag") == "Board Meeting":
+            key = (f["symbol"], f.get("timestamp", "")[:10])
+            if key not in seen_syms:
+                seen_syms.add(key)
+                results.append({
+                    "symbol": f["symbol"],
+                    "company": f["company"],
+                    "group": f["group"],
+                    "bse_code": f.get("bse_code", ""),
+                    "meeting_date": f.get("timestamp", "")[:10] or "Announced",
+                    "purpose": f.get("headline", "")[:120],
+                    "nse_url": f["nse_url"],
+                })
+
+    if got_response:
+        status = "OK"
+    elif results:
+        status = "OK_FROM_FILINGS"
+
     return results, status
 
 
-def fetch_bse_notices_rss(watchlist: list[dict]) -> tuple[list[dict], str]:
+def fetch_bse_notices_rss(http_sess, watchlist: list[dict]) -> tuple[list[dict], str]:
     if not watchlist:
         return [], "EMPTY_WATCHLIST"
     notices = []
     try:
-        r = requests.get("https://www.bseindia.com/data/xml/notices.xml", headers=BSE_HEADERS, timeout=20)
-        if not r.ok:
+        r = http_sess.get("https://www.bseindia.com/data/xml/notices.xml", timeout=20)
+        if r.status_code != 200:
             return [], f"HTTP_{r.status_code}"
         feed = feedparser.parse(r.text)
         code_map = {w["bse_code"]: w for w in watchlist if w["bse_code"]}
@@ -644,7 +857,7 @@ def fetch_bse_notices_rss(watchlist: list[dict]) -> tuple[list[dict], str]:
 
 
 # ------------------------------------------------------------------
-# 4. Global Macro, Broker News RSS, YouTube XML & Weekly Movers
+# 5. Global Macro, Broker News RSS, YouTube XML & Weekly Movers
 # ------------------------------------------------------------------
 def fetch_global_macro() -> tuple[list[dict], str]:
     tickers = [t[2] for t in GLOBAL_MACRO_TICKERS]
@@ -824,7 +1037,7 @@ def build_and_send_telegram(mode: str, payload: dict, new_high_filings: list[dic
     }
     lines = [
         title_map.get(mode, "📰 <b>RESEARCH TERMINAL DIGEST</b>"),
-        f"<i>{now_ist_str()} | Tracking {payload['meta']['watchlist_count']} stocks</i>",
+        f"<i>{now_ist_str()} | Tracking {payload['meta']['watchlist_count']} stocks ({payload['meta']['mapped_bse_count']} BSE-mapped)</i>",
         "",
     ]
 
@@ -882,12 +1095,12 @@ def build_and_send_telegram(mode: str, payload: dict, new_high_filings: list[dic
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Standalone Equity Research & Filings Terminal")
+    parser = argparse.ArgumentParser(description="Standalone Equity Research & Filings Terminal v1.2")
     parser.add_argument("--mode", choices=["morning", "midday", "evening", "weekly"], default="evening")
     parser.add_argument("--no-telegram", action="store_true")
     args = parser.parse_args()
 
-    print(f"=== Standalone Research Terminal [{args.mode.upper()}] @ {now_ist_str()} ===")
+    print(f"=== Standalone Research Terminal v1.2 [{args.mode.upper()}] @ {now_ist_str()} ===")
     watchlist = load_watchlist()
     print(f"[INFO] Loaded {len(watchlist)} symbols from watchlist.csv.")
 
@@ -899,17 +1112,22 @@ def main():
         except Exception as e:
             print(f"[WARN] Could not init BSE client: {e}")
 
+    http_sess = make_bse_http_session()
+
     try:
-        refresh_bse_scrip_map(watchlist, bse_client)
+        refresh_bse_scrip_map(watchlist, bse_client, http_sess)
         mapped_cnt = sum(1 for w in watchlist if w["bse_code"])
+        unmapped_syms = [w["symbol"] for w in watchlist if not w["bse_code"]]
         print(f"[INFO] BSE Scrip Codes mapped: {mapped_cnt}/{len(watchlist)}")
+        if unmapped_syms:
+            print(f"[INFO] Unmapped symbols ({len(unmapped_syms)}): {', '.join(unmapped_syms[:25])}")
 
-        days_back = 7 if args.mode == "weekly" else (2 if args.mode == "morning" else 1)
-        max_pages = 80 if args.mode == "weekly" else 45
+        days_back = 6 if args.mode == "weekly" else (2 if args.mode == "morning" else 1)
+        max_pages_day = 55 if args.mode == "weekly" else 45
 
-        filings, st_ann = fetch_bse_announcements(bse_client, watchlist, days_back=days_back, max_pages=max_pages)
-        corp_actions, st_act = fetch_bse_corporate_actions(bse_client, watchlist, days_ahead=45)
-        results_cal, st_res = fetch_bse_results_calendar(bse_client, watchlist)
+        filings, st_ann = fetch_bse_announcements(bse_client, http_sess, watchlist, days_back=days_back, max_pages_per_day=max_pages_day)
+        corp_actions, st_act = fetch_bse_corporate_actions(bse_client, http_sess, watchlist, days_ahead=45)
+        results_cal, st_res = fetch_bse_results_calendar(bse_client, http_sess, watchlist, filings)
     finally:
         if bse_client is not None and hasattr(bse_client, "exit"):
             try:
@@ -919,7 +1137,7 @@ def main():
         if BSE_TMP_DIR.exists():
             shutil.rmtree(BSE_TMP_DIR, ignore_errors=True)
 
-    notices, st_not = fetch_bse_notices_rss(watchlist)
+    notices, st_not = fetch_bse_notices_rss(http_sess, watchlist)
     global_macro, st_mac = fetch_global_macro()
     broker_news, st_brk = fetch_broker_news_rss(watchlist) if args.mode in ("evening", "weekly", "morning") else ([], "SKIPPED_MIDDAY")
     yt_videos, st_yt = fetch_youtube_feeds(watchlist) if args.mode in ("evening", "weekly", "morning") else ([], "SKIPPED_MIDDAY")
@@ -971,7 +1189,7 @@ def main():
     elif degraded:
         health = {
             "status": "DEGRADED",
-            "message": f"Feed warning on {', '.join(degraded)} — BSE or cloud throttling possible; cross-check key stocks if needed.",
+            "message": f"Feed warning on {', '.join(degraded)} ({', '.join(f'{k}={sources_status[k]}' for k in degraded)}) — check Actions log if persistent.",
             "sources": sources_status,
         }
     else:
@@ -987,6 +1205,7 @@ def main():
             "mode": args.mode,
             "watchlist_count": len(watchlist),
             "mapped_bse_count": mapped_cnt,
+            "unmapped_symbols": unmapped_syms,
             "high_signal_count": sum(1 for f in filings if f["high_signal"]),
             "health": health,
         },

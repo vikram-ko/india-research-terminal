@@ -1,0 +1,55 @@
+name: On-Demand 60-Day Stock Dossier
+
+on:
+  workflow_dispatch:
+    inputs:
+      symbol:
+        description: 'NSE/BSE Stock Symbol to vet (e.g. any ticker)'
+        required: true
+        type: string
+      days:
+        description: 'Filing lookback window in days'
+        required: false
+        default: '60'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-lookup-publish
+  cancel-in-progress: false
+
+jobs:
+  lookup-dossier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run 60-Day Single-Stock Dossier
+        run: |
+          python stock_lookup.py --symbol "${{ inputs.symbol }}" --days "${{ inputs.days || '60' }}"
+
+      - name: Publish dossier JSON (Conflict-Proof)
+        run: |
+          git config user.name "Equity Research Terminal"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch --depth=1 origin main
+          git reset --mixed FETCH_HEAD
+          git add docs/stock_lookup.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update 60d dossier (${{ inputs.symbol }}) [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "No dossier changes to commit."
+          fi

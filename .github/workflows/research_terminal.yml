@@ -50,15 +50,16 @@ jobs:
           echo "Running research_feed.py --mode $MODE"
           python research_feed.py --mode "$MODE"
 
-      - name: Publish updated terminal data to GitHub Pages
+      - name: Publish updated terminal data to GitHub Pages (Conflict-Proof)
         run: |
           git config user.name "Equity Research Terminal"
           git config user.email "actions@users.noreply.github.com"
-          git add docs/research_feed.json docs/watchlist.json research_state.json bse_scrip_map.json
+          git fetch --depth=1 origin main
+          git reset --mixed FETCH_HEAD
+          git add docs/research_feed.json docs/watchlist.json docs/bse_directory.json research_state.json bse_scrip_map.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: update research terminal feed [skip ci]"
-            git pull --rebase origin main
-            git push
+            git push origin HEAD:main
           else
             echo "No changes to commit."
           fi

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone Equity Research & Filings Terminal (v1.5 — ₹0/month)
+Standalone Equity Research & Filings Terminal (v1.6 — ₹0/month)
 ---------------------------------------------------------------
 Completely independent from any swing-trading scanner.
 Zero hardcoded stocks — reads dynamically from `watchlist.csv`.
@@ -53,6 +53,7 @@ WATCHLIST_CSV = ROOT / "watchlist.csv"
 YOUTUBE_CSV = ROOT / "youtube_channels.csv"
 OUT_JSON = ROOT / "docs" / "research_feed.json"
 OUT_WATCHLIST_JSON = ROOT / "docs" / "watchlist.json"
+OUT_DIRECTORY_JSON = ROOT / "docs" / "bse_directory.json"
 STATE_FILE = ROOT / "research_state.json"
 SCRIP_MAP_FILE = ROOT / "bse_scrip_map.json"
 BSE_TMP_DIR = ROOT / ".bse_tmp"
@@ -414,6 +415,19 @@ def refresh_bse_scrip_map(watchlist: list[dict], bse_client, http_sess) -> dict:
         }
         save_json(SCRIP_MAP_FILE, smap)
         print(f"[OK] Saved strict bse_scrip_map.json (schema v2, {len(by_symbol)} BSE symbols, +{resolved_extra} strict lookups).")
+
+    if by_symbol:
+        # Lightweight directory (~4,500 BSE equities) powering instant Off-Watchlist Vetting Cards
+        dir_items = {
+            sym: [code, name_by_symbol.get(sym, "")]
+            for sym, code in sorted(by_symbol.items())
+            if sym and code
+        }
+        save_json(OUT_DIRECTORY_JSON, {
+            "updated_at": smap.get("updated_at") or now_ist_str(),
+            "count": len(dir_items),
+            "items": dir_items,
+        })
 
     save_json(OUT_WATCHLIST_JSON, {
         "updated_at": now_ist_str(),
@@ -1138,6 +1152,7 @@ def fetch_global_macro() -> tuple[list[dict], str]:
 
 
 TRUSTED_NEWS_DOMAINS = (
+    # Indian Primary Business Desks (English)
     "moneycontrol.com",
     "economictimes.indiatimes.com",
     "livemint.com",
@@ -1146,24 +1161,73 @@ TRUSTED_NEWS_DOMAINS = (
     "ndtvprofit.com",
     "thehindubusinessline.com",
     "financialexpress.com",
+    "businesstoday.in",
+    "etnownews.com",
+    "zeebiz.com",
+    # Global Institutional Wires
     "reuters.com",
     "bloomberg.com",
+    # Legal & Governance Red-Flag Desks
+    "barandbench.com",
+    "livelaw.in",
+    # Hindi Business Desks
+    "hindi.moneycontrol.com",
+    "hindi.economictimes.com",
+    "hindi.cnbctv18.com",
+    "zeebiz.com/hindi",
 )
 
 TRUSTED_NEWS_PUBLISHERS = (
     "moneycontrol",
+    "moneycontrol hindi",
     "economic times",
     "economictimes",
+    "et hindi",
     "mint",
     "livemint",
     "business standard",
     "cnbctv18",
     "cnbc-tv18",
     "cnbc tv18",
+    "cnbc awaaz",
     "ndtv profit",
     "businessline",
     "business line",
     "financial express",
+    "business today",
+    "et now",
+    "zee business",
+    "reuters",
+    "bloomberg",
+    "bar & bench",
+    "bar and bench",
+    "livelaw",
+    "live law",
+)
+
+HINDI_NEWS_MARKERS = (
+    "hindi.moneycontrol.com",
+    "hindi.economictimes.com",
+    "hindi.cnbctv18.com",
+    "zeebiz.com/hindi",
+    "moneycontrol hindi",
+    "cnbc awaaz",
+    "zee business hindi",
+    "et hindi",
+)
+
+LEGAL_DESK_MARKERS = (
+    "barandbench.com",
+    "livelaw.in",
+    "bar & bench",
+    "bar and bench",
+    "livelaw",
+    "live law",
+)
+
+GLOBAL_DESK_MARKERS = (
+    "reuters.com",
+    "bloomberg.com",
     "reuters",
     "bloomberg",
 )
@@ -1236,10 +1300,23 @@ def _is_trusted_news_source(src_name: str, src_href: str, link: str) -> bool:
     return False
 
 
+def classify_news_desk(src_name: str, src_href: str, link: str, title: str = "", lang_hint: str = "EN") -> tuple[str, str]:
+    """Return (lang, desk_type) where lang in {'EN','HI'} and desk_type categorizes signal desk."""
+    blob = f"{src_name} {src_href} {link}".lower()
+    has_devanagari = bool(re.search(r"[ऀ-ॿ]", title or ""))
+    lang = "HI" if (lang_hint == "HI" or has_devanagari or any(m in blob for m in HINDI_NEWS_MARKERS)) else "EN"
+    if any(m in blob for m in LEGAL_DESK_MARKERS):
+        return lang, "Legal / Red Flag"
+    if any(m in blob for m in GLOBAL_DESK_MARKERS):
+        return lang, "Global Wire"
+    if lang == "HI":
+        return "HI", "Hindi Desk"
+    return "EN", "Business Desk"
+
+
 def _is_stale_quarter_result_headline(title: str, ref_dt: datetime) -> bool:
     """Catch re-stamped old quarterly results articles (e.g. Q2FY27 results re-indexed in late Dec)."""
     t = title.lower()
-    # Only apply to headlines that look like quarterly result releases / earnings call recaps
     result_release_cue = re.search(
         r"(results?:|earnings\s+call|audio\s+recording|concall|transcript|net\s+profit|net\s+loss|revenue\s+(up|down|rises|falls|jumps|slips)|arpu\s+(rises|up|falls)|ebitda|pat\s+(up|down|rises|falls))",
         t,
@@ -1254,7 +1331,6 @@ def _is_stale_quarter_result_headline(title: str, ref_dt: datetime) -> bool:
     fy_raw = int(m.group(2))
     fy_end_year = (2000 + fy_raw) if fy_raw < 100 else fy_raw
 
-    # Indian FY: Q1 ends Jun 30 (fy-1), Q2 ends Sep 30 (fy-1), Q3 ends Dec 31 (fy-1), Q4 ends Mar 31 (fy)
     q_end_map = {
         1: (fy_end_year - 1, 6, 30),
         2: (fy_end_year - 1, 9, 30),
@@ -1263,7 +1339,6 @@ def _is_stale_quarter_result_headline(title: str, ref_dt: datetime) -> bool:
     }
     y, mo, dy = q_end_map[q_num]
     q_end_dt = datetime(y, mo, dy, tzinfo=IST)
-    # SEBI LODR gives 45 days (60 days for Q4) to declare results; anything >70 days after quarter-end is stale
     max_age_days = 85 if q_num == 4 else 70
     return (ref_dt - q_end_dt).days > max_age_days
 
@@ -1272,20 +1347,23 @@ def fetch_broker_news_rss(watchlist: list[dict]) -> tuple[list[dict], str]:
     if not watchlist:
         return [], "EMPTY_WATCHLIST"
 
-    site_filter_1 = "(site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com OR site:business-standard.com OR site:cnbctv18.com)"
-    site_filter_2 = "(site:ndtvprofit.com OR site:thehindubusinessline.com OR site:financialexpress.com OR site:reuters.com)"
-    queries = [
-        f'("target price" OR "initiates coverage" OR "upgrade" OR "downgrade" OR "buy rating" OR "brokerage") {site_filter_1} when:2d',
-        f'("order win" OR "bagged order" OR "earnings" OR "dividend" OR "buyback" OR "acquisition") {site_filter_1} when:2d',
-        f'("target price" OR "brokerage" OR "upgrade" OR "order win" OR "earnings" OR "dividend") {site_filter_2} when:2d',
+    site_en_1 = "(site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com OR site:business-standard.com OR site:cnbctv18.com)"
+    site_en_2 = "(site:ndtvprofit.com OR site:thehindubusinessline.com OR site:financialexpress.com OR site:businesstoday.in OR site:etnownews.com OR site:zeebiz.com OR site:reuters.com OR site:bloomberg.com)"
+    site_legal = "(site:barandbench.com OR site:livelaw.in)"
+    site_hi = "(site:hindi.moneycontrol.com OR site:hindi.economictimes.com OR site:hindi.cnbctv18.com OR site:zeebiz.com/hindi)"
+
+    query_specs = [
+        (f'("target price" OR "initiates coverage" OR "upgrade" OR "downgrade" OR "buy rating" OR "brokerage") {site_en_1} when:2d', "en-IN", "IN:en", "EN", 54),
+        (f'("order win" OR "bagged order" OR "earnings" OR "dividend" OR "buyback" OR "acquisition" OR "capex") {site_en_1} when:2d', "en-IN", "IN:en", "EN", 54),
+        (f'("target price" OR "brokerage" OR "upgrade" OR "order win" OR "earnings" OR "dividend" OR "acquisition" OR "block deal") {site_en_2} when:2d', "en-IN", "IN:en", "EN", 54),
+        (f'("SEBI" OR "NCLT" OR "NCLAT" OR "GST" OR "penalty" OR "insolvency" OR "probe" OR "show cause") {site_legal} when:5d', "en-IN", "IN:en", "EN", 130),
+        (f'("target price" OR "brokerage" OR "order" OR "dividend" OR "results" OR "share" OR "stock") {site_hi} when:2d', "hi", "IN:hi", "HI", 54),
     ]
 
     now_dt = now_ist()
-    cutoff_dt = now_dt - timedelta(hours=54)
-
     matches = []
     seen = set()
-    common_words = {"TOTAL", "IDEA", "POWER", "INDIA", "STEEL", "BANK", "ENERGY", "SOLAR", "METRO"}
+    common_words = {"TOTAL", "IDEA", "POWER", "INDIA", "STEEL", "BANK", "ENERGY", "SOLAR", "METRO", "TREND", "PRIME"}
     match_tokens = []
     for w in watchlist:
         toks = []
@@ -1298,9 +1376,10 @@ def fetch_broker_news_rss(watchlist: list[dict]) -> tuple[list[dict], str]:
             match_tokens.append((w, toks))
 
     try:
-        for q in queries:
-            url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl=en-IN&gl=IN&ceid=IN:en"
+        for q, hl_param, ceid_param, lang_hint, max_hrs in query_specs:
+            url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl={hl_param}&gl=IN&ceid={ceid_param}"
             feed = feedparser.parse(url)
+            cutoff_dt = now_dt - timedelta(hours=max_hrs)
             for entry in feed.entries[:65]:
                 raw_title = str(entry.get("title", "")).strip()
                 link = str(entry.get("link", "")).strip()
@@ -1318,7 +1397,7 @@ def fetch_broker_news_rss(watchlist: list[dict]) -> tuple[list[dict], str]:
                 if _is_stale_quarter_result_headline(clean_title, now_dt):
                     continue
 
-                dedup_key = re.sub(r"[^a-z0-9]", "", clean_title.lower())[:70]
+                dedup_key = re.sub(r"[^a-z0-9\u0900-\u097f]", "", clean_title.lower())[:70]
                 if dedup_key in seen:
                     continue
 
@@ -1338,13 +1417,16 @@ def fetch_broker_news_rss(watchlist: list[dict]) -> tuple[list[dict], str]:
                         break
                 if hit_w:
                     seen.add(dedup_key)
+                    lang, desk_type = classify_news_desk(src_name, src_href, link, clean_title, lang_hint=lang_hint)
                     pub_disp = pub_dt.strftime("%Y-%m-%d %H:%M IST") if pub_dt else str(entry.get("published", "")).strip()
                     sort_ts = pub_dt.timestamp() if pub_dt else 0.0
                     matches.append({
                         "symbol": hit_w["symbol"],
                         "company": hit_w["company"] or hit_w["symbol"],
                         "title": clean_title,
-                        "source": src_name or "Business Desk",
+                        "source": src_name or desk_type,
+                        "lang": lang,
+                        "desk_type": desk_type,
                         "published": pub_disp,
                         "link": link,
                         "_ts": sort_ts,
@@ -1353,10 +1435,64 @@ def fetch_broker_news_rss(watchlist: list[dict]) -> tuple[list[dict], str]:
         matches.sort(key=lambda x: x["_ts"], reverse=True)
         for m in matches:
             m.pop("_ts", None)
-        return matches[:35], "OK"
+        return matches[:50], "OK"
     except Exception as e:
         print(f"[WARN] Broker news RSS failed: {e}")
         return [], "DEGRADED"
+
+
+YT_MARKET_CUES = re.compile(
+    r"(stock|share|market|nifty|sensex|earnings|result|concall|transcript|capex|order|dividend|buyback|"
+    r"ipo|brokerage|target|sector|bank|psu|pharma|defence|defense|solar|power|infra|auto|steel|ems|it\b|"
+    r"rbi|fed\b|budget|fii|dii|gdp|inflation|tariff|crude|oil|gold|silver|rupee|bond|yield|economy|"
+    r"ceo|cmd|cfo|managing director|guidance|margin|multibagger|portfolio|investing|fund|etf|ai\b|chip|"
+    r"शेयर|बाजार|स्टॉक|निफ्टी|सेंसेक्स|निवेश|बजट|कंपनी|रिजल्ट|बैंक|गोल्ड|सिल्वर|म्यूचुअल|फंड)",
+    flags=re.I,
+)
+
+YT_NOISE_CUES = re.compile(
+    r"(seat sharing|election rally|firing|murder|bollywood|cricket|ipl\b|horoscope|astrology|"
+    r"bridal|wedding|celebrity|viral video|biggboss|cyclone|weather|parliament speech|assembly election)",
+    flags=re.I,
+)
+
+
+def classify_youtube_video(title: str, category: str, matched_symbols: list[str]) -> tuple[bool, str]:
+    """Filter out non-market TV noise and tag high-signal research/concall/macro videos."""
+    t = title or ""
+    cat_low = (category or "").lower()
+
+    if matched_symbols:
+        if re.search(r"(concall|earnings|result|cmd|ceo|cfo|guidance|interview|margin|q[1-4])", t, re.I):
+            return True, "Watchlist • Mgmt/Results"
+        return True, "Watchlist Hit"
+
+    # Drop obvious non-market politics/entertainment noise on broadcast TV channels
+    if YT_NOISE_CUES.search(t) and not YT_MARKET_CUES.search(t):
+        return False, "Noise"
+
+    # Research & macro specialist channels stay high-signal even without explicit ticker words
+    is_specialist = any(k in cat_low for k in ("research", "fundamental", "macro", "podcast", "deep"))
+    if not is_specialist and not YT_MARKET_CUES.search(t):
+        return False, "Off-Topic"
+
+    if re.search(r"(concall|earnings call|cmd|ceo|cfo|md\s|management|interview|townhall|explains|reveals)", t, re.I):
+        return True, "Concall / Mgmt"
+    if re.search(r"(capex|sector|defence|defense|solar|banking|pharma|ems|psu|steel|auto|infra|multibagger|outlook)", t, re.I):
+        return True, "Sector / Capex"
+    if re.search(r"(rbi|fed\b|budget|fii|tariff|crude|oil|gold|inflation|gdp|yield|china|wall street|odd lots|global)", t, re.I) or "macro" in cat_low:
+        return True, "Global / Macro"
+    if is_specialist:
+        return True, "Deep Research"
+    return True, "Market Desk"
+
+
+def _extract_yt_video_id(entry, link: str) -> str:
+    vid = str(entry.get("yt_videoid") or "").strip()
+    if vid:
+        return vid
+    m = re.search(r"(?:v=|/shorts/|youtu\.be/|/live/)([A-Za-z0-9_-]{11})", link or "")
+    return m.group(1) if m else ""
 
 
 def fetch_youtube_feeds(watchlist: list[dict]) -> tuple[list[dict], str]:
@@ -1368,37 +1504,83 @@ def fetch_youtube_feeds(watchlist: list[dict]) -> tuple[list[dict], str]:
             name = str(row.get("Channel Name", "")).strip()
             cid = str(row.get("Channel ID", "")).strip()
             cat = str(row.get("Category", "Research")).strip() or "Research"
+            lang = str(row.get("Language", "") or "").strip().upper()
+            if not lang:
+                lang = "HI" if any(k in f"{name} {cat}".lower() for k in ("hindi", "awaaz", "swadesh", "zee business")) else "EN"
             if name and not name.startswith("#") and cid.startswith("UC"):
-                channels.append((name, cid, cat))
+                channels.append((name, cid, cat, lang))
     if not channels:
         return [], "NOT_CONFIGURED"
 
-    syms = {w["symbol"] for w in watchlist if len(w["symbol"]) >= 4}
+    common_words = {"TOTAL", "IDEA", "POWER", "INDIA", "STEEL", "BANK", "ENERGY", "SOLAR", "METRO", "TREND", "PRIME"}
+    wl_tokens = []
+    for w in watchlist:
+        toks = []
+        if len(w["symbol"]) >= 4 and w["symbol"] not in common_words:
+            toks.append(w["symbol"].lower())
+        norm = normalize_company(w["company"])
+        if len(norm) >= 6:
+            toks.append(norm)
+        if toks:
+            wl_tokens.append((w["symbol"], toks))
+
     videos = []
+    seen_links = set()
     ok_any = False
-    for ch_name, cid, cat in channels:
+    for ch_name, cid, cat, lang in channels:
         try:
             url = f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}"
             feed = feedparser.parse(url)
             if feed.entries:
                 ok_any = True
-            for entry in feed.entries[:5]:
+            non_wl_kept = 0
+            for entry in feed.entries[:15]:
                 title = str(entry.get("title", "")).strip()
                 link = str(entry.get("link", "")).strip()
+                if not title or link in seen_links:
+                    continue
                 pub = str(entry.get("published", "")).strip()[:16].replace("T", " ")
-                words = set(re.findall(r"[A-Z]{4,}", title.upper()))
+
+                t_low = title.lower()
+                t_norm = normalize_company(title)
+                matched = []
+                for sym, toks in wl_tokens:
+                    for tok in toks:
+                        if " " in tok:
+                            if tok in t_norm:
+                                matched.append(sym)
+                                break
+                        elif re.search(rf"\b{re.escape(tok)}\b", t_low):
+                            matched.append(sym)
+                            break
+
+                keep, sig_tag = classify_youtube_video(title, cat, matched)
+                if not keep:
+                    continue
+                if not matched:
+                    if non_wl_kept >= 4:
+                        continue
+                    non_wl_kept += 1
+
+                seen_links.add(link)
+                vid = _extract_yt_video_id(entry, link)
                 videos.append({
                     "channel": ch_name,
                     "category": cat,
+                    "lang": lang,
+                    "signal_tag": sig_tag,
                     "title": title,
                     "published": pub,
                     "link": link,
-                    "matched_symbols": sorted(words & syms),
+                    "thumb": f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg" if vid else "",
+                    "matched_symbols": sorted(set(matched)),
                 })
         except Exception as e:
             print(f"[WARN] YouTube feed error ({ch_name}): {e}")
-    videos.sort(key=lambda x: x["published"], reverse=True)
-    return videos[:30], ("OK" if ok_any else "EMPTY_OR_INVALID_ID")
+
+    # Bubble Watchlist Hits to the top, then newest published first
+    videos.sort(key=lambda x: (1 if x["matched_symbols"] else 0, x["published"]), reverse=True)
+    return videos[:45], ("OK" if ok_any else "EMPTY_OR_INVALID_ID")
 
 
 def compute_weekly_movers(watchlist: list[dict]) -> dict | None:
@@ -1517,12 +1699,12 @@ def build_and_send_telegram(mode: str, payload: dict, new_high_filings: list[dic
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Standalone Equity Research & Filings Terminal v1.5")
+    parser = argparse.ArgumentParser(description="Standalone Equity Research & Filings Terminal v1.6")
     parser.add_argument("--mode", choices=["morning", "midday", "evening", "weekly"], default="evening")
     parser.add_argument("--no-telegram", action="store_true")
     args = parser.parse_args()
 
-    print(f"=== Standalone Research Terminal v1.5 [{args.mode.upper()}] @ {now_ist_str()} ===")
+    print(f"=== Standalone Research Terminal v1.6 [{args.mode.upper()}] @ {now_ist_str()} ===")
     watchlist = load_watchlist()
     print(f"[INFO] Loaded {len(watchlist)} symbols from watchlist.csv.")
 
@@ -1647,8 +1829,8 @@ def main():
         "corporate_actions": corp_actions[:100],
         "results_calendar": results_cal[:100],
         "surveillance_notices": notices[:40],
-        "broker_news": broker_news[:35],
-        "youtube_videos": yt_videos[:30],
+        "broker_news": broker_news[:50],
+        "youtube_videos": yt_videos[:45],
         "weekly_summary": weekly_summary,
     }
     save_json(OUT_JSON, payload)

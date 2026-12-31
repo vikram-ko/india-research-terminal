@@ -1,0 +1,471 @@
+#!/usr/bin/env python3
+"""
+On-Demand Single-Stock 60-Day Cloud Dossier (v1.6 — Option 3)
+-------------------------------------------------------------
+Triggered via `.github/workflows/stock_lookup.yml` for any NSE/BSE ticker
+(even if NOT in `watchlist.csv`). Never alters `watchlist.csv` or sends
+Telegram alerts. Writes rolling cache of last 6 dossiers to `docs/stock_lookup.json`.
+"""
+
+import argparse
+import inspect
+import re
+import shutil
+import time
+from datetime import datetime, timedelta
+from pathlib import Path
+from urllib.parse import quote_plus
+
+import feedparser
+import yfinance as yf
+
+import research_feed as rf
+
+ROOT = Path(__file__).resolve().parent
+OUT_LOOKUP_JSON = ROOT / "docs" / "stock_lookup.json"
+LOOKUP_TMP_DIR = ROOT / ".bse_lookup_tmp"
+
+
+def resolve_single_stock(symbol: str, bse_client, http_sess) -> dict:
+    """Resolve symbol -> BSE scrip code, company name, ISIN using bse_scrip_map.json + strict fallback."""
+    sym = rf.clean_symbol(symbol)
+    smap = rf.load_json(rf.SCRIP_MAP_FILE, {})
+    by_sym = smap.get("by_symbol", {})
+    names = smap.get("name_by_symbol", {})
+    isins = smap.get("isin_by_symbol", {})
+
+    bse_code = str(by_sym.get(sym, "") or "").strip()
+    company = str(names.get(sym, "") or "").strip()
+    isin = str(isins.get(sym, "") or "").strip()
+
+    # Fallback: check docs/watchlist.json if present
+    if not bse_code or not company:
+        wl_doc = rf.load_json(rf.OUT_WATCHLIST_JSON, {})
+        for item in wl_doc.get("items", []):
+            if item.get("symbol") == sym:
+                bse_code = bse_code or str(item.get("bse_code") or "").strip()
+                company = company or str(item.get("company") or "").strip()
+                isin = isin or str(item.get("isin") or "").strip()
+                break
+
+    # Strict PeerSmartSearch fallback for newly listed tickers not yet in bse_scrip_map.json
+    if not bse_code:
+        try:
+            sr = http_sess.get(
+                "https://api.bseindia.com/BseIndiaAPI/api/PeerSmartSearch/w",
+                params={"Type": "SS", "text": isin or sym},
+                timeout=10,
+            )
+            if sr.status_code == 200:
+                bse_code = rf._strict_parse_peer_search(sr.text, sym, isin)
+        except Exception as e:
+            print(f"[WARN] PeerSmartSearch lookup for {sym} failed: {e}")
+
+    return {
+        "symbol": sym,
+        "company": company or sym,
+        "bse_code": bse_code,
+        "isin": isin,
+        "exchange": "BSE+NSE" if bse_code else "NSE-Only",
+    }
+
+
+def fetch_price_context(symbol: str) -> dict:
+    """Quick VCP pre-trade price snapshot: LTP, 1D/1M/3M %, and distance from 52W High."""
+    for suffix in (".NS", ".BO"):
+        try:
+            df = yf.download(f"{symbol}{suffix}", period="1y", interval="1d", auto_adjust=False, progress=False)
+            if df is None or df.empty:
+                continue
+            closes = df["Close"].dropna()
+            highs = df["High"].dropna()
+            lows = df["Low"].dropna()
+            if hasattr(closes, "columns"):
+                closes = closes.iloc[:, 0]
+                highs = highs.iloc[:, 0]
+                lows = lows.iloc[:, 0]
+            if len(closes) < 2:
+                continue
+            ltp = float(closes.iloc[-1])
+            prev = float(closes.iloc[-2])
+            c_1m = float(closes.iloc[-22]) if len(closes) >= 22 else float(closes.iloc[0])
+            c_3m = float(closes.iloc[-64]) if len(closes) >= 64 else float(closes.iloc[0])
+            hi_52 = float(highs.max())
+            lo_52 = float(lows.min())
+            pct_off_hi = ((ltp - hi_52) / hi_52) * 100.0 if hi_52 else 0.0
+            return {
+                "ticker": f"{symbol}{suffix}",
+                "ltp": round(ltp, 2),
+                "chg_1d": round(((ltp - prev) / prev) * 100.0, 2) if prev else 0.0,
+                "chg_1m": round(((ltp - c_1m) / c_1m) * 100.0, 2) if c_1m else 0.0,
+                "chg_3m": round(((ltp - c_3m) / c_3m) * 100.0, 2) if c_3m else 0.0,
+                "high_52w": round(hi_52, 2),
+                "low_52w": round(lo_52, 2),
+                "pct_from_52w_high": round(pct_off_hi, 2),
+                "as_of": closes.index[-1].strftime("%Y-%m-%d"),
+            }
+        except Exception as e:
+            print(f"[WARN] Price snapshot failed for {symbol}{suffix}: {e}")
+    return {}
+
+
+def fetch_stock_filings_60d(stock: dict, bse_client, http_sess, days: int = 60) -> tuple[list[dict], str]:
+    """Fetch last N days of filings for a single scrip (BSE primary, NSE fallback)."""
+    today = rf.now_ist().date()
+    from_dt = today - timedelta(days=days)
+    code = stock["bse_code"]
+    sym = stock["symbol"]
+    raw_rows = []
+    status = "OK"
+
+    if code:
+        # Attempt 1: bse.announcements(scripcode=...)
+        got_bse = False
+        if bse_client is not None and hasattr(bse_client, "announcements"):
+            sig = inspect.signature(bse_client.announcements)
+            if "scripcode" in sig.parameters:
+                f_dt = datetime(from_dt.year, from_dt.month, from_dt.day)
+                t_dt = datetime(today.year, today.month, today.day)
+                total_cnt = None
+                for page in range(1, 7):
+                    try:
+                        res = bse_client.announcements(page_no=page, from_date=f_dt, to_date=t_dt, scripcode=code)
+                        if not isinstance(res, dict):
+                            break
+                        got_bse = True
+                        tbl = res.get("Table") or []
+                        if page == 1:
+                            t1 = res.get("Table1") or []
+                            if t1 and isinstance(t1, list) and t1[0].get("ROWCNT") is not None:
+                                try:
+                                    total_cnt = int(t1[0]["ROWCNT"])
+                                except Exception:
+                                    pass
+                        if not tbl:
+                            break
+                        raw_rows.extend(tbl)
+                        if total_cnt is not None and len(raw_rows) >= total_cnt:
+                            break
+                        time.sleep(0.12)
+                    except Exception as e:
+                        print(f"[WARN] bse.announcements({code}, p={page}) error: {e}")
+                        break
+
+        # Attempt 2: Direct AnnSubCategoryGetData/w with strScrip=code
+        if not got_bse:
+            f_s = from_dt.strftime("%Y%m%d")
+            t_s = today.strftime("%Y%m%d")
+            total_cnt = None
+            for page in range(1, 7):
+                params = {
+                    "pageno": page,
+                    "strCat": "-1",
+                    "strPrevDate": f_s,
+                    "strScrip": code,
+                    "strSearch": "P",
+                    "strToDate": t_s,
+                    "strType": "C",
+                    "subcategory": "-1",
+                }
+                try:
+                    r = http_sess.get("https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w", params=params, timeout=25)
+                    if r.status_code != 200:
+                        status = f"HTTP_{r.status_code}"
+                        break
+                    res = r.json()
+                    got_bse = True
+                    tbl = res.get("Table") or []
+                    if page == 1:
+                        t1 = res.get("Table1") or []
+                        if t1 and isinstance(t1, list) and t1[0].get("ROWCNT") is not None:
+                            try:
+                                total_cnt = int(t1[0]["ROWCNT"])
+                            except Exception:
+                                pass
+                    if not tbl:
+                        break
+                    raw_rows.extend(tbl)
+                    if total_cnt is not None and len(raw_rows) >= total_cnt:
+                        break
+                    time.sleep(0.12)
+                except Exception as e:
+                    print(f"[WARN] Direct BSE single-scrip lookup failed: {e}")
+                    status = "DEGRADED"
+                    break
+
+    filings = []
+    seen = set()
+    for row in raw_rows:
+        news_id = str(row.get("NEWSID") or f"{code}_{row.get('NEWS_DT', '')}_{str(row.get('NEWSSUB', ''))[:30]}")
+        if news_id in seen:
+            continue
+        seen.add(news_id)
+
+        comp_name = str(row.get("SLONGNAME") or "").strip()
+        if comp_name and stock["company"] == sym:
+            stock["company"] = comp_name
+
+        raw_hl = str(row.get("HEADLINE") or "").strip()
+        newssub = str(row.get("NEWSSUB") or "").strip()
+        cat = str(row.get("CATEGORYNAME") or "").strip()
+        subcat = str(row.get("SUBCATNAME") or "").strip()
+        dt_str = str(row.get("DissemDT") or row.get("NEWS_DT") or "").strip()
+        att = str(row.get("ATTACHMENTNAME") or "").strip()
+
+        headline = rf.enrich_filing_headline(raw_hl, newssub, subcat)
+        is_high, tag = rf.classify_filing(f"{raw_hl} {newssub}", cat, subcat)
+
+        is_recent = True
+        m_dt = re.match(r"(\d{4}-\d{2}-\d{2})", dt_str)
+        if m_dt:
+            try:
+                f_date = datetime.strptime(m_dt.group(1), "%Y-%m-%d").date()
+                is_recent = (today - f_date).days <= 2
+            except Exception:
+                pass
+        # Verify PDF live folder for high-signal or top 25 filings to keep runtime fast (~35s)
+        verify_sess = http_sess if (is_high or len(filings) < 25) else None
+        pdf_url, pdf_alt_url = rf.build_bse_pdf_url(att, http_sess=verify_sess, is_recent=is_recent)
+
+        filings.append({
+            "news_id": news_id,
+            "symbol": sym,
+            "company": stock["company"],
+            "bse_code": code,
+            "category": cat,
+            "tag": tag,
+            "high_signal": is_high,
+            "headline": headline,
+            "timestamp": dt_str,
+            "pdf_url": pdf_url,
+            "pdf_alt_url": pdf_alt_url,
+            "nse_url": rf.build_nse_filings_url(sym),
+        })
+
+    # Fallback to NSE announcements API if NSE-only or BSE returned 0 rows
+    if not filings:
+        nse_sess = rf.make_http_session(rf.NSE_HEADERS, warm_url="https://www.nseindia.com/")
+        try:
+            r = nse_sess.get(
+                "https://www.nseindia.com/api/corporate-announcements",
+                params={
+                    "index": "equities",
+                    "symbol": sym,
+                    "from_date": from_dt.strftime("%d-%m-%Y"),
+                    "to_date": today.strftime("%d-%m-%Y"),
+                },
+                timeout=15,
+            )
+            if r.status_code == 200 and r.text.strip().startswith("["):
+                status = "OK_NSE"
+                for item in r.json()[:40]:
+                    hl = str(item.get("attchmntText") or item.get("desc") or "").strip()
+                    cat = str(item.get("desc") or "NSE Filing").strip()
+                    dt_s = str(item.get("an_dt") or item.get("sort_date") or "").strip()
+                    pdf = str(item.get("attchmntFile") or "").strip()
+                    if not hl:
+                        continue
+                    is_high, tag = rf.classify_filing(hl, cat, "")
+                    filings.append({
+                        "news_id": f"NSE_{sym}_{dt_s}_{hl[:30]}",
+                        "symbol": sym,
+                        "company": stock["company"],
+                        "bse_code": code,
+                        "category": f"NSE • {cat}",
+                        "tag": tag,
+                        "high_signal": is_high,
+                        "headline": hl,
+                        "timestamp": dt_s,
+                        "pdf_url": pdf if pdf.startswith("http") else "",
+                        "pdf_alt_url": "",
+                        "nse_url": rf.build_nse_filings_url(sym),
+                    })
+        except Exception as e:
+            print(f"[WARN] NSE fallback for {sym} failed: {e}")
+
+    filings.sort(key=lambda x: x["timestamp"], reverse=True)
+    return filings[:80], status
+
+
+def fetch_stock_calendar(stock: dict, bse_client, http_sess, filings: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Fetch upcoming corporate actions & results dates for this single stock."""
+    wl_single = [{
+        "symbol": stock["symbol"],
+        "company": stock["company"],
+        "group": "Lookup",
+        "bse_code": stock["bse_code"],
+        "isin": stock["isin"],
+        "exchange": stock["exchange"],
+    }]
+    actions, _ = rf.fetch_bse_corporate_actions(bse_client, http_sess, wl_single, days_ahead=60)
+    results, _ = rf.fetch_bse_results_calendar(bse_client, http_sess, wl_single, filings)
+    return actions, results
+
+
+def _clean_short_name(company: str, sym: str) -> str:
+    s = re.sub(r"\([^)]*\)", "", str(company or "")).strip()
+    s = re.sub(r",?\s*\b(Limited|Ltd\.?|Private|Pvt\.?|PLC|Inc\.?)\b\.?", "", s, flags=re.I).strip()
+    s = re.sub(r"[\s,&.-]+$", "", s).strip()
+    words = [w for w in s.split() if w]
+    generic_tail = {"india", "industries", "holdings", "holding", "enterprises", "enterprise", "corporation", "company"}
+    while len(words) > 2 and words[-1].lower().rstrip(".") in generic_tail:
+        words.pop()
+    cleaned = " ".join(words[:3]).strip()
+    return cleaned or sym
+
+
+def fetch_stock_media_30d(stock: dict, days: int = 30) -> list[dict]:
+    """Pull last 30 days of Trusted-Desk English, Global, Legal/Red-Flag, and Hindi news for one stock."""
+    sym = stock["symbol"]
+    short_name = _clean_short_name(stock["company"], sym)
+    term = f'"{sym}"' if short_name.upper() == sym else f'("{sym}" OR "{short_name}")'
+
+    site_en_1 = "(site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com OR site:business-standard.com OR site:cnbctv18.com OR site:ndtvprofit.com OR site:thehindubusinessline.com OR site:financialexpress.com)"
+    site_en_2 = "(site:businesstoday.in OR site:etnownews.com OR site:zeebiz.com OR site:reuters.com OR site:bloomberg.com OR site:barandbench.com OR site:livelaw.in)"
+    site_hi = "(site:hindi.moneycontrol.com OR site:hindi.economictimes.com OR site:hindi.cnbctv18.com OR site:zeebiz.com/hindi)"
+
+    specs = [
+        (f"{term} {site_en_1} when:{days}d", "en-IN", "IN:en", "EN"),
+        (f"{term} {site_en_2} when:{days}d", "en-IN", "IN:en", "EN"),
+        (f"{term} {site_hi} when:{days}d", "hi", "IN:hi", "HI"),
+    ]
+
+    now_dt = rf.now_ist()
+    cutoff_dt = now_dt - timedelta(days=days + 2)
+    items = []
+    seen = set()
+
+    for q, hl_p, ceid_p, lang_hint in specs:
+        try:
+            url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl={hl_p}&gl=IN&ceid={ceid_p}"
+            feed = feedparser.parse(url)
+            for entry in feed.entries[:25]:
+                raw_t = str(entry.get("title", "")).strip()
+                link = str(entry.get("link", "")).strip()
+                if not raw_t:
+                    continue
+                clean_title, src_name, src_href = rf._extract_entry_source(entry, raw_t)
+                if not rf._is_trusted_news_source(src_name, src_href, link):
+                    continue
+                pub_dt = rf._parse_rss_dt(entry)
+                if pub_dt is not None and pub_dt < cutoff_dt:
+                    continue
+                if rf._is_stale_quarter_result_headline(clean_title, now_dt):
+                    continue
+                dedup = re.sub(r"[^a-z0-9\u0900-\u097f]", "", clean_title.lower())[:70]
+                if dedup in seen:
+                    continue
+                seen.add(dedup)
+                lang, desk_type = rf.classify_news_desk(src_name, src_href, link, clean_title, lang_hint=lang_hint)
+                items.append({
+                    "symbol": sym,
+                    "title": clean_title,
+                    "source": src_name or desk_type,
+                    "lang": lang,
+                    "desk_type": desk_type,
+                    "published": pub_dt.strftime("%Y-%m-%d %H:%M IST") if pub_dt else str(entry.get("published", "")).strip(),
+                    "link": link,
+                    "_ts": pub_dt.timestamp() if pub_dt else 0.0,
+                })
+        except Exception as e:
+            print(f"[WARN] Stock media RSS error ({lang_hint}): {e}")
+
+    items.sort(key=lambda x: x["_ts"], reverse=True)
+    for m in items:
+        m.pop("_ts", None)
+    return items[:30]
+
+
+def main():
+    parser = argparse.ArgumentParser(description="On-Demand 60-Day Single-Stock Cloud Dossier (v1.6)")
+    parser.add_argument("--symbol", required=True, help="NSE/BSE stock ticker symbol")
+    parser.add_argument("--days", type=int, default=60, help="Filing lookback days (default: 60)")
+    args = parser.parse_args()
+
+    sym = rf.clean_symbol(args.symbol)
+    if not sym:
+        raise SystemExit("Invalid stock symbol provided.")
+
+    days = max(7, min(180, int(args.days or 60)))
+    print(f"=== 60-Day Cloud Dossier Lookup: {sym} ({days}d) @ {rf.now_ist_str()} ===")
+
+    LOOKUP_TMP_DIR.mkdir(parents=True, exist_ok=True)
+    bse_client = None
+    if rf.BSE is not None:
+        try:
+            bse_client = rf.BSE(download_folder=str(LOOKUP_TMP_DIR))
+        except Exception as e:
+            print(f"[WARN] BSE client init failed: {e}")
+
+    http_sess = rf.make_http_session(rf.BSE_HEADERS, warm_url="https://www.bseindia.com/")
+
+    try:
+        stock = resolve_single_stock(sym, bse_client, http_sess)
+        print(f"[INFO] Resolved: {stock['symbol']} | {stock['company']} | BSE={stock['bse_code'] or 'NSE-Only'}")
+        filings, st_fil = fetch_stock_filings_60d(stock, bse_client, http_sess, days=days)
+        actions, results = fetch_stock_calendar(stock, bse_client, http_sess, filings)
+    finally:
+        if bse_client is not None and hasattr(bse_client, "exit"):
+            try:
+                bse_client.exit()
+            except Exception:
+                pass
+        if LOOKUP_TMP_DIR.exists():
+            shutil.rmtree(LOOKUP_TMP_DIR, ignore_errors=True)
+
+    media = fetch_stock_media_30d(stock, days=min(days, 35))
+    price = fetch_price_context(sym)
+
+    red_flag_tags = {"Regulatory / Rating", "Insider / PIT", "Management", "Fund Raise"}
+    red_flag_cnt = sum(1 for f in filings if f.get("tag") in red_flag_tags) + sum(
+        1 for m in media if m.get("desk_type") == "Legal / Red Flag"
+    )
+    high_cnt = sum(1 for f in filings if f.get("high_signal"))
+
+    dossier = {
+        "symbol": stock["symbol"],
+        "company": stock["company"],
+        "bse_code": stock["bse_code"],
+        "isin": stock["isin"],
+        "exchange": stock["exchange"],
+        "days": days,
+        "generated_at": rf.now_ist_str(),
+        "status": st_fil,
+        "price": price,
+        "summary": {
+            "total_filings": len(filings),
+            "high_signal_count": high_cnt,
+            "red_flag_count": red_flag_cnt,
+            "media_count": len(media),
+            "media_hi_count": sum(1 for m in media if m.get("lang") == "HI"),
+            "upcoming_results": results[0]["meeting_date"] if results else "",
+            "upcoming_action": f"{actions[0]['purpose'][:48]} (Ex: {actions[0]['ex_date']})" if actions else "",
+        },
+        "filings": filings,
+        "corporate_actions": actions,
+        "results_calendar": results,
+        "media": media,
+    }
+
+    store = rf.load_json(OUT_LOOKUP_JSON, {"latest_symbol": "", "updated_at": "", "order": [], "dossiers": {}})
+    dossiers = dict(store.get("dossiers", {}))
+    order = [s for s in store.get("order", []) if s != sym]
+    order.insert(0, sym)
+    dossiers[sym] = dossier
+
+    # Retain only the 6 most recent vetted dossiers to keep docs/stock_lookup.json compact
+    keep_order = order[:6]
+    dossiers = {k: dossiers[k] for k in keep_order if k in dossiers}
+
+    out_payload = {
+        "latest_symbol": sym,
+        "updated_at": rf.now_ist_str(),
+        "order": keep_order,
+        "dossiers": dossiers,
+    }
+    rf.save_json(OUT_LOOKUP_JSON, out_payload)
+    print(f"[OK] Saved {OUT_LOOKUP_JSON} for {sym}: {len(filings)} filings ({high_cnt} high-signal, {red_flag_cnt} red flags), {len(media)} media.")
+
+
+if __name__ == "__main__":
+    main()

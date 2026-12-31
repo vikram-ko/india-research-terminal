@@ -1,16 +1,16 @@
 {
   "meta": {
-    "generated_at": "2026-12-31 09:52 IST",
-    "mode": "evening",
+    "generated_at": "2026-12-31 12:31 IST",
+    "mode": "midday",
     "watchlist_count": 80,
     "mapped_bse_count": 79,
     "nse_only_symbols": [
       "TOTAL"
     ],
-    "high_signal_count": 4,
+    "high_signal_count": 7,
     "health": {
       "status": "OK",
-      "message": "Healthy — 79/80 BSE-mapped (+1 NSE-only), 7 filings, 1 upcoming actions.",
+      "message": "Healthy — 79/80 BSE-mapped (+1 NSE-only), 12 filings, 1 upcoming actions.",
       "sources": {
         "bse_announcements": "OK",
         "bse_actions": "OK",
@@ -18,8 +18,8 @@
         "bse_notices": "OK",
         "nse_only": "OK_NSE(1/1)",
         "global_macro": "OK",
-        "broker_news": "OK",
-        "youtube": "NOT_CONFIGURED"
+        "broker_news": "SKIPPED_MIDDAY",
+        "youtube": "SKIPPED_MIDDAY"
       }
     }
   },
@@ -64,18 +64,18 @@
       "region": "China",
       "name": "Shanghai Comp",
       "ticker": "000001.SS",
-      "last": 3589.09,
-      "chg_1d": 0.15,
-      "chg_5d": 0.15,
+      "last": 3605.75,
+      "chg_1d": 0.62,
+      "chg_5d": 0.61,
       "date": "2026-12-31"
     },
     {
       "region": "China",
       "name": "Hang Seng (HK)",
       "ticker": "^HSI",
-      "last": 22713.64,
-      "chg_1d": -0.04,
-      "chg_5d": 0.53,
+      "last": 22773.48,
+      "chg_1d": 0.22,
+      "chg_5d": 0.8,
       "date": "2026-12-31"
     },
     {
@@ -109,49 +109,117 @@
       "region": "India",
       "name": "Nifty 50",
       "ticker": "^NSEI",
-      "last": 25095.1,
-      "chg_1d": 0.07,
-      "chg_5d": -1.69,
+      "last": 25060.15,
+      "chg_1d": -0.07,
+      "chg_5d": -1.83,
       "date": "2026-12-31"
     },
     {
       "region": "India",
       "name": "India VIX",
       "ticker": "^INDIAVIX",
-      "last": 13.62,
-      "chg_1d": 1.76,
-      "chg_5d": 4.25,
+      "last": 13.53,
+      "chg_1d": 1.05,
+      "chg_5d": 3.52,
       "date": "2026-12-31"
     },
     {
       "region": "Macro",
       "name": "USD / INR",
       "ticker": "INR=X",
-      "last": 93.87,
-      "chg_1d": 0.32,
-      "chg_5d": 1.21,
+      "last": 93.76,
+      "chg_1d": 0.2,
+      "chg_5d": 1.09,
       "date": "2026-12-31"
     },
     {
       "region": "Macro",
       "name": "Brent Crude",
       "ticker": "BZ=F",
-      "last": 87.32,
-      "chg_1d": -2.29,
-      "chg_5d": -7.01,
-      "date": "2026-12-30"
+      "last": 87.54,
+      "chg_1d": 0.59,
+      "chg_5d": -3.43,
+      "date": "2026-12-31"
     },
     {
       "region": "Macro",
       "name": "Gold Futures",
       "ticker": "GC=F",
-      "last": 3587.8,
-      "chg_1d": 0.66,
-      "chg_5d": -0.54,
-      "date": "2026-12-30"
+      "last": 3576.1,
+      "chg_1d": 1.2,
+      "chg_5d": -1.17,
+      "date": "2026-12-31"
     }
   ],
   "filings": [
+    {
+      "news_id": "0bb819a2-2ffc-4d8c-b0b4-eec608f574e9",
+      "symbol": "NTPC",
+      "company": "NTPC Ltd.",
+      "group": "Core",
+      "bse_code": "532555",
+      "category": "Company Update",
+      "tag": "Company Update",
+      "high_signal": true,
+      "headline": "Disclosure regarding declaration of commercial operation of sixth part capacity of 15.75 MW of Vanki Wind Energy Project at Gujarat is enclosed.",
+      "timestamp": "2026-12-31T12:09:46.477",
+      "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/94f431d8-6cb6-4a27-a851-80feca43cdab.pdf",
+      "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/94f431d8-6cb6-4a27-a851-80feca43cdab.pdf",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=NTPC&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/NTPC/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ANTPC"
+    },
+    {
+      "news_id": "df123e1d-6e24-47df-b253-90bee24e0fba",
+      "symbol": "HDBFS",
+      "company": "HDB Financial Services Ltd.",
+      "group": "Core",
+      "bse_code": "544429",
+      "category": "Company Update",
+      "tag": "Company Update",
+      "high_signal": true,
+      "headline": "[Allotment of Equity Shares] Allotment of Secured Redeemable NCDs on private placement basis",
+      "timestamp": "2026-12-31T12:04:38.87",
+      "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/50a1e64d-b264-4ae5-b44c-316d49f4f3c4.pdf",
+      "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/50a1e64d-b264-4ae5-b44c-316d49f4f3c4.pdf",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=HDBFS&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/HDBFS/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AHDBFS"
+    },
+    {
+      "news_id": "04e38fdf-c236-4fe9-907e-b850ad5dc916",
+      "symbol": "HDFCLIFE",
+      "company": "HDFC Life Insurance Company Ltd.",
+      "group": "Core",
+      "bse_code": "540777",
+      "category": "Insider Trading / SAST",
+      "tag": "M&A / Deal",
+      "high_signal": true,
+      "headline": "[Disclosures under Reg. 29(1) of SEBI (SAST) Regulations, 2011] The Exchange has received the disclosure under Regulation 29(1) of SEBI (Substantial Acquisition of Shares & Takeovers) Regulations, 2011 for ICICI Prudential Mutual Fund",
+      "timestamp": "2026-12-31T11:37:13.203",
+      "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/04E38FDF_C236_4FE9_907E_B850AD5DC916_113703.pdf",
+      "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/04E38FDF_C236_4FE9_907E_B850AD5DC916_113703.pdf",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=HDFCLIFE&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/HDFCLIFE/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AHDFCLIFE"
+    },
+    {
+      "news_id": "13a0011e-966f-4724-aadb-0be985c2ed11",
+      "symbol": "TECHM",
+      "company": "Tech Mahindra Ltd.",
+      "group": "Core",
+      "bse_code": "532755",
+      "category": "Company Update",
+      "tag": "Company Update",
+      "high_signal": true,
+      "headline": "[Analyst / Investor Meet] Intimation of Schedule of Investor Interaction with Tech Mahindra''s Leadership -Regulation 30 of the Securities and Exchange Board of India (Listing Obligations and\r\nDisclosure Requirements) ....",
+      "timestamp": "2026-12-31T11:32:48.533",
+      "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/18322b4d-a5b9-4296-adfe-4b419c94c8b3.pdf",
+      "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/18322b4d-a5b9-4296-adfe-4b419c94c8b3.pdf",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=TECHM&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/TECHM/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ATECHM"
+    },
     {
       "news_id": "7ad35ddf-6636-41ff-b577-69bfa5858c8f",
       "symbol": "RAYMOND",
@@ -204,23 +272,6 @@
       "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ABRITANNIA"
     },
     {
-      "news_id": "88481a96-6dd9-403a-adaa-ed978006bdad",
-      "symbol": "JPPOWER",
-      "company": "Jaiprakash Power Ventures Ltd.",
-      "group": "Core",
-      "bse_code": "532627",
-      "category": "Company Update",
-      "tag": "Regulatory / Rating",
-      "high_signal": true,
-      "headline": "General — Intimation under Regulation 30 of SEBI LODR regarding receipt of Order from the Joint Commissioner, CGST, Jabalpur, Madhya Pradesh.",
-      "timestamp": "2026-12-30T19:57:47.003",
-      "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/af6c5460-0e75-48ed-9381-cf803ce7e191.pdf",
-      "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/af6c5460-0e75-48ed-9381-cf803ce7e191.pdf",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=JPPOWER&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/JPPOWER/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AJPPOWER"
-    },
-    {
       "news_id": "NSE_TOTAL_28-Dec-2026 16:47:30_Total Transport Systems Limite",
       "symbol": "TOTAL",
       "company": "TOTAL",
@@ -235,6 +286,40 @@
       "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=TOTAL&tabIndex=equity",
       "screener_url": "https://www.screener.in/company/TOTAL/consolidated/",
       "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ATOTAL"
+    },
+    {
+      "news_id": "df574bbe-0588-4abb-aee2-a57a7f484acd",
+      "symbol": "JIOFIN",
+      "company": "Jio Financial Services Ltd.",
+      "group": "Core",
+      "bse_code": "543940",
+      "category": "Insider Trading / SAST",
+      "tag": "Routine",
+      "high_signal": false,
+      "headline": "[Closure of Trading Window] This is to inform that pursuant to the JFSL Code to Regulate, Monitor and Report Trading by Directors, Promoters, Designated Persons and specified Connected Persons of the Company and Material ....",
+      "timestamp": "2026-12-31T11:54:57.227",
+      "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/c5b5e6e0-34e0-40d2-a875-88635bcb0776.pdf",
+      "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/c5b5e6e0-34e0-40d2-a875-88635bcb0776.pdf",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=JIOFIN&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/JIOFIN/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AJIOFIN"
+    },
+    {
+      "news_id": "9de702dd-0916-4027-a990-4251870c88b9",
+      "symbol": "SUNTV",
+      "company": "Sun TV Network Ltd.",
+      "group": "Core",
+      "bse_code": "532733",
+      "category": "Insider Trading / SAST",
+      "tag": "Routine",
+      "high_signal": false,
+      "headline": "Closure of Trading window for the Quarter ended 31st December, 2026",
+      "timestamp": "2026-12-31T11:34:10.337",
+      "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/88ae9426-9075-4961-a30e-065069598fa9.pdf",
+      "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/88ae9426-9075-4961-a30e-065069598fa9.pdf",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=SUNTV&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/SUNTV/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ASUNTV"
     },
     {
       "news_id": "50340afa-350d-4d91-a298-230dd6e48ef9",

@@ -1027,6 +1027,7 @@
             <div class="meta-line">${esc(f.timestamp || "")} • ${esc(f.category || "")}</div>
             <div class="link-row">
               ${f.pdf_url ? `<a class="mini-btn pdf" href="${esc(f.pdf_url)}" target="_blank" rel="noopener">BSE PDF ↗</a>` : ""}
+              ${f.pdf_alt_url ? `<a class="mini-btn" href="${esc(f.pdf_alt_url)}" target="_blank" rel="noopener" title="Backup BSE folder if file moved between AttachLive and AttachHis">PDF Mirror ↗</a>` : ""}
               <a class="mini-btn" href="${esc(f.nse_url)}" target="_blank" rel="noopener">NSE AI Summary ↗</a>
               <a class="mini-btn" href="${esc(f.screener_url)}" target="_blank" rel="noopener">Screener ↗</a>
               <a class="mini-btn" href="${esc(f.tv_url)}" target="_blank" rel="noopener">Chart ↗</a>

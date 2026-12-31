@@ -195,9 +195,78 @@
     
     .x-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
       margin-top: 8px;
+    }
+    @media (min-width: 540px) {
+      .x-row { grid-template-columns: repeat(4, 1fr); }
+    }
+    .x-btn.vid { border-color: rgba(16, 185, 129, 0.55); color: #34d399; }
+
+    /* v1.6 Off-Watchlist Vetting Card & 60-Day Cloud Dossier */
+    .vet-card {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--card) 55%);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .vet-picks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .dossier-card {
+      background: var(--card);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    @media (min-width: 540px) {
+      .stat-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .stat-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 13.5px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .sub-filing {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .sub-filing:last-child { border-bottom: none; }
+
+    /* v1.6 YouTube Thumbnail Cards & X Video Desk Shelf */
+    .yt-card {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+    .yt-thumb {
+      width: 112px;
+      height: 64px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .yt-body { min-width: 0; flex: 1; }
+    @media (max-width: 440px) {
+      .yt-card { flex-direction: column; }
+      .yt-thumb { width: 100%; height: 150px; }
     }
     .x-btn {
       display: flex;
@@ -420,11 +489,14 @@
 
     <!-- TAB 1: FILINGS -->
     <section class="tab-view active" id="tab-filings">
-      <input class="search-box" id="filSearch" type="search" placeholder="Search symbol, headline, dividend, order, rating..." />
+      <input class="search-box" id="filSearch" type="search" placeholder="Search watchlist or type ANY NSE/BSE stock to vet (60d dossier)..." />
       <div class="toolbar">
         <div class="chip-row" id="groupChips" style="margin-bottom:0;"></div>
         <label class="toggle-lbl"><input type="checkbox" id="highOnly" checked /> High-Signal Only</label>
       </div>
+      <div class="chip-row" id="recentDossiersRow" style="display:none;"></div>
+      <div id="dossierSlot"></div>
+      <div id="vetCardFilings"></div>
       <div id="filingsList"></div>
     </section>
 
@@ -439,9 +511,10 @@
       <div id="macroContent"></div>
     </section>
 
-    <!-- TAB 4: MEDIA (BROKER NEWS + YOUTUBE) -->
+    <!-- TAB 4: MEDIA (BROKER NEWS + X VIDEOS + YOUTUBE) -->
     <section class="tab-view" id="tab-media">
-      <input class="search-box" id="mediaSearch" type="search" placeholder="Filter broker reports, targets, or YouTube videos..." />
+      <input class="search-box" id="mediaSearch" type="search" placeholder="Filter desk news, videos, or type ANY off-watchlist stock to vet..." />
+      <div id="vetCardMedia" style="margin-top:10px;"></div>
       <div id="mediaContent"></div>
     </section>
 
@@ -538,9 +611,16 @@
           <div class="company" style="margin-top:8px;">
             Add any YouTube Channel ID (starts with <code>UC...</code>). Saved to <code>youtube_channels.csv</code> when connected to GitHub, or downloadable below.
           </div>
-          <div class="form-grid" style="margin-top:8px;">
+          <div class="form-grid-2" style="margin-top:8px;">
             <input class="inp" id="ytName" placeholder="Channel Name" />
             <input class="inp" id="ytId" placeholder="Channel ID (UC...)" />
+          </div>
+          <div class="form-grid" style="margin-top:8px;">
+            <input class="inp" id="ytCat" placeholder="Category (Business Desk / Research)" value="Business Desk" />
+            <select id="ytLang">
+              <option value="EN">English (EN)</option>
+              <option value="HI">Hindi (HI)</option>
+            </select>
             <button class="btn accent" id="addYtBtn">+ Add</button>
           </div>
           <div id="ytListBox" style="margin-top:8px;"></div>
@@ -586,6 +666,18 @@
   <script>
     const LS_KEY = "eq_research_terminal_gh_v1";
     let feedData = null;
+    let bseDirectory = null;
+    let bseDirLoading = false;
+    let lookupStore = null;
+    let activeDossierSym = "";
+    let dossierSubTab = "filings";
+    let dossierHighOnly = true;
+    let dossierPollTimer = null;
+    let dossierBusySym = "";
+    let dossierStatusMsg = "";
+    let selectedVetSym = "";
+    let mediaDeskFilter = "ALL";
+    let ytFilter = "ALL";
     let watchlistItems = [];
     let ytItems = [];
     let activeGroup = "ALL";
@@ -606,7 +698,7 @@
     }
 
 
-    // ---- SEPA-VCP-DESK Curated 3-Button X.com Catalyst Engine (₹0, Zero Hardcoded Stocks) ----
+    // ---- Curated 4-Button X.com Catalyst & Video Engine (₹0, Zero Hardcoded Stocks) ----
     const X_WIRES_HANDLES = [
       "marketalertsz", "REDBOXINDIA", "VPickr", "CNBCTV18Live",
       "NDTVProfitIndia", "ETMarkets", "ETNOWlive", "vluxeinvests", "PTI_News",
@@ -619,6 +711,10 @@
     const X_REDFLAGS_HANDLES = [
       "suchetadalal", "nrmangal", "leading_nowhere", "LiveLawIndia",
       "barandbench", "SEBI_India", "CCI_India", "Tijori1", "PIB_India", "FinMinIndia",
+    ];
+    const X_VIDEO_HANDLES = [
+      "CNBCTV18Live", "ETNOWlive", "NDTVProfitIndia", "ZeeBusiness",
+      "CNBC_Awaaz", "ETNowSwadesh", "moneycontrolcom", "markets", "Reuters",
     ];
 
     function cleanCompanyNameForX(name, symbol) {
@@ -640,15 +736,40 @@
       const sym = String(symbol || "").trim().toUpperCase();
       const shortName = cleanCompanyNameForX(companyName, sym);
       const term = shortName.toUpperCase() === sym ? `"${sym}"` : `("${sym}" OR "${shortName}")`;
-      const mk = (handles) => {
+      const mk = (handles, extra = "") => {
         const fromClause = handles.map(h => `from:${h}`).join(" OR ");
-        const q = `${term} (${fromClause}) -filter:replies`;
+        const q = `${term} (${fromClause}) ${extra}-filter:replies`.trim();
         return `https://x.com/search?q=${encodeURIComponent(q)}&f=live`;
       };
       return {
         wires: mk(X_WIRES_HANDLES),
         desks: mk(X_DESKS_HANDLES),
         redflags: mk(X_REDFLAGS_HANDLES),
+        videos: mk(X_VIDEO_HANDLES, "filter:native_video "),
+      };
+    }
+
+    function buildXVideoDeskLinks() {
+      const mkDesk = (q) => `https://x.com/search?q=${encodeURIComponent(q)}&f=live`;
+      return {
+        indiaEn: mkDesk(`(from:CNBCTV18Live OR from:ETNOWlive OR from:NDTVProfitIndia OR from:moneycontrolcom OR from:bsindia OR from:livemint) filter:native_video -filter:replies`),
+        indiaHi: mkDesk(`(from:CNBC_Awaaz OR from:ZeeBusiness OR from:ETNowSwadesh OR from:MC_Hindi) filter:native_video -filter:replies`),
+        concalls: mkDesk(`("CMD" OR "CEO" OR "MD" OR "CFO" OR "earnings" OR "guidance" OR "capex" OR "margin") (from:CNBCTV18Live OR from:ETNOWlive OR from:NDTVProfitIndia OR from:ZeeBusiness OR from:CNBC_Awaaz) filter:native_video -filter:replies`),
+        globalMacro: mkDesk(`(from:BloombergTV OR from:markets OR from:Reuters OR from:CNBC) (market OR stocks OR Fed OR oil OR tariff OR India OR AI OR gold) filter:native_video -filter:replies`),
+      };
+    }
+
+    function buildTrustedNewsUrls(symbol, companyName) {
+      const sym = String(symbol || "").trim().toUpperCase();
+      const shortName = cleanCompanyNameForX(companyName, sym);
+      const term = shortName.toUpperCase() === sym ? `"${sym}"` : `("${sym}" OR "${shortName}")`;
+      const enSites = "(site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com OR site:business-standard.com OR site:cnbctv18.com OR site:ndtvprofit.com OR site:thehindubusinessline.com OR site:financialexpress.com OR site:businesstoday.in OR site:etnownews.com OR site:zeebiz.com OR site:reuters.com OR site:bloomberg.com)";
+      const hiSites = "(site:hindi.moneycontrol.com OR site:hindi.economictimes.com OR site:hindi.cnbctv18.com OR site:zeebiz.com/hindi)";
+      const legalSites = "(site:barandbench.com OR site:livelaw.in)";
+      return {
+        en: `https://news.google.com/search?q=${encodeURIComponent(`${term} ${enSites} when:30d`)}&hl=en-IN&gl=IN&ceid=IN:en`,
+        hi: `https://news.google.com/search?q=${encodeURIComponent(`${term} ${hiSites} when:30d`)}&hl=hi&gl=IN&ceid=IN:hi`,
+        legal: `https://news.google.com/search?q=${encodeURIComponent(`${term} ${legalSites}`)}&hl=en-IN&gl=IN&ceid=IN:en`,
       };
     }
 
@@ -659,6 +780,7 @@
           <a class="x-btn primary" href="${esc(xl.wires)}" target="_blank" rel="noopener">X: Wires ↗</a>
           <a class="x-btn" href="${esc(xl.desks)}" target="_blank" rel="noopener">X: Desks ↗</a>
           <a class="x-btn warn" href="${esc(xl.redflags)}" target="_blank" rel="noopener">X: Red Flags ↗</a>
+          <a class="x-btn vid" href="${esc(xl.videos)}" target="_blank" rel="noopener">X: Videos ↗</a>
         </div>`;
     }
 
@@ -844,11 +966,12 @@
     }
 
     function buildYoutubeCsv(items) {
-      const header = "Channel Name,Channel ID,Category";
+      const header = "Channel Name,Channel ID,Category,Language";
       const rows = items.map(y => [
         csvEscape(y.name),
         csvEscape(y.id),
-        csvEscape(y.category || "Research"),
+        csvEscape(y.category || "Business Desk"),
+        csvEscape(y.lang || "EN"),
       ].join(","));
       return [header, ...rows].join("\n") + "\n";
     }
@@ -860,7 +983,8 @@
         if (lines[i].trim().startsWith("#")) continue;
         const cols = parseCsvLine(lines[i]);
         if (cols[0] && cols[1] && cols[1].startsWith("UC")) {
-          out.push({ name: cols[0], id: cols[1], category: cols[2] || "Research" });
+          const lang = (cols[3] || "").toUpperCase() || (/hindi|awaaz|swadesh|zee business/i.test(`${cols[0]} ${cols[2] || ""}`) ? "HI" : "EN");
+          out.push({ name: cols[0], id: cols[1], category: cols[2] || "Business Desk", lang });
         }
       }
       return out;
@@ -940,6 +1064,405 @@
         const errTxt = await res.text();
         throw new Error(`Workflow dispatch failed (${res.status}): ${errTxt.slice(0, 140)}`);
       }
+    }
+
+    async function ghDispatchLookupWorkflow(symbol, days = 60) {
+      if (!ghConfig.owner || !ghConfig.repo || !ghConfig.token) {
+        throw new Error("Connect your GitHub token in the Watchlist tab first to run 60-Day Cloud Dossiers.");
+      }
+      const url = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/actions/workflows/stock_lookup.yml/dispatches`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${ghConfig.token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ref: "main", inputs: { symbol: String(symbol).toUpperCase(), days: String(days) } }),
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        throw new Error(`60-Day Dossier dispatch failed (${res.status}): ${errTxt.slice(0, 140)}`);
+      }
+    }
+
+    async function ensureBseDirectory() {
+      if (bseDirectory || bseDirLoading) return bseDirectory;
+      bseDirLoading = true;
+      try {
+        const res = await fetch(`./bse_directory.json?t=${Date.now()}`);
+        if (res.ok) {
+          const d = await res.json();
+          bseDirectory = d.items || {};
+        } else {
+          bseDirectory = {};
+        }
+      } catch {
+        bseDirectory = {};
+      } finally {
+        bseDirLoading = false;
+      }
+      return bseDirectory;
+    }
+
+    async function loadLookupStore() {
+      try {
+        const res = await fetch(`./stock_lookup.json?t=${Date.now()}`);
+        if (res.ok) lookupStore = await res.json();
+      } catch {}
+      renderRecentDossiersRow();
+      renderDossierSlot();
+    }
+
+    function searchBseDirectory(rawQuery) {
+      const q = String(rawQuery || "").trim();
+      if (q.length < 2) return [];
+      const qUp = cleanSymbol(q);
+      const qLow = q.toLowerCase();
+      const dir = bseDirectory || {};
+      const exact = [];
+      const prefix = [];
+      const partial = [];
+      for (const [sym, info] of Object.entries(dir)) {
+        const code = Array.isArray(info) ? info[0] : "";
+        const comp = Array.isArray(info) ? info[1] : "";
+        const compLow = String(comp || "").toLowerCase();
+        if (sym === qUp) {
+          exact.push({ symbol: sym, bse_code: code, company: comp });
+        } else if (sym.startsWith(qUp) || compLow.startsWith(qLow)) {
+          if (prefix.length < 6) prefix.push({ symbol: sym, bse_code: code, company: comp });
+        } else if (qLow.length >= 3 && (sym.includes(qUp) || compLow.includes(qLow))) {
+          if (partial.length < 6) partial.push({ symbol: sym, bse_code: code, company: comp });
+        }
+      }
+      const merged = [...exact, ...prefix, ...partial].slice(0, 6);
+      if (!merged.length && /^[A-Z0-9&\-]{2,18}$/.test(qUp) && !/\s/.test(q)) {
+        merged.push({ symbol: qUp, bse_code: "", company: "" });
+      }
+      return merged;
+    }
+
+    async function trackStockInSwing(symbol, company = "", bseCode = "") {
+      const sym = cleanSymbol(symbol);
+      if (!sym) return;
+      const existing = watchlistItems.find(w => w.symbol === sym);
+      if (!existing) {
+        watchlistItems.push({ symbol: sym, company: company || "", bse_code: bseCode || "", isin: "", group: "Swing" });
+        watchlistItems.sort((a, b) => a.symbol.localeCompare(b.symbol));
+      } else {
+        existing.group = existing.group || "Swing";
+      }
+      renderWatchlistTable();
+      if (ghConfig.owner && ghConfig.repo && ghConfig.token) {
+        try {
+          await ghPutFile("watchlist.csv", buildWatchlistCsv(watchlistItems), `chore: track ${sym} in Swing group`);
+          setDirty(false);
+          document.getElementById("pCount").textContent = String(watchlistItems.length);
+          dossierStatusMsg = `✅ Added ${sym} to Swing group & saved to GitHub.`;
+        } catch (e) {
+          setDirty(true);
+          dossierStatusMsg = `Added ${sym} locally (GitHub save failed: ${e.message})`;
+        }
+      } else {
+        setDirty(true);
+        dossierStatusMsg = `Added ${sym} to Swing group locally — open Watchlist tab to Save or Download CSV.`;
+      }
+      renderVetCards();
+      renderDossierSlot();
+    }
+
+    async function startCloudDossier(symbol) {
+      const sym = cleanSymbol(symbol);
+      if (!sym) return;
+      if (dossierPollTimer) { clearInterval(dossierPollTimer); dossierPollTimer = null; }
+      const prevTs = (lookupStore && lookupStore.dossiers && lookupStore.dossiers[sym])
+        ? lookupStore.dossiers[sym].generated_at
+        : "";
+      dossierBusySym = sym;
+      dossierStatusMsg = `Dispatching 60-Day Cloud Dossier for ${sym}...`;
+      renderVetCards();
+      renderDossierSlot();
+      try {
+        await ghDispatchLookupWorkflow(sym, 60);
+        const startMs = Date.now();
+        dossierStatusMsg = `Running 60-Day Dossier for ${sym} in GitHub Actions (~35–50s)...`;
+        renderVetCards();
+        renderDossierSlot();
+        dossierPollTimer = setInterval(async () => {
+          const elapsed = Math.round((Date.now() - startMs) / 1000);
+          dossierStatusMsg = `Running 60-Day Dossier for ${sym} (${elapsed}s elapsed)...`;
+          try {
+            const res = await fetch(`./stock_lookup.json?t=${Date.now()}`);
+            if (res.ok) {
+              const fresh = await res.json();
+              const hit = fresh && fresh.dossiers && fresh.dossiers[sym];
+              if (hit && hit.generated_at && hit.generated_at !== prevTs) {
+                clearInterval(dossierPollTimer);
+                dossierPollTimer = null;
+                lookupStore = fresh;
+                dossierBusySym = "";
+                activeDossierSym = sym;
+                dossierSubTab = "filings";
+                dossierStatusMsg = "";
+                renderRecentDossiersRow();
+                renderVetCards();
+                renderDossierSlot();
+                return;
+              }
+            }
+          } catch {}
+          if (elapsed >= 135) {
+            clearInterval(dossierPollTimer);
+            dossierPollTimer = null;
+            dossierBusySym = "";
+            dossierStatusMsg = `Still building in GitHub Actions — tap Refresh in 30s to view ${sym}'s 60-Day Dossier.`;
+          }
+          renderVetCards();
+          renderDossierSlot();
+        }, 5000);
+      } catch (e) {
+        dossierBusySym = "";
+        dossierStatusMsg = `⚠️ ${e.message}`;
+        renderVetCards();
+        renderDossierSlot();
+      }
+    }
+
+    function renderRecentDossiersRow() {
+      const row = document.getElementById("recentDossiersRow");
+      const order = (lookupStore && lookupStore.order) || [];
+      if (!order.length) {
+        row.style.display = "none";
+        return;
+      }
+      row.style.display = "flex";
+      row.innerHTML = `<span style="font-size:11px;color:#8da2b8;align-self:center;font-weight:700;flex:0 0 auto;">60d Dossiers:</span>` +
+        order.map(s => `<button class="chip ${activeDossierSym === s ? "active" : ""}" data-open-dossier="${esc(s)}">${esc(s)}</button>`).join("");
+      row.querySelectorAll("[data-open-dossier]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const s = btn.dataset.openDossier;
+          activeDossierSym = (activeDossierSym === s) ? "" : s;
+          dossierSubTab = "filings";
+          renderRecentDossiersRow();
+          renderDossierSlot();
+        });
+      });
+    }
+
+    function renderDossierSlot() {
+      const slot = document.getElementById("dossierSlot");
+      if (!activeDossierSym || !lookupStore || !lookupStore.dossiers || !lookupStore.dossiers[activeDossierSym]) {
+        slot.innerHTML = dossierStatusMsg && !document.getElementById("vetCardFilings").innerHTML
+          ? `<div class="banner show ok">${esc(dossierStatusMsg)}</div>` : "";
+        return;
+      }
+      const d = lookupStore.dossiers[activeDossierSym];
+      const p = d.price || {};
+      const sm = d.summary || {};
+      const inWl = watchlistItems.some(w => w.symbol === d.symbol);
+      const newsUrls = buildTrustedNewsUrls(d.symbol, d.company);
+      const off52 = Number(p.pct_from_52w_high);
+      const offCls = Number.isFinite(off52) ? (off52 >= -10 ? "up" : (off52 >= -25 ? "" : "dn")) : "";
+      const filList = (d.filings || []).filter(f => !dossierHighOnly || f.high_signal);
+      const medList = d.media || [];
+
+      let bodyHtml = "";
+      if (dossierSubTab === "filings") {
+        bodyHtml = `
+          <div class="toolbar" style="margin:10px 0 4px;">
+            <span style="font-weight:700;">Last ${d.days || 60} Days Filings (${filList.length}/${(d.filings || []).length})</span>
+            <label class="toggle-lbl"><input type="checkbox" id="dosHighToggle" ${dossierHighOnly ? "checked" : ""} /> High-Signal Only</label>
+          </div>`;
+        if (!filList.length) {
+          bodyHtml += `<div class="meta-line" style="padding:10px 0;">No filings match filter in this ${d.days || 60}-day window.</div>`;
+        } else {
+          bodyHtml += filList.slice(0, 35).map(f => `
+            <div class="sub-filing">
+              <div class="card-head">
+                <div class="meta-line" style="margin-top:0;">${esc(f.timestamp || "")} • ${esc(f.category || "")}</div>
+                <span class="badge ${f.high_signal ? "b-green" : "b-gray"}">${esc(f.tag || "Filing")}</span>
+              </div>
+              <div class="headline" style="margin-top:4px;font-size:13px;">${esc(f.headline)}</div>
+              <div class="link-row" style="margin-top:6px;">
+                ${f.pdf_url ? `<a class="mini-btn pdf" href="${esc(f.pdf_url)}" target="_blank" rel="noopener">BSE PDF ↗</a>` : ""}
+                ${f.pdf_alt_url ? `<a class="mini-btn subtle" href="${esc(f.pdf_alt_url)}" target="_blank" rel="noopener">If Moved ↗</a>` : ""}
+              </div>
+            </div>`).join("");
+        }
+      } else {
+        bodyHtml = `<div class="meta-line" style="margin:10px 0 6px;font-weight:700;">Trusted-Desk Media (Last 30d • ${medList.length} articles, EN + HI + Legal)</div>`;
+        if (!medList.length) {
+          bodyHtml += `<div class="meta-line" style="padding:10px 0;">No trusted-desk articles returned in the last 30 days.</div>`;
+        } else {
+          bodyHtml += medList.map(m => `
+            <div class="sub-filing">
+              <div class="card-head">
+                <div class="meta-line" style="margin-top:0;">${esc(m.published || "")}</div>
+                <span class="badge ${m.desk_type === "Legal / Red Flag" ? "b-red" : (m.lang === "HI" ? "b-gold" : "b-blue")}">${esc(m.source || m.desk_type)}${m.lang === "HI" ? " · HI" : ""}</span>
+              </div>
+              <div class="headline" style="margin-top:4px;font-size:13px;">${esc(m.title)}</div>
+              <div class="link-row" style="margin-top:6px;">
+                <a class="mini-btn pdf" href="${esc(m.link)}" target="_blank" rel="noopener">Read Article ↗</a>
+              </div>
+            </div>`).join("");
+        }
+      }
+
+      slot.innerHTML = `
+        <article class="dossier-card">
+          <div class="card-head">
+            <div>
+              <div class="sym">${esc(d.symbol)} <span class="badge b-blue" style="margin-left:4px;">${d.days || 60}D DOSSIER</span></div>
+              <div class="company">${esc(d.company || d.symbol)}${d.bse_code ? ` • BSE ${esc(d.bse_code)}` : ` • ${esc(d.exchange || "NSE")}`} • Updated ${esc(d.generated_at || "")}</div>
+            </div>
+            <button class="mini-btn danger" id="closeDossierBtn">Close ✕</button>
+          </div>
+          ${dossierStatusMsg ? `<div class="meta-line" style="color:#fbbf24;margin-top:8px;">${esc(dossierStatusMsg)}</div>` : ""}
+          ${p.ltp ? `
+          <div class="stat-grid">
+            <div class="stat-box"><div class="stat-lbl">LTP (${esc(p.as_of || "")})</div><div class="stat-val">₹${fmtNum(p.ltp, 2)} <span class="${p.chg_1d >= 0 ? "up" : "dn"}" style="font-size:11px;">${p.chg_1d >= 0 ? "+" : ""}${fmtNum(p.chg_1d, 1)}%</span></div></div>
+            <div class="stat-box"><div class="stat-lbl">From 52W High</div><div class="stat-val ${offCls}">${fmtNum(p.pct_from_52w_high, 1)}%</div></div>
+            <div class="stat-box"><div class="stat-lbl">1M / 3M Move</div><div class="stat-val">${p.chg_1m >= 0 ? "+" : ""}${fmtNum(p.chg_1m, 1)}% / ${p.chg_3m >= 0 ? "+" : ""}${fmtNum(p.chg_3m, 1)}%</div></div>
+            <div class="stat-box"><div class="stat-lbl">Red Flags / High-Sig</div><div class="stat-val"><span class="${sm.red_flag_count ? "dn" : "up"}">${sm.red_flag_count || 0}</span> / ${sm.high_signal_count || 0}</div></div>
+          </div>` : ""}
+          <div class="meta-line" style="margin-top:8px;">
+            <b>Upcoming Results:</b> ${esc(sm.upcoming_results || "None published")} &nbsp;•&nbsp; <b>Corp Action:</b> ${esc(sm.upcoming_action || "None upcoming")}
+          </div>
+          <div class="link-row">
+            ${d.bse_code ? `<a class="mini-btn pdf" href="https://www.bseindia.com/stock-share-price/-/-/${encodeURIComponent(d.bse_code)}/corp-announcements/" target="_blank" rel="noopener">BSE Archive ↗</a>` : ""}
+            <a class="mini-btn" href="https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=${encodeURIComponent(d.symbol)}&tabIndex=equity" target="_blank" rel="noopener">NSE AI Summary ↗</a>
+            <a class="mini-btn" href="https://www.screener.in/company/${encodeURIComponent(d.symbol)}/consolidated/" target="_blank" rel="noopener">Screener ↗</a>
+            <a class="mini-btn" href="https://www.tradingview.com/chart/?symbol=NSE%3A${encodeURIComponent(d.symbol)}" target="_blank" rel="noopener">Chart ↗</a>
+            <a class="mini-btn" href="${esc(newsUrls.en)}" target="_blank" rel="noopener">EN Desks ↗</a>
+            <a class="mini-btn" href="${esc(newsUrls.hi)}" target="_blank" rel="noopener">HI Desks ↗</a>
+            <button class="mini-btn primary" id="rerunDossierBtn">${dossierBusySym === d.symbol ? "Running..." : "↻ Refresh 60d"}</button>
+            ${!inWl ? `<button class="mini-btn warn" id="trackDossierBtn">+ Track in Swing</button>` : `<span class="badge b-green" style="align-self:center;">In Watchlist</span>`}
+          </div>
+          ${renderXRowHtml(d.symbol, d.company)}
+          <div class="chip-row" style="margin-top:12px;margin-bottom:0;">
+            <button class="chip ${dossierSubTab === "filings" ? "active" : ""}" data-dsub="filings">60d Filings (${(d.filings || []).length})</button>
+            <button class="chip ${dossierSubTab === "media" ? "active" : ""}" data-dsub="media">30d Media EN/HI (${medList.length})</button>
+          </div>
+          ${bodyHtml}
+        </article>`;
+
+      document.getElementById("closeDossierBtn").addEventListener("click", () => {
+        activeDossierSym = "";
+        renderRecentDossiersRow();
+        renderDossierSlot();
+      });
+      document.getElementById("rerunDossierBtn").addEventListener("click", () => startCloudDossier(d.symbol));
+      const trBtn = document.getElementById("trackDossierBtn");
+      if (trBtn) trBtn.addEventListener("click", () => trackStockInSwing(d.symbol, d.company, d.bse_code));
+      const ht = document.getElementById("dosHighToggle");
+      if (ht) ht.addEventListener("change", () => { dossierHighOnly = ht.checked; renderDossierSlot(); });
+      slot.querySelectorAll("[data-dsub]").forEach(btn => {
+        btn.addEventListener("click", () => { dossierSubTab = btn.dataset.dsub; renderDossierSlot(); });
+      });
+    }
+
+    function renderVetCardInto(containerId, rawQuery) {
+      const box = document.getElementById(containerId);
+      const q = String(rawQuery || "").trim();
+      if (q.length < 2) {
+        box.innerHTML = "";
+        return;
+      }
+      // Lazy load full BSE directory (~4,500 equities) on first search
+      if (!bseDirectory && !bseDirLoading) {
+        ensureBseDirectory().then(() => renderVetCards());
+      }
+      const matches = searchBseDirectory(q);
+      const wlSyms = new Set(watchlistItems.map(w => w.symbol));
+
+      // Check if user selected one of the suggestion chips, else default to top match
+      let cand = matches.find(m => m.symbol === selectedVetSym) || matches[0];
+      if (!cand) {
+        box.innerHTML = "";
+        return;
+      }
+      // Don't clutter with Off-Watchlist Vetting Card if user's exact query is already in their watchlist AND they didn't request an off-watchlist dossier
+      const exactInWl = wlSyms.has(cand.symbol);
+      const cachedDossier = lookupStore && lookupStore.dossiers && lookupStore.dossiers[cand.symbol];
+      if (exactInWl && matches.length === 1 && !cachedDossier) {
+        // Still offer 1-tap 60-Day Dossier for any watchlist stock!
+        box.innerHTML = `
+          <div class="card" style="padding:10px 14px;border-color:rgba(56,189,248,0.35);">
+            <div class="card-head" style="align-items:center;">
+              <div>
+                <span class="sym" style="font-size:14px;">${esc(cand.symbol)}</span>
+                <span class="company" style="display:inline;margin-left:6px;">Already in Watchlist — need full 60-day history?</span>
+              </div>
+              <button class="mini-btn primary" data-run-dos="${esc(cand.symbol)}">${dossierBusySym === cand.symbol ? "Running..." : "🔍 Run 60d Dossier"}</button>
+            </div>
+            ${dossierStatusMsg ? `<div class="meta-line" style="color:#fbbf24;margin-top:6px;">${esc(dossierStatusMsg)}</div>` : ""}
+          </div>`;
+        box.querySelector("[data-run-dos]").addEventListener("click", () => startCloudDossier(cand.symbol));
+        return;
+      }
+
+      const newsUrls = buildTrustedNewsUrls(cand.symbol, cand.company);
+      const bseArchiveUrl = cand.bse_code
+        ? `https://www.bseindia.com/stock-share-price/-/-/${encodeURIComponent(cand.bse_code)}/corp-announcements/`
+        : `https://www.bseindia.com/corporates/ann.html`;
+
+      const pickPills = matches.length > 1
+        ? `<div class="vet-picks">${matches.map(m =>
+            `<button class="chip ${m.symbol === cand.symbol ? "active" : ""}" data-vet-pick="${esc(m.symbol)}">${esc(m.symbol)}${m.company ? ` · ${esc(m.company.slice(0, 18))}` : ""}</button>`
+          ).join("")}</div>` : "";
+
+      box.innerHTML = `
+        <article class="vet-card">
+          ${pickPills}
+          <div class="card-head">
+            <div>
+              <div class="sym">${esc(cand.symbol)} <span class="badge ${exactInWl ? "b-green" : "b-gold"}" style="margin-left:4px;">${exactInWl ? "In Watchlist" : "Off-Watchlist Vetting"}</span></div>
+              <div class="company">${esc(cand.company || "Unlisted on BSE map / Custom Ticker")}${cand.bse_code ? ` • BSE ${esc(cand.bse_code)}` : ""}</div>
+            </div>
+            ${!exactInWl ? `<button class="mini-btn primary" data-track-swing="${esc(cand.symbol)}">+ Track in Swing</button>` : ""}
+          </div>
+          <div class="link-row">
+            <a class="mini-btn pdf" href="${esc(bseArchiveUrl)}" target="_blank" rel="noopener">BSE Filings ↗</a>
+            <a class="mini-btn" href="https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=${encodeURIComponent(cand.symbol)}&tabIndex=equity" target="_blank" rel="noopener">NSE AI Summary ↗</a>
+            <a class="mini-btn" href="https://www.screener.in/company/${encodeURIComponent(cand.symbol)}/consolidated/" target="_blank" rel="noopener">Screener ↗</a>
+            <a class="mini-btn" href="https://www.tradingview.com/chart/?symbol=NSE%3A${encodeURIComponent(cand.symbol)}" target="_blank" rel="noopener">Chart ↗</a>
+          </div>
+          <div class="link-row" style="margin-top:6px;">
+            <a class="mini-btn" href="${esc(newsUrls.en)}" target="_blank" rel="noopener">EN Business Desks ↗</a>
+            <a class="mini-btn" href="${esc(newsUrls.hi)}" target="_blank" rel="noopener">HI Business Desks ↗</a>
+            <a class="mini-btn danger" href="${esc(newsUrls.legal)}" target="_blank" rel="noopener">Legal / Red Flags ↗</a>
+          </div>
+          ${renderXRowHtml(cand.symbol, cand.company)}
+          <div class="form-grid-2" style="margin-top:10px;">
+            <button class="btn blue" data-run-dos="${esc(cand.symbol)}">${dossierBusySym === cand.symbol ? "⏳ Running 60d Dossier..." : "🔍 Run 60-Day Cloud Dossier"}</button>
+            ${cachedDossier
+              ? `<button class="btn accent" data-open-cached="${esc(cand.symbol)}">Open Cached 60d Dossier</button>`
+              : `<button class="btn" data-track-swing2="${esc(cand.symbol)}">${exactInWl ? "✓ In Watchlist" : "+ Add to Swing Radar"}</button>`}
+          </div>
+          ${dossierStatusMsg ? `<div class="meta-line" style="color:#fbbf24;margin-top:8px;">${esc(dossierStatusMsg)}</div>` : ""}
+        </article>`;
+
+      box.querySelectorAll("[data-vet-pick]").forEach(b => {
+        b.addEventListener("click", () => { selectedVetSym = b.dataset.vetPick; renderVetCards(); });
+      });
+      box.querySelector("[data-run-dos]").addEventListener("click", () => startCloudDossier(cand.symbol));
+      const oc = box.querySelector("[data-open-cached]");
+      if (oc) oc.addEventListener("click", () => {
+        activeDossierSym = cand.symbol;
+        dossierSubTab = "filings";
+        document.querySelector('[data-tab="filings"]').click();
+        renderRecentDossiersRow();
+        renderDossierSlot();
+      });
+      const ts1 = box.querySelector("[data-track-swing]");
+      if (ts1) ts1.addEventListener("click", () => trackStockInSwing(cand.symbol, cand.company, cand.bse_code));
+      const ts2 = box.querySelector("[data-track-swing2]");
+      if (ts2 && !exactInWl) ts2.addEventListener("click", () => trackStockInSwing(cand.symbol, cand.company, cand.bse_code));
+    }
+
+    function renderVetCards() {
+      renderVetCardInto("vetCardFilings", document.getElementById("filSearch").value);
+      renderVetCardInto("vetCardMedia", document.getElementById("mediaSearch").value);
     }
 
     function downloadTextFile(filename, text) {
@@ -1037,6 +1560,7 @@
           </article>`).join("");
       }
       box.innerHTML = html;
+      renderVetCardInto("vetCardFilings", document.getElementById("filSearch").value);
     }
 
     function renderCalendar() {
@@ -1118,16 +1642,60 @@
     function renderMedia() {
       const box = document.getElementById("mediaContent");
       const q = (document.getElementById("mediaSearch").value || "").trim().toLowerCase();
-      const bnews = ((feedData && feedData.broker_news) || []).filter(n => !q || `${n.symbol} ${n.title}`.toLowerCase().includes(q));
-      const vids = ((feedData && feedData.youtube_videos) || []).filter(v => !q || `${v.channel} ${v.title} ${(v.matched_symbols || []).join(" ")}`.toLowerCase().includes(q));
+      renderVetCardInto("vetCardMedia", document.getElementById("mediaSearch").value);
 
-      let html = `<div class="sec-title">🏦 Broker Targets &amp; Coverage News (${bnews.length})</div>`;
+      const allNews = (feedData && feedData.broker_news) || [];
+      const bnews = allNews.filter(n => {
+        if (mediaDeskFilter === "EN" && (n.lang || "EN") !== "EN") return false;
+        if (mediaDeskFilter === "HI" && (n.lang || "EN") !== "HI") return false;
+        if (mediaDeskFilter === "LEGAL" && n.desk_type !== "Legal / Red Flag") return false;
+        if (mediaDeskFilter === "GLOBAL" && n.desk_type !== "Global Wire") return false;
+        if (!q) return true;
+        return `${n.symbol} ${n.company || ""} ${n.title} ${n.source || ""}`.toLowerCase().includes(q);
+      });
+
+      const allVids = (feedData && feedData.youtube_videos) || [];
+      const vids = allVids.filter(v => {
+        if (ytFilter === "WL" && !(v.matched_symbols && v.matched_symbols.length)) return false;
+        if (ytFilter === "MGMT" && !/mgmt|concall|result/i.test(v.signal_tag || "")) return false;
+        if (ytFilter === "EN" && (v.lang || "EN") !== "EN") return false;
+        if (ytFilter === "HI" && (v.lang || "EN") !== "HI") return false;
+        if (ytFilter === "MACRO" && !/macro|global/i.test(`${v.category || ""} ${v.signal_tag || ""}`)) return false;
+        if (ytFilter === "RESEARCH" && !/research|deep/i.test(`${v.category || ""} ${v.signal_tag || ""}`)) return false;
+        if (!q) return true;
+        return `${v.channel} ${v.title} ${v.signal_tag || ""} ${(v.matched_symbols || []).join(" ")}`.toLowerCase().includes(q);
+      });
+
+      const xv = buildXVideoDeskLinks();
+      let html = `
+        <div class="sec-title">📺 X.com Live Video Desks (Native Clips • ₹0)</div>
+        <div class="card" style="padding:12px;">
+          <div class="company" style="margin-top:0;margin-bottom:8px;">Direct <code>filter:native_video</code> streams from primary English, Hindi &amp; Global market desks (zero scraping).</div>
+          <div class="x-row" style="margin-top:0;">
+            <a class="x-btn primary" href="${esc(xv.indiaEn)}" target="_blank" rel="noopener">India Desks (EN) ↗</a>
+            <a class="x-btn" href="${esc(xv.indiaHi)}" target="_blank" rel="noopener">Hindi Desks (HI) ↗</a>
+            <a class="x-btn vid" href="${esc(xv.concalls)}" target="_blank" rel="noopener">Mgmt &amp; Concalls ↗</a>
+            <a class="x-btn" href="${esc(xv.globalMacro)}" target="_blank" rel="noopener">Global Macro ↗</a>
+          </div>
+        </div>`;
+
+      html += `<div class="sec-title">🏦 Trusted-Desk Coverage &amp; Red Flags (${bnews.length}/${allNews.length})</div>`;
+      html += `
+        <div class="chip-row" id="mediaDeskChips">
+          <button class="chip ${mediaDeskFilter === "ALL" ? "active" : ""}" data-md="ALL">All Desks</button>
+          <button class="chip ${mediaDeskFilter === "EN" ? "active" : ""}" data-md="EN">English</button>
+          <button class="chip ${mediaDeskFilter === "HI" ? "active" : ""}" data-md="HI">Hindi</button>
+          <button class="chip ${mediaDeskFilter === "GLOBAL" ? "active" : ""}" data-md="GLOBAL">Reuters / Bloomberg</button>
+          <button class="chip ${mediaDeskFilter === "LEGAL" ? "active" : ""}" data-md="LEGAL">Legal / Red Flags</button>
+        </div>`;
+
       if (!bnews.length) {
-        html += `<div class="card"><div class="company">No matched brokerage/target headlines for your watchlist in the last 48 hours.</div></div>`;
+        html += `<div class="card"><div class="company">No matched trusted-desk articles for this filter in the last 48 hours. Type any ticker above to vet off-watchlist stocks.</div></div>`;
       } else {
         html += bnews.map(n => {
           const wlMatch = watchlistItems.find(w => w.symbol === n.symbol);
           const comp = n.company || (wlMatch ? wlMatch.company : "");
+          const bCls = n.desk_type === "Legal / Red Flag" ? "b-red" : (n.lang === "HI" ? "b-gold" : (n.desk_type === "Global Wire" ? "b-green" : "b-blue"));
           return `
           <article class="card">
             <div class="card-head">
@@ -1135,10 +1703,10 @@
                 <div class="sym">${esc(n.symbol)}</div>
                 ${comp ? `<div class="company">${esc(comp)}</div>` : ""}
               </div>
-              <span class="badge b-blue">${esc(n.source || "Business Desk")}</span>
+              <span class="badge ${bCls}">${esc(n.source || n.desk_type || "Desk")}${n.lang === "HI" ? " · HI" : ""}</span>
             </div>
             <div class="headline">${esc(n.title)}</div>
-            <div class="meta-line">${esc(n.published || "")}</div>
+            <div class="meta-line">${esc(n.published || "")}${n.desk_type ? ` • ${esc(n.desk_type)}` : ""}</div>
             <div class="link-row">
               <a class="mini-btn pdf" href="${esc(n.link)}" target="_blank" rel="noopener">Read Article ↗</a>
               <a class="mini-btn" href="https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=${encodeURIComponent(n.symbol)}&tabIndex=equity" target="_blank" rel="noopener">NSE AI Summary ↗</a>
@@ -1149,22 +1717,54 @@
         }).join("");
       }
 
-      html += `<div class="sec-title">🎬 YouTube Research Feed (${vids.length})</div>`;
+      html += `<div class="sec-title">🎬 YouTube Research &amp; Market Feed (${vids.length}/${allVids.length})</div>`;
+      html += `
+        <div class="chip-row" id="ytFilterChips">
+          <button class="chip ${ytFilter === "ALL" ? "active" : ""}" data-ytf="ALL">All Videos</button>
+          <button class="chip ${ytFilter === "WL" ? "active" : ""}" data-ytf="WL">Watchlist Hits</button>
+          <button class="chip ${ytFilter === "MGMT" ? "active" : ""}" data-ytf="MGMT">Concall / Mgmt</button>
+          <button class="chip ${ytFilter === "EN" ? "active" : ""}" data-ytf="EN">English</button>
+          <button class="chip ${ytFilter === "HI" ? "active" : ""}" data-ytf="HI">Hindi</button>
+          <button class="chip ${ytFilter === "MACRO" ? "active" : ""}" data-ytf="MACRO">Global Macro</button>
+          <button class="chip ${ytFilter === "RESEARCH" ? "active" : ""}" data-ytf="RESEARCH">Deep Research</button>
+        </div>`;
+
       if (!vids.length) {
-        html += `<div class="card"><div class="company">No YouTube channels configured yet. Add any YouTube Channel ID (<code>UC...</code>) inside the Watchlist tab.</div></div>`;
+        html += `<div class="card"><div class="company">${allVids.length ? "No videos match this filter." : "Upload youtube_channels.csv (or add channels in the Watchlist tab) and run a cloud scan to populate the YouTube feed."}</div></div>`;
       } else {
-        html += vids.map(v => `
+        html += vids.map(v => {
+          const isWl = v.matched_symbols && v.matched_symbols.length > 0;
+          const sigCls = isWl ? "b-green" : (/concall|mgmt/i.test(v.signal_tag || "") ? "b-blue" : (/macro/i.test(v.signal_tag || "") ? "b-gold" : "b-gray"));
+          return `
           <article class="card">
-            <div class="card-head">
-              <div><div class="company" style="color:#fff;font-weight:700;">${esc(v.channel)}</div><div class="meta-line">${esc(v.published || "")}</div></div>
-              <span class="badge b-gray">${esc(v.category || "Video")}</span>
+            <div class="yt-card">
+              ${v.thumb ? `<a href="${esc(v.link)}" target="_blank" rel="noopener"><img class="yt-thumb" src="${esc(v.thumb)}" alt="" loading="lazy" /></a>` : ""}
+              <div class="yt-body">
+                <div class="card-head">
+                  <div>
+                    <div class="company" style="color:#fff;font-weight:700;margin-top:0;">${esc(v.channel)} <span style="color:#8da2b8;font-weight:600;">· ${esc(v.lang || "EN")}</span></div>
+                    <div class="meta-line" style="margin-top:2px;">${esc(v.published || "")}</div>
+                  </div>
+                  <span class="badge ${sigCls}">${esc(v.signal_tag || v.category || "Video")}</span>
+                </div>
+                <div class="headline" style="margin-top:6px;font-size:13px;">${esc(v.title)}</div>
+                ${isWl ? `<div class="meta-line" style="color:#34d399;font-weight:700;">Watchlist Hit: ${esc(v.matched_symbols.join(", "))}</div>` : ""}
+                <div class="link-row" style="margin-top:8px;">
+                  <a class="mini-btn pdf" href="${esc(v.link)}" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+                </div>
+              </div>
             </div>
-            <div class="headline">${esc(v.title)}</div>
-            ${(v.matched_symbols && v.matched_symbols.length) ? `<div class="meta-line" style="color:#34d399;">Watchlist Mentions: ${esc(v.matched_symbols.join(", "))}</div>` : ""}
-            <div class="link-row"><a class="mini-btn pdf" href="${esc(v.link)}" target="_blank" rel="noopener">Watch on YouTube ↗</a></div>
-          </article>`).join("");
+          </article>`;
+        }).join("");
       }
       box.innerHTML = html;
+
+      box.querySelectorAll("[data-md]").forEach(btn => {
+        btn.addEventListener("click", () => { mediaDeskFilter = btn.dataset.md; renderMedia(); });
+      });
+      box.querySelectorAll("[data-ytf]").forEach(btn => {
+        btn.addEventListener("click", () => { ytFilter = btn.dataset.ytf; renderMedia(); });
+      });
     }
 
     function renderWatchlistTable() {
@@ -1196,6 +1796,7 @@
             <a class="mini-btn pdf" href="${esc(xl.wires)}" target="_blank" rel="noopener">X: Wires ↗</a>
             <a class="mini-btn" href="${esc(xl.desks)}" target="_blank" rel="noopener">X: Desks ↗</a>
             <a class="mini-btn danger" href="${esc(xl.redflags)}" target="_blank" rel="noopener">X: Red Flags ↗</a>
+            <a class="mini-btn primary" href="${esc(xl.videos)}" target="_blank" rel="noopener">X: Videos ↗</a>
             <a class="mini-btn" href="https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=${encodeURIComponent(w.symbol)}&tabIndex=equity" target="_blank" rel="noopener">NSE ↗</a>
             <a class="mini-btn" href="https://www.tradingview.com/chart/?symbol=NSE%3A${encodeURIComponent(w.symbol)}" target="_blank" rel="noopener">Chart ↗</a>
           </div>
@@ -1223,7 +1824,7 @@
         <div class="wl-row">
           <div class="wl-left">
             <div class="wl-sym" style="font-size:13px;">${esc(y.name)}</div>
-            <div class="wl-sub">${esc(y.id)} • ${esc(y.category || "Research")}</div>
+            <div class="wl-sub">${esc(y.id)} • ${esc(y.category || "Business Desk")} • ${esc(y.lang || "EN")}</div>
           </div>
           <button class="mini-btn danger" data-rm-yt="${idx}">Remove</button>
         </div>`).join("");
@@ -1306,6 +1907,7 @@
         renderMedia();
         renderWatchlistTable();
         renderYoutubeList();
+        loadLookupStore();
       } catch (err) {
         document.getElementById("lastSync").textContent = "Sync error — tap Refresh";
       } finally {
@@ -1513,11 +2115,13 @@
     document.getElementById("addYtBtn").addEventListener("click", () => {
       const name = document.getElementById("ytName").value.trim();
       const id = document.getElementById("ytId").value.trim();
+      const category = (document.getElementById("ytCat").value || "Business Desk").trim();
+      const lang = document.getElementById("ytLang").value || "EN";
       if (!name || !id.startsWith("UC")) {
         showWlBanner("Enter a Channel Name and a valid YouTube Channel ID starting with 'UC'.", "err");
         return;
       }
-      ytItems.push({ name, id, category: "Research" });
+      ytItems.push({ name, id, category, lang });
       document.getElementById("ytName").value = "";
       document.getElementById("ytId").value = "";
       renderYoutubeList();
@@ -1546,10 +2150,10 @@
       });
     });
 
-    document.getElementById("filSearch").addEventListener("input", renderFilings);
+    document.getElementById("filSearch").addEventListener("input", () => { selectedVetSym = ""; renderFilings(); });
     document.getElementById("highOnly").addEventListener("change", renderFilings);
     document.getElementById("calSearch").addEventListener("input", renderCalendar);
-    document.getElementById("mediaSearch").addEventListener("input", renderMedia);
+    document.getElementById("mediaSearch").addEventListener("input", () => { selectedVetSym = ""; renderMedia(); });
     document.getElementById("wlSearch").addEventListener("input", renderWatchlistTable);
     document.getElementById("refreshBtn").addEventListener("click", loadAll);
 

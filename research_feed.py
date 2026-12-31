@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone Equity Research & Filings Terminal (v1.4 — ₹0/month)
+Standalone Equity Research & Filings Terminal (v1.5 — ₹0/month)
 ---------------------------------------------------------------
 Completely independent from any swing-trading scanner.
 Zero hardcoded stocks — reads dynamically from `watchlist.csv`.
@@ -441,14 +441,68 @@ def classify_filing(headline: str, category: str, subcat: str) -> tuple[bool, st
     return False, category.strip() or "General"
 
 
-def build_bse_pdf_url(attachment_name: str, is_his: bool = False) -> str:
+def _is_valid_bse_pdf_url(http_sess, url: str) -> bool:
+    """Verify BSE PDF exists (BSE often serves an HTML 'Page Moved' page with HTTP 200)."""
+    try:
+        r = http_sess.head(url, timeout=8, allow_redirects=True)
+        ctype = str(r.headers.get("Content-Type") or r.headers.get("content-type") or "").lower()
+        if r.status_code == 200 and ("pdf" in ctype or "octet-stream" in ctype):
+            return True
+        if r.status_code in (403, 405) or (r.status_code == 200 and not ctype):
+            rg = http_sess.get(url, headers={"Range": "bytes=0-15"}, timeout=8, allow_redirects=True)
+            ctype_g = str(rg.headers.get("Content-Type") or rg.headers.get("content-type") or "").lower()
+            content_head = getattr(rg, "content", b"")[:8]
+            if rg.status_code in (200, 206) and ("pdf" in ctype_g or content_head.startswith(b"%PDF")):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def build_bse_pdf_url(attachment_name: str, http_sess=None, is_recent: bool = True) -> tuple[str, str]:
+    """
+    Resolve the exact working BSE PDF URL between AttachLive and AttachHis.
+    Returns (primary_url, alt_url). Never trusts BSE's ambiguous `OLD` flag blindly.
+    """
     att = str(attachment_name or "").strip()
     if not att:
-        return ""
+        return "", ""
     if att.startswith("http"):
-        return att
-    folder = "AttachHis" if is_his else "AttachLive"
-    return f"https://www.bseindia.com/xml-data/corpfiling/{folder}/{att}"
+        return att, ""
+
+    live_url = f"https://www.bseindia.com/xml-data/corpfiling/AttachLive/{att}"
+    his_url = f"https://www.bseindia.com/xml-data/corpfiling/AttachHis/{att}"
+    order = (live_url, his_url) if is_recent else (his_url, live_url)
+
+    if http_sess is not None:
+        for idx, cand in enumerate(order):
+            if _is_valid_bse_pdf_url(http_sess, cand):
+                return cand, order[1 - idx]
+    return order[0], order[1]
+
+
+def enrich_filing_headline(headline: str, newssub: str, subcat: str) -> str:
+    """Upgrade generic cover-letter headlines ('Please find enclosed...') using SUBCATNAME / NEWSSUB."""
+    hl = str(headline or "").strip()
+    sub = str(subcat or "").strip()
+    ns = str(newssub or "").strip()
+
+    # Strip boilerplate prefix from NEWSSUB like "Company Ltd - 500330 - Announcement under Regulation 30 (LODR)-"
+    ns_clean = re.sub(r"^.*?(?:LODR\)\s*[-–:]\s*|Regulation\s*30\s*[-–:]\s*)", "", ns, flags=re.I).strip()
+
+    generic_hl = (
+        not hl
+        or len(hl) < 18
+        or bool(re.match(r"^(please\s+(find|refer)|enclosed\s+herewith|intimation\s+under\s+regulation\s+30|regulation\s+30|announcement\s+under\s+regulation)", hl, flags=re.I))
+    )
+
+    if generic_hl:
+        extra = sub or (ns_clean if ns_clean and ns_clean.lower() != hl.lower() else "")
+        if extra and extra.lower() not in hl.lower():
+            return f"{extra} — {hl}" if hl else extra
+    elif sub and sub.lower() not in hl.lower() and len(sub) >= 4 and sub.lower() not in ("others", "general", "update"):
+        return f"[{sub}] {hl}"
+    return hl or sub or ns
 
 
 def build_nse_filings_url(symbol: str) -> str:
@@ -630,14 +684,28 @@ def fetch_bse_announcements(bse_client, http_sess, watchlist: list[dict], days_b
             continue
         seen_ids.add(news_id)
 
-        headline = str(row.get("HEADLINE") or row.get("NEWSSUB") or "").strip()
+        raw_hl = str(row.get("HEADLINE") or "").strip()
+        newssub = str(row.get("NEWSSUB") or "").strip()
         cat = str(row.get("CATEGORYNAME") or "").strip()
         subcat = str(row.get("SUBCATNAME") or "").strip()
         dt_str = str(row.get("DissemDT") or row.get("NEWS_DT") or "").strip()
         att = str(row.get("ATTACHMENTNAME") or "").strip()
-        is_his = str(row.get("OLD", "")).strip() == "1"
 
-        is_high, tag = classify_filing(headline, cat, subcat)
+        headline = enrich_filing_headline(raw_hl, newssub, subcat)
+        is_high, tag = classify_filing(f"{raw_hl} {newssub}", cat, subcat)
+
+        # Recent filings (today/yesterday) normally sit in AttachLive first, then migrate to AttachHis.
+        # Verify the actual PDF URL via HEAD/Range check so BSE's 'Page Moved' HTML never breaks links.
+        is_recent = True
+        m_dt = re.match(r"(\d{4}-\d{2}-\d{2})", dt_str)
+        if m_dt:
+            try:
+                f_date = datetime.strptime(m_dt.group(1), "%Y-%m-%d").date()
+                is_recent = (today - f_date).days <= 2
+            except Exception:
+                pass
+        pdf_url, pdf_alt_url = build_bse_pdf_url(att, http_sess=http_sess, is_recent=is_recent)
+
         matched.append({
             "news_id": news_id,
             "symbol": w["symbol"],
@@ -649,7 +717,8 @@ def fetch_bse_announcements(bse_client, http_sess, watchlist: list[dict], days_b
             "high_signal": is_high,
             "headline": headline,
             "timestamp": dt_str,
-            "pdf_url": build_bse_pdf_url(att, is_his=is_his),
+            "pdf_url": pdf_url,
+            "pdf_alt_url": pdf_alt_url,
             "nse_url": build_nse_filings_url(w["symbol"]),
             "screener_url": f"https://www.screener.in/company/{quote_plus(w['symbol'])}/consolidated/",
             "tv_url": f"https://www.tradingview.com/chart/?symbol=NSE%3A{quote_plus(w['symbol'])}",
@@ -1448,12 +1517,12 @@ def build_and_send_telegram(mode: str, payload: dict, new_high_filings: list[dic
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Standalone Equity Research & Filings Terminal v1.4")
+    parser = argparse.ArgumentParser(description="Standalone Equity Research & Filings Terminal v1.5")
     parser.add_argument("--mode", choices=["morning", "midday", "evening", "weekly"], default="evening")
     parser.add_argument("--no-telegram", action="store_true")
     args = parser.parse_args()
 
-    print(f"=== Standalone Research Terminal v1.4 [{args.mode.upper()}] @ {now_ist_str()} ===")
+    print(f"=== Standalone Research Terminal v1.5 [{args.mode.upper()}] @ {now_ist_str()} ===")
     watchlist = load_watchlist()
     print(f"[INFO] Loaded {len(watchlist)} symbols from watchlist.csv.")
 

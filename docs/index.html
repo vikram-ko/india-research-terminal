@@ -256,6 +256,7 @@
     .mini-btn.warn { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: var(--gold); }
     .mini-btn.danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.4); color: #fca5a5; }
     .mini-btn.primary { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.5); color: #34d399; }
+    .mini-btn.subtle { background: transparent; border-color: rgba(141, 162, 184, 0.28); color: var(--muted); font-weight: 600; }
 
     .btn {
       display: inline-flex;
@@ -556,9 +557,9 @@
             <span style="font-size:11px;color:#8da2b8;">View ▾</span>
           </summary>
           <div style="margin-top:8px;">
-            <div class="sched-row"><span><b>08:15 AM IST</b> (Mon–Fri)</span><span class="badge b-blue">Pre-Market + Macro</span></div>
-            <div class="sched-row"><span><b>12:30 PM IST</b> (Mon–Fri)</span><span class="badge b-gold">Mid-Day Filings (Quiet if 0)</span></div>
-            <div class="sched-row"><span><b>07:30 PM IST</b> (Mon–Fri)</span><span class="badge b-green">Evening Full Digest</span></div>
+            <div class="sched-row"><span><b>08:15 AM IST</b> (Daily)</span><span class="badge b-blue">Pre-Market + Macro</span></div>
+            <div class="sched-row"><span><b>12:30 PM IST</b> (Daily)</span><span class="badge b-gold">Mid-Day Filings (Quiet if 0)</span></div>
+            <div class="sched-row"><span><b>07:30 PM IST</b> (Daily)</span><span class="badge b-green">Evening Full Digest</span></div>
             <div class="sched-row"><span><b>09:00 AM IST</b> (Sunday)</span><span class="badge b-gray">Weekly Movers &amp; Calendar</span></div>
             <div id="sourceHealthBox" class="meta-line" style="margin-top:8px;"></div>
           </div>
@@ -1027,7 +1028,7 @@
             <div class="meta-line">${esc(f.timestamp || "")} • ${esc(f.category || "")}</div>
             <div class="link-row">
               ${f.pdf_url ? `<a class="mini-btn pdf" href="${esc(f.pdf_url)}" target="_blank" rel="noopener">BSE PDF ↗</a>` : ""}
-              ${f.pdf_alt_url ? `<a class="mini-btn" href="${esc(f.pdf_alt_url)}" target="_blank" rel="noopener" title="Backup BSE folder if file moved between AttachLive and AttachHis">PDF Mirror ↗</a>` : ""}
+              ${f.pdf_alt_url ? `<a class="mini-btn subtle" href="${esc(f.pdf_alt_url)}" target="_blank" rel="noopener" title="Fallback BSE folder — use only if BSE PDF shows Page Moved">If Moved ↗</a>` : ""}
               <a class="mini-btn" href="${esc(f.nse_url)}" target="_blank" rel="noopener">NSE AI Summary ↗</a>
               <a class="mini-btn" href="${esc(f.screener_url)}" target="_blank" rel="noopener">Screener ↗</a>
               <a class="mini-btn" href="${esc(f.tv_url)}" target="_blank" rel="noopener">Chart ↗</a>

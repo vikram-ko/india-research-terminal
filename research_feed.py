@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone Equity Research & Filings Terminal (v1.3 — ₹0/month)
+Standalone Equity Research & Filings Terminal (v1.4 — ₹0/month)
 ---------------------------------------------------------------
 Completely independent from any swing-trading scanner.
 Zero hardcoded stocks — reads dynamically from `watchlist.csv`.
@@ -28,6 +28,7 @@ import re
 import shutil
 import time
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import quote_plus
 
@@ -751,17 +752,27 @@ def fetch_nse_only_updates(watchlist: list[dict], days_back: int = 3) -> tuple[l
         except Exception:
             pass
 
-        # Attempt 2: Google News RSS filing/dividend fallback if NSE blocked the cloud IP
+        # Attempt 2: Trusted-desk Google News RSS filing/dividend fallback if NSE blocked the cloud IP
         if not got_nse:
             search_term = f'"{w["company"]}"' if w["company"] else f'"{sym}"'
-            q = f'{search_term} ("NSE" OR "exchange filing" OR "dividend" OR "quarterly results" OR "board meeting" OR "order") when:7d'
+            q = f'{search_term} ("NSE" OR "exchange filing" OR "dividend" OR "quarterly results" OR "board meeting" OR "order") when:5d'
             try:
                 feed = feedparser.parse(f"https://news.google.com/rss/search?q={quote_plus(q)}&hl=en-IN&gl=IN&ceid=IN:en")
-                for entry in feed.entries[:3]:
-                    title = str(entry.get("title", "")).strip()
+                now_dt_nse = now_ist()
+                cutoff_nse = now_dt_nse - timedelta(days=5)
+                kept_nse = 0
+                for entry in feed.entries[:10]:
+                    raw_t = str(entry.get("title", "")).strip()
                     link = str(entry.get("link", "")).strip()
-                    pub = str(entry.get("published", "")).strip()
-                    if not title:
+                    if not raw_t:
+                        continue
+                    title, src_name, src_href = _extract_entry_source(entry, raw_t)
+                    if not _is_trusted_news_source(src_name, src_href, link):
+                        continue
+                    pub_dt = _parse_rss_dt(entry)
+                    if pub_dt is not None and pub_dt < cutoff_nse:
+                        continue
+                    if _is_stale_quarter_result_headline(title, now_dt_nse):
                         continue
                     is_high, tag = classify_filing(title, "NSE-Only RSS", "")
                     filings.append({
@@ -770,16 +781,19 @@ def fetch_nse_only_updates(watchlist: list[dict], days_back: int = 3) -> tuple[l
                         "company": w["company"] or sym,
                         "group": w["group"],
                         "bse_code": "",
-                        "category": "NSE-Only RSS",
+                        "category": f"NSE-Only RSS • {src_name}" if src_name else "NSE-Only RSS",
                         "tag": tag,
                         "high_signal": is_high,
                         "headline": title,
-                        "timestamp": pub[:22],
+                        "timestamp": pub_dt.strftime("%Y-%m-%d %H:%M IST") if pub_dt else str(entry.get("published", "")).strip()[:22],
                         "pdf_url": link,
                         "nse_url": build_nse_filings_url(sym),
                         "screener_url": f"https://www.screener.in/company/{quote_plus(sym)}/consolidated/",
                         "tv_url": f"https://www.tradingview.com/chart/?symbol=NSE%3A{quote_plus(sym)}",
                     })
+                    kept_nse += 1
+                    if kept_nse >= 3:
+                        break
             except Exception:
                 pass
         time.sleep(0.15)
@@ -1054,16 +1068,154 @@ def fetch_global_macro() -> tuple[list[dict], str]:
         return [], "DEGRADED"
 
 
+TRUSTED_NEWS_DOMAINS = (
+    "moneycontrol.com",
+    "economictimes.indiatimes.com",
+    "livemint.com",
+    "business-standard.com",
+    "cnbctv18.com",
+    "ndtvprofit.com",
+    "thehindubusinessline.com",
+    "financialexpress.com",
+    "reuters.com",
+    "bloomberg.com",
+)
+
+TRUSTED_NEWS_PUBLISHERS = (
+    "moneycontrol",
+    "economic times",
+    "economictimes",
+    "mint",
+    "livemint",
+    "business standard",
+    "cnbctv18",
+    "cnbc-tv18",
+    "cnbc tv18",
+    "ndtv profit",
+    "businessline",
+    "business line",
+    "financial express",
+    "reuters",
+    "bloomberg",
+)
+
+BLOCKED_NEWS_DOMAINS = (
+    "scanx.trade",
+    "marketsmojo.com",
+    "tipranks.com",
+    "simplywall.st",
+    "equitymaster.com",
+    "investing.com",
+    "goodreturns.in",
+    "msn.com",
+    "yahoo.com",
+)
+
+
+def _parse_rss_dt(entry) -> datetime | None:
+    pub_str = str(entry.get("published") or entry.get("updated") or "").strip()
+    if pub_str:
+        try:
+            dt = parsedate_to_datetime(pub_str)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(IST)
+        except Exception:
+            pass
+    pp = entry.get("published_parsed") or entry.get("updated_parsed")
+    if pp:
+        try:
+            return datetime(*pp[:6], tzinfo=timezone.utc).astimezone(IST)
+        except Exception:
+            pass
+    return None
+
+
+def _extract_entry_source(entry, title: str) -> tuple[str, str, str]:
+    """Return (clean_title, source_name, source_href)."""
+    src_obj = entry.get("source")
+    src_name = ""
+    src_href = ""
+    if isinstance(src_obj, dict):
+        src_name = str(src_obj.get("title") or "").strip()
+        src_href = str(src_obj.get("href") or "").strip()
+    elif src_obj is not None:
+        src_name = str(getattr(src_obj, "title", "") or "").strip()
+        src_href = str(getattr(src_obj, "href", "") or "").strip()
+
+    clean_title = title
+    if " - " in title:
+        left, right = title.rsplit(" - ", 1)
+        if not src_name and len(right.strip()) <= 45:
+            src_name = right.strip()
+        if src_name and right.strip().lower() == src_name.lower():
+            clean_title = left.strip()
+    return clean_title, src_name, src_href
+
+
+def _is_trusted_news_source(src_name: str, src_href: str, link: str) -> bool:
+    blob_url = f"{src_href} {link}".lower()
+    if any(b in blob_url for b in BLOCKED_NEWS_DOMAINS):
+        return False
+    src_low = (src_name or "").lower()
+    if any(b.split(".")[0] in src_low for b in BLOCKED_NEWS_DOMAINS):
+        return False
+    if any(d in blob_url for d in TRUSTED_NEWS_DOMAINS):
+        return True
+    if any(p in src_low for p in TRUSTED_NEWS_PUBLISHERS):
+        return True
+    return False
+
+
+def _is_stale_quarter_result_headline(title: str, ref_dt: datetime) -> bool:
+    """Catch re-stamped old quarterly results articles (e.g. Q2FY27 results re-indexed in late Dec)."""
+    t = title.lower()
+    # Only apply to headlines that look like quarterly result releases / earnings call recaps
+    result_release_cue = re.search(
+        r"(results?:|earnings\s+call|audio\s+recording|concall|transcript|net\s+profit|net\s+loss|revenue\s+(up|down|rises|falls|jumps|slips)|arpu\s+(rises|up|falls)|ebitda|pat\s+(up|down|rises|falls))",
+        t,
+    )
+    if not result_release_cue:
+        return False
+
+    m = re.search(r"\bq([1-4])\s*fy\s*(\d{2,4})\b", t)
+    if not m:
+        return False
+    q_num = int(m.group(1))
+    fy_raw = int(m.group(2))
+    fy_end_year = (2000 + fy_raw) if fy_raw < 100 else fy_raw
+
+    # Indian FY: Q1 ends Jun 30 (fy-1), Q2 ends Sep 30 (fy-1), Q3 ends Dec 31 (fy-1), Q4 ends Mar 31 (fy)
+    q_end_map = {
+        1: (fy_end_year - 1, 6, 30),
+        2: (fy_end_year - 1, 9, 30),
+        3: (fy_end_year - 1, 12, 31),
+        4: (fy_end_year, 3, 31),
+    }
+    y, mo, dy = q_end_map[q_num]
+    q_end_dt = datetime(y, mo, dy, tzinfo=IST)
+    # SEBI LODR gives 45 days (60 days for Q4) to declare results; anything >70 days after quarter-end is stale
+    max_age_days = 85 if q_num == 4 else 70
+    return (ref_dt - q_end_dt).days > max_age_days
+
+
 def fetch_broker_news_rss(watchlist: list[dict]) -> tuple[list[dict], str]:
     if not watchlist:
         return [], "EMPTY_WATCHLIST"
+
+    site_filter_1 = "(site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com OR site:business-standard.com OR site:cnbctv18.com)"
+    site_filter_2 = "(site:ndtvprofit.com OR site:thehindubusinessline.com OR site:financialexpress.com OR site:reuters.com)"
     queries = [
-        '("target price" OR "initiates coverage" OR "upgrade" OR "downgrade") (NSE OR BSE OR India stock) when:2d',
-        '("buy rating" OR "brokerage" OR "order win" OR "earnings") (NSE OR India shares) when:2d',
+        f'("target price" OR "initiates coverage" OR "upgrade" OR "downgrade" OR "buy rating" OR "brokerage") {site_filter_1} when:2d',
+        f'("order win" OR "bagged order" OR "earnings" OR "dividend" OR "buyback" OR "acquisition") {site_filter_1} when:2d',
+        f'("target price" OR "brokerage" OR "upgrade" OR "order win" OR "earnings" OR "dividend") {site_filter_2} when:2d',
     ]
+
+    now_dt = now_ist()
+    cutoff_dt = now_dt - timedelta(hours=54)
+
     matches = []
     seen = set()
-    # Skip common English dictionary words as bare symbol matches (require full company name for those)
     common_words = {"TOTAL", "IDEA", "POWER", "INDIA", "STEEL", "BANK", "ENERGY", "SOLAR", "METRO"}
     match_tokens = []
     for w in watchlist:
@@ -1080,29 +1232,58 @@ def fetch_broker_news_rss(watchlist: list[dict]) -> tuple[list[dict], str]:
         for q in queries:
             url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl=en-IN&gl=IN&ceid=IN:en"
             feed = feedparser.parse(url)
-            for entry in feed.entries[:60]:
-                title = str(entry.get("title", "")).strip()
+            for entry in feed.entries[:65]:
+                raw_title = str(entry.get("title", "")).strip()
                 link = str(entry.get("link", "")).strip()
-                pub = str(entry.get("published", "")).strip()
-                if not title or title in seen:
+                if not raw_title:
                     continue
-                t_low = title.lower()
-                t_norm = normalize_company(title)
-                hit_sym = None
+
+                clean_title, src_name, src_href = _extract_entry_source(entry, raw_title)
+                if not _is_trusted_news_source(src_name, src_href, link):
+                    continue
+
+                pub_dt = _parse_rss_dt(entry)
+                if pub_dt is not None and pub_dt < cutoff_dt:
+                    continue
+
+                if _is_stale_quarter_result_headline(clean_title, now_dt):
+                    continue
+
+                dedup_key = re.sub(r"[^a-z0-9]", "", clean_title.lower())[:70]
+                if dedup_key in seen:
+                    continue
+
+                t_low = clean_title.lower()
+                t_norm = normalize_company(clean_title)
+                hit_w = None
                 for w, toks in match_tokens:
                     for tok in toks:
                         if " " in tok:
                             if tok in t_norm:
-                                hit_sym = w["symbol"]
+                                hit_w = w
                                 break
                         elif re.search(rf"\b{re.escape(tok)}\b", t_low):
-                            hit_sym = w["symbol"]
+                            hit_w = w
                             break
-                    if hit_sym:
+                    if hit_w:
                         break
-                if hit_sym:
-                    seen.add(title)
-                    matches.append({"symbol": hit_sym, "title": title, "published": pub, "link": link})
+                if hit_w:
+                    seen.add(dedup_key)
+                    pub_disp = pub_dt.strftime("%Y-%m-%d %H:%M IST") if pub_dt else str(entry.get("published", "")).strip()
+                    sort_ts = pub_dt.timestamp() if pub_dt else 0.0
+                    matches.append({
+                        "symbol": hit_w["symbol"],
+                        "company": hit_w["company"] or hit_w["symbol"],
+                        "title": clean_title,
+                        "source": src_name or "Business Desk",
+                        "published": pub_disp,
+                        "link": link,
+                        "_ts": sort_ts,
+                    })
+
+        matches.sort(key=lambda x: x["_ts"], reverse=True)
+        for m in matches:
+            m.pop("_ts", None)
         return matches[:35], "OK"
     except Exception as e:
         print(f"[WARN] Broker news RSS failed: {e}")
@@ -1267,12 +1448,12 @@ def build_and_send_telegram(mode: str, payload: dict, new_high_filings: list[dic
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Standalone Equity Research & Filings Terminal v1.3")
+    parser = argparse.ArgumentParser(description="Standalone Equity Research & Filings Terminal v1.4")
     parser.add_argument("--mode", choices=["morning", "midday", "evening", "weekly"], default="evening")
     parser.add_argument("--no-telegram", action="store_true")
     args = parser.parse_args()
 
-    print(f"=== Standalone Research Terminal v1.3 [{args.mode.upper()}] @ {now_ist_str()} ===")
+    print(f"=== Standalone Research Terminal v1.4 [{args.mode.upper()}] @ {now_ist_str()} ===")
     watchlist = load_watchlist()
     print(f"[INFO] Loaded {len(watchlist)} symbols from watchlist.csv.")
 

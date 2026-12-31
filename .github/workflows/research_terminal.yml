@@ -1,15 +1,6 @@
 name: Equity Research Terminal
 
 on:
-  schedule:
-    # 08:15 IST (02:45 UTC) Mon-Fri -> Pre-Market Global Macro + Ex-Dates + Overnight Filings
-    - cron: '45 2 * * 1-5'
-    # 12:30 IST (07:00 UTC) Mon-Fri -> Mid-Day High-Signal BSE Filings & Surveillance (quiet if none)
-    - cron: '0 7 * * 1-5'
-    # 19:30 IST (14:00 UTC) Mon-Fri -> Evening Post-Market Filings, Actions, Broker News & YouTube
-    - cron: '0 14 * * 1-5'
-    # 09:00 IST (03:30 UTC) Sunday -> Weekly Highlights, Watchlist Movers & Next Week Calendar
-    - cron: '30 3 * * 0'
   workflow_dispatch:
     inputs:
       mode:
@@ -52,17 +43,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         run: |
-          MODE="evening"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            MODE="${{ inputs.mode }}"
-          elif [ "${{ github.event.schedule }}" = "45 2 * * 1-5" ]; then
-            MODE="morning"
-          elif [ "${{ github.event.schedule }}" = "0 7 * * 1-5" ]; then
-            MODE="midday"
-          elif [ "${{ github.event.schedule }}" = "0 14 * * 1-5" ]; then
+          MODE="${{ inputs.mode }}"
+          if [ -z "$MODE" ]; then
             MODE="evening"
-          elif [ "${{ github.event.schedule }}" = "30 3 * * 0" ]; then
-            MODE="weekly"
           fi
           echo "Running research_feed.py --mode $MODE"
           python research_feed.py --mode "$MODE"

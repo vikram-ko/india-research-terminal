@@ -192,6 +192,51 @@
     }
     .toggle-lbl { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #e2e8f0; font-weight: 600; }
 
+    
+    .x-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .x-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: #08131d;
+      color: #e2e8f0;
+      border: 1px solid #26415a;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .x-btn.primary { border-color: rgba(56, 189, 248, 0.55); color: var(--blue); }
+    .x-btn.warn { border-color: rgba(248, 113, 113, 0.55); color: #fca5a5; }
+    .wl-card-row {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .wl-card-row:last-child { border-bottom: none; }
+    .wl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .wl-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .wl-links .mini-btn {
+      font-size: 10.5px;
+      padding: 3.5px 8px;
+    }
+
     .link-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .mini-btn {
       display: inline-flex;
@@ -559,6 +604,63 @@
       return Number.isFinite(n) ? n.toFixed(d) : "—";
     }
 
+
+    // ---- SEPA-VCP-DESK Curated 3-Button X.com Catalyst Engine (₹0, Zero Hardcoded Stocks) ----
+    const X_WIRES_HANDLES = [
+      "marketalertsz", "REDBOXINDIA", "VPickr", "CNBCTV18Live",
+      "NDTVProfitIndia", "ETMarkets", "ETNOWlive", "vluxeinvests", "PTI_News",
+    ];
+    const X_DESKS_HANDLES = [
+      "moneycontrolcom", "bsindia", "livemint", "businessline",
+      "yatinmota", "nimeshscnbc", "blitzkreigm", "hormaz_fatakia",
+      "Sharad9Dubey", "arijitbarman76",
+    ];
+    const X_REDFLAGS_HANDLES = [
+      "suchetadalal", "nrmangal", "leading_nowhere", "LiveLawIndia",
+      "barandbench", "SEBI_India", "CCI_India", "Tijori1", "PIB_India", "FinMinIndia",
+    ];
+
+    function cleanCompanyNameForX(name, symbol) {
+      if (!name || !String(name).trim()) return symbol;
+      let s = String(name).trim().replace(/\([^)]*\)/g, "").trim();
+      s = s.replace(/,?\s*\b(Limited|Ltd\.?|Private|Pvt\.?|PLC|Inc\.?)\b\.?/gi, "").trim();
+      s = s.replace(/[\s,&.-]+$/, "").trim();
+      const words = s.split(/\s+/).filter(Boolean);
+      const genericTail = new Set(["india", "industries", "holdings", "holding", "enterprises", "enterprise", "corporation", "company"]);
+      while (words.length > 2 && genericTail.has(words[words.length - 1].toLowerCase().replace(/\.$/, ""))) {
+        words.pop();
+      }
+      let cleaned = words.join(" ").trim();
+      if (cleaned.length > 26) cleaned = cleaned.split(/\s+/).slice(0, 3).join(" ");
+      return cleaned || symbol;
+    }
+
+    function buildXLinks(symbol, companyName) {
+      const sym = String(symbol || "").trim().toUpperCase();
+      const shortName = cleanCompanyNameForX(companyName, sym);
+      const term = shortName.toUpperCase() === sym ? `"${sym}"` : `("${sym}" OR "${shortName}")`;
+      const mk = (handles) => {
+        const fromClause = handles.map(h => `from:${h}`).join(" OR ");
+        const q = `${term} (${fromClause}) -filter:replies`;
+        return `https://x.com/search?q=${encodeURIComponent(q)}&f=live`;
+      };
+      return {
+        wires: mk(X_WIRES_HANDLES),
+        desks: mk(X_DESKS_HANDLES),
+        redflags: mk(X_REDFLAGS_HANDLES),
+      };
+    }
+
+    function renderXRowHtml(symbol, companyName) {
+      const xl = buildXLinks(symbol, companyName);
+      return `
+        <div class="x-row">
+          <a class="x-btn primary" href="${esc(xl.wires)}" target="_blank" rel="noopener">X: Wires ↗</a>
+          <a class="x-btn" href="${esc(xl.desks)}" target="_blank" rel="noopener">X: Desks ↗</a>
+          <a class="x-btn warn" href="${esc(xl.redflags)}" target="_blank" rel="noopener">X: Red Flags ↗</a>
+        </div>`;
+    }
+
     function cleanSymbol(raw) {
       return String(raw || "")
         .trim()
@@ -897,6 +999,7 @@
             <div class="headline">${esc(n.title)}</div>
             <div class="meta-line">${esc(n.published || "")}</div>
             ${n.link ? `<div class="link-row"><a class="mini-btn warn" href="${esc(n.link)}" target="_blank" rel="noopener">Open Notice ↗</a></div>` : ""}
+            ${renderXRowHtml(n.symbol, n.company)}
           </article>`).join("");
       }
 
@@ -928,6 +1031,7 @@
               <a class="mini-btn" href="${esc(f.screener_url)}" target="_blank" rel="noopener">Screener ↗</a>
               <a class="mini-btn" href="${esc(f.tv_url)}" target="_blank" rel="noopener">Chart ↗</a>
             </div>
+            ${renderXRowHtml(f.symbol, f.company)}
           </article>`).join("");
       }
       box.innerHTML = html;
@@ -1019,16 +1123,28 @@
       if (!bnews.length) {
         html += `<div class="card"><div class="company">No matched brokerage/target headlines for your watchlist in the last 48 hours.</div></div>`;
       } else {
-        html += bnews.map(n => `
+        html += bnews.map(n => {
+          const wlMatch = watchlistItems.find(w => w.symbol === n.symbol);
+          const comp = n.company || (wlMatch ? wlMatch.company : "");
+          return `
           <article class="card">
             <div class="card-head">
-              <div class="sym">${esc(n.symbol)}</div>
-              <span class="badge b-blue">Coverage</span>
+              <div>
+                <div class="sym">${esc(n.symbol)}</div>
+                ${comp ? `<div class="company">${esc(comp)}</div>` : ""}
+              </div>
+              <span class="badge b-blue">${esc(n.source || "Business Desk")}</span>
             </div>
             <div class="headline">${esc(n.title)}</div>
             <div class="meta-line">${esc(n.published || "")}</div>
-            <div class="link-row"><a class="mini-btn" href="${esc(n.link)}" target="_blank" rel="noopener">Read Article ↗</a></div>
-          </article>`).join("");
+            <div class="link-row">
+              <a class="mini-btn pdf" href="${esc(n.link)}" target="_blank" rel="noopener">Read Article ↗</a>
+              <a class="mini-btn" href="https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=${encodeURIComponent(n.symbol)}&tabIndex=equity" target="_blank" rel="noopener">NSE AI Summary ↗</a>
+              <a class="mini-btn" href="https://www.tradingview.com/chart/?symbol=NSE%3A${encodeURIComponent(n.symbol)}" target="_blank" rel="noopener">Chart ↗</a>
+            </div>
+            ${renderXRowHtml(n.symbol, comp)}
+          </article>`;
+        }).join("");
       }
 
       html += `<div class="sec-title">🎬 YouTube Research Feed (${vids.length})</div>`;
@@ -1062,14 +1178,27 @@
         return;
       }
 
-      box.innerHTML = filtered.map(w => `
-        <div class="wl-row">
-          <div class="wl-left">
-            <div class="wl-sym">${esc(w.symbol)} <span class="badge b-gray" style="margin-left:4px;">${esc(w.group || "Core")}</span></div>
-            <div class="wl-sub">${esc(w.company || "Auto-resolves on scan")}${w.bse_code ? ` • BSE ${esc(w.bse_code)}` : ""}${w.isin ? ` • ${esc(w.isin)}` : ""}</div>
+      box.innerHTML = filtered.map(w => {
+        const xl = buildXLinks(w.symbol, w.company);
+        const exBadge = w.exchange === "NSE-Only" ? `<span class="badge b-gold" style="margin-left:4px;">NSE-Only</span>` : "";
+        return `
+        <div class="wl-card-row">
+          <div class="wl-top">
+            <div class="wl-left">
+              <div class="wl-sym">${esc(w.symbol)} <span class="badge b-gray" style="margin-left:4px;">${esc(w.group || "Core")}</span>${exBadge}</div>
+              <div class="wl-sub">${esc(w.company || "Auto-resolves on scan")}${w.bse_code ? ` • BSE ${esc(w.bse_code)}` : ""}${w.isin ? ` • ${esc(w.isin)}` : ""}</div>
+            </div>
+            <button class="mini-btn danger" data-rm="${esc(w.symbol)}">Remove</button>
           </div>
-          <button class="mini-btn danger" data-rm="${esc(w.symbol)}">Remove</button>
-        </div>`).join("");
+          <div class="wl-links">
+            <a class="mini-btn pdf" href="${esc(xl.wires)}" target="_blank" rel="noopener">X: Wires ↗</a>
+            <a class="mini-btn" href="${esc(xl.desks)}" target="_blank" rel="noopener">X: Desks ↗</a>
+            <a class="mini-btn danger" href="${esc(xl.redflags)}" target="_blank" rel="noopener">X: Red Flags ↗</a>
+            <a class="mini-btn" href="https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=${encodeURIComponent(w.symbol)}&tabIndex=equity" target="_blank" rel="noopener">NSE ↗</a>
+            <a class="mini-btn" href="https://www.tradingview.com/chart/?symbol=NSE%3A${encodeURIComponent(w.symbol)}" target="_blank" rel="noopener">Chart ↗</a>
+          </div>
+        </div>`;
+      }).join("");
 
       box.querySelectorAll("[data-rm]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1131,6 +1260,7 @@
                   company: w.company || r.company || "",
                   bse_code: w.bse_code || r.bse_code || "",
                   isin: w.isin || r.isin || "",
+                  exchange: r.exchange || "",
                 } : w;
               });
               setDirty(false);

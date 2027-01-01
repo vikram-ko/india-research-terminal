@@ -1,0 +1,399 @@
+{
+  "latest_symbol": "KEI",
+  "updated_at": "2027-01-01 23:08 IST",
+  "order": [
+    "KEI"
+  ],
+  "dossiers": {
+    "KEI": {
+      "symbol": "KEI",
+      "company": "KEI Industries Ltd",
+      "bse_code": "517569",
+      "isin": "INE878B01027",
+      "exchange": "BSE+NSE",
+      "days": 60,
+      "generated_at": "2027-01-01 23:08 IST",
+      "status": "OK",
+      "price": {
+        "ticker": "KEI.NS",
+        "ltp": 3696.0,
+        "chg_1d": -0.59,
+        "chg_1m": -1.79,
+        "chg_3m": -17.15,
+        "high_52w": 5899.0,
+        "low_52w": 3391.5,
+        "pct_from_52w_high": -37.35,
+        "as_of": "2027-01-01"
+      },
+      "summary": {
+        "total_filings": 6,
+        "high_signal_count": 4,
+        "red_flag_count": 0,
+        "media_count": 30,
+        "media_hi_count": 20,
+        "upcoming_results": "",
+        "upcoming_action": ""
+      },
+      "filings": [
+        {
+          "news_id": "26281de0-b47a-4c32-bf8a-e32d71f4399b",
+          "symbol": "KEI",
+          "company": "KEI Industries Ltd",
+          "bse_code": "517569",
+          "category": "Insider Trading / SAST",
+          "tag": "Routine",
+          "high_signal": false,
+          "headline": "Closure of Trading Window pursuant to SEBI (Prohibition of Insider Trading) Regulations, 2015",
+          "timestamp": "2026-12-24T15:37:06.703",
+          "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/a79cbcb5-d100-404d-ab5c-a32bec65b833.pdf",
+          "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/a79cbcb5-d100-404d-ab5c-a32bec65b833.pdf",
+          "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=KEI&tabIndex=equity"
+        },
+        {
+          "news_id": "aa203429-1560-4d69-a3cf-f692777e70eb",
+          "symbol": "KEI",
+          "company": "KEI Industries Ltd",
+          "bse_code": "517569",
+          "category": "Company Update",
+          "tag": "Company Update",
+          "high_signal": true,
+          "headline": "This is to inform you that NSE Sustainability Ratings and Analytics Limited vide its email dated 15.12.2026 (received by the Company at 02.49 PM) has assigned as ESG rating of 75 and Core ....",
+          "timestamp": "2026-12-15T18:11:57.843",
+          "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/7afa71c9-e90b-4755-9c41-70066afc8a60.pdf",
+          "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/7afa71c9-e90b-4755-9c41-70066afc8a60.pdf",
+          "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=KEI&tabIndex=equity"
+        },
+        {
+          "news_id": "e65ac10e-f661-4f80-b843-c534733a4048",
+          "symbol": "KEI",
+          "company": "KEI Industries Ltd",
+          "bse_code": "517569",
+          "category": "Company Update",
+          "tag": "Routine",
+          "high_signal": false,
+          "headline": "Intimation of newspaper publication - Special Window for Transfer and Dematerialisation of Physical Securities.",
+          "timestamp": "2026-12-15T15:58:58.06",
+          "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/ce655bc1-085c-449e-bafc-aef10a7816c6.pdf",
+          "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/ce655bc1-085c-449e-bafc-aef10a7816c6.pdf",
+          "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=KEI&tabIndex=equity"
+        },
+        {
+          "news_id": "b87c0055-4059-489a-9858-6b2238315e60",
+          "symbol": "KEI",
+          "company": "KEI Industries Ltd",
+          "bse_code": "517569",
+          "category": "Company Update",
+          "tag": "Company Update",
+          "high_signal": true,
+          "headline": "This is to inform that CARE ESG Ratings Limited, vide it s email dated 14.12.2026 received by the Company at 01.26 PM has upgraded the ESG rating Score of the Company to 77.7 from 72.8 ....",
+          "timestamp": "2026-12-14T17:53:26.777",
+          "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/bb3e1fe6-2938-4b3c-937e-2bde502d2fba.pdf",
+          "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/bb3e1fe6-2938-4b3c-937e-2bde502d2fba.pdf",
+          "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=KEI&tabIndex=equity"
+        },
+        {
+          "news_id": "9662db49-18a1-4e6c-9347-ac3522ed7188",
+          "symbol": "KEI",
+          "company": "KEI Industries Ltd",
+          "bse_code": "517569",
+          "category": "Company Update",
+          "tag": "Company Update",
+          "high_signal": true,
+          "headline": "This is to inform you that the Nomination and Remuneration Committee of Board of Directors of the Company at their meeting held on Friday, 27th November 2026, has approved grant of 147750 ....",
+          "timestamp": "2026-11-27T14:07:51.507",
+          "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/53f29fa5-54a8-415b-8260-618e054453b7.pdf",
+          "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/53f29fa5-54a8-415b-8260-618e054453b7.pdf",
+          "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=KEI&tabIndex=equity"
+        },
+        {
+          "news_id": "7fd9716f-2450-4c50-bf73-4eae1c19e781",
+          "symbol": "KEI",
+          "company": "KEI Industries Ltd",
+          "bse_code": "517569",
+          "category": "Company Update",
+          "tag": "Company Update",
+          "high_signal": true,
+          "headline": "[Analyst / Investor Meet] Pursuant to Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements), Regulations, 2015, given below is the Schedule of Conference Call/Meet with the Analyst / Institutional ....",
+          "timestamp": "2026-11-04T15:12:18.657",
+          "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/71d743be-ad95-4b18-8751-47634594d564.pdf",
+          "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/71d743be-ad95-4b18-8751-47634594d564.pdf",
+          "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=KEI&tabIndex=equity"
+        }
+      ],
+      "corporate_actions": [],
+      "results_calendar": [],
+      "media": [
+        {
+          "symbol": "KEI",
+          "title": "New ₹100 notes to have glossy finish, ₹10 and ₹20 get security upgrades: Here's what changes",
+          "source": "Livemint",
+          "lang": "EN",
+          "desk_type": "Business Desk",
+          "published": "2027-01-01 22:50 IST",
+          "link": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQNDNpMnlpd001WklDMEhVRy1zWncyc3lRS3dsQTZtTDhBSHdqN1dnZmxnam9lVm9nOTMzdGFtbFJmSmEwZWE1QWhTNGRYUkdpY19JaTJmalRObVZPR09HZmlfdkpjWGQzVWdGc3JlWDJZVmp1RjY4Q2hWVjh5by1LVTNnNzBYSHdvdEprZkpOOFZWRzFoLW1xRGd5bkdacllqajRvQ0J3TnpoVGtLYURJcUFqb1JXNGJDeFFpM283LTBVZEpvaEpEcUpxM1Fic19Ic0VnUlpCUEVNaHpBWng40gHkAUFVX3lxTE9mOTkxWkxidEk5SWdVNEJqRWZDWXNZZWlFQ0FvQW05eHlBVDRzcUNCbGhtSF9vWTNncWxHVDFXSmRVcVpjYTBzZmFRTGFDajhHS04yU1RzdEFEMFJXODQ3em0wNU1nb0kzNWZxSnJRWjRfdFZtRFctMlBjb2RCRVdJSG1ELWd5eEszWGNhVktvQU5pRklMUzRJZFAwNGx0a1dobGFWdTdaclFGdlU4eE5qNm1TSmJiZmNNd2hHdnFjWUlnbUlzeFFXdGFVci0zZGh3c0xWdFBXWi0xMnJfWkhWTGR6Tg?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Stock Market: 4 जनवरी को कैसी रह सकती है बाजार की चाल",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 21:58 IST",
+          "link": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxORGtfajRXcTNBMV9zVkdsZWhvaXpMMTctenJsc1JWbms5NGpJRldJaUJrQnZhb0plYTcybHdPaFZkb290aDU0MklhcWlEalVISzh0MU1fdjNBNmxoV1RsVDljdGt3RnkzRGpoQUtsSUxhVldiVElhaWhMZlJ1MUV5bmxPT183ZjdLQ0tzVnU0RXc4RXRpamk0VTlBMTF0QWJQdUxpUVd4NUE0SmFhb0t0dFdGUmZCbmE5c2hzdTl3ZF9NOWlKTzYwZXVPUThVeFdxU1lRZVkxWGVSaF8wTFExSjluTjBoN3dvMUcw0gHrAUFVX3lxTE5Ea19qNFdxM0ExX3NWR2xlaG9pekwxNy16cmxzUlZuazk0aklGV0lpQmtCdmFvSmVhNzJsd09oVmRvb3RoNTQySWFxaURqVUhLOHQxTV92M0E2bGhXVGxUOWN0a3dGeTNEamhBS2xJTGFWV2JUSWFpaExmUnUxRXlubE9PXzdmN0tDS3NWdTRFdzhFdGlqaTRVOUExMXRBYlB1TGlRV3g1QTRKYWFvS3R0V0ZSZkJuYTlzaHN1OXdkX005aUpPNjBldU9ROFV4V3FTWVFlWTFYZVJoXzBMUTFKOW5OMGg3d28xRzA?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Explained: How Polycab, KEI and RR Kabel could face margin pressure as Trump’s 15% copper tariff sends prices soaring",
+          "source": "Livemint",
+          "lang": "EN",
+          "desk_type": "Business Desk",
+          "published": "2027-01-01 21:38 IST",
+          "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxPTXRRV3ZETFJ3RlVPcWpZcndxNVBiVnBUY3pTaTdZZ1l5c3BCa2RwZE9UWDd3bm0xS2JhcFdNTHFDWUxlc0FFOXdGVGIzN0E3NWVoenlpNWVVNGNSaHp0NVZKaU82ek1IXzlJelhDT2ZaeUp4eV90ZzFYSFI5cjJ3bjJET0VfQ2gzNDF6azlQaHZOZWwzMVFuNEFpLW9UQml6eVhYVzBrWHZJTk9QQ0NrY2EzVnJ4cmdkeG9hMkZhM1VQUVdwYnM3WFFWNFpCcl90WmdFdGRhZlY5NVNxdVFlS0pucXEzNDZhSE5FNTlxdkRZbXBMaW1Hanh30gH_AUFVX3lxTE5RcHJvYno0d2t6bE1pbFpxbXcxVkJpbzhJOU9PVUxaUklWT1h0emFvcFV1dkpxWkZPZXExSUY5ZVRYSGtha1pUc1R6Sl95TXRaZE5jMkJLdTJZc2NXOGMyejZDS3JoNkNqQ1pYOW5LQlFBRmN5TkFON0JOZjI3WjRpam1SSmJzd2cwWjlPWkVOck96UUxJQnVIRzN4SEk5UjRJSUJvV0wwSlUxSGllMHZGWktHRlg4U1FDT1RUWXp2SWJpWEJXNFZsRTJyUHJ0Q09MMEpIcFQ5ckotWTZqMzRiR3ZEYlNwc1BjcnphaDZ1SHY5aUJiaGU4MUE0dkFmRQ?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Rising metal prices to squeeze margins of consumer durables, electricals",
+          "source": "Business Standard",
+          "lang": "EN",
+          "desk_type": "Business Desk",
+          "published": "2027-01-01 21:01 IST",
+          "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPaGwyemx2QlhEOUxtLUNrRXUwT0NLMGFCSjd4TEVzVEszNl9SN0kycHJxYWxYN05ocE9ralpjZ1pZSTBhZnRRbzRYd1k0QTVsWFZxcDl2S1dhdDhwek9UZE5VcEdwR3lTREw2Vkk4aXhSNjQ2R0JqejRUSnVCNzBzX0EtMnZIal9rVVhKQXNLWGRScEIyQVJpX1lsV2hEVTc3bUFkRzVhUTZTVFBiUkdIUFk2em5mVTdGX1FnZG1oajVMcXNBNTE1XzBKSGdJYjYzcFdEMtIB2gFBVV95cUxNRUJrQk4wZDFBTVNkNFNhcWZ3QzhUcE5CcDlHY0d6NWhkSlhteXI4czRDLTJ1SXVZb2RNdjBCZnNHRkREU3o5ajhhajA3TG5KX2J5MEhNeTlKbFUwRHgwZUFCeTFZMWZRUW1DNG9ubVhPbVhCakhwZzhvRVVEVVB2ZmlSUkZ4akxSZmZHazRPRGpBQ0Fjdm9MbEVuSFRmVjhJMURpeklsZnR1U19kdGZGOUpQYkhiRnBqa2M0WmlLNXk0b0JObVFRVVRtT0tUN2lFbXBvdkstT0U5Zw?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Bajaj न्यूज़",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 20:42 IST",
+          "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBqelMwdGFSazI3TXhJVms5TWRObEpnaWs5c3hNbXN6V3YweDJmellnU1JCc1VKWEhCNm4tZERDcWRvdk1zZVhSZkd4bkFZNzlRdkJPa25RazJoeEFCcVFuWkJ2d18zdVVodGc?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Sgare Markets न्यूज़",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 18:22 IST",
+          "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9WTm0zSXphTjhYZnJTWGZoTUtTMWEwVnFCUk15aW1LQVRVQkFxQjF3d19OemktN0ZSd3U4SThFaFRiaHZrZkY3WUREMl9vM2l4U2dXNjA5MTYtS3dXYlNocnVCUWpKblhUUFE2M05FNGlJSVJfcWc?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Maharashtra drought deepens farm distress; crop losses hit ₹47,000 crore, rabi sowing down 48%",
+          "source": "CNBC TV18",
+          "lang": "EN",
+          "desk_type": "Business Desk",
+          "published": "2027-01-01 18:10 IST",
+          "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOY1RZYUNJTzM4bHVMQW5wRm9YWDh2UGNWZlV3bkZMQm9vNTN0MHdTRElEemx4eVNFTzlYVnFrTW9TSExhazlGSHJUYVV6WEpuVmdJTElrSk1OZW1TcVpzUURnM1lwQ09HWDkyUW11bUxod3JIVzMzRkZING9YbldBWFZBT1c5enVMYV9NRDBBbUt2SDN6OTgxRkREVVJMY2F1RV84bzgyclZsSkFWVkE00gG0AUFVX3lxTE82cDAyMm9OelYyUE5kQ0hWZFlqXzNvRmNVNzJwckQwZGFCN2NRdThKRzFpazltS3UwVmYtQzlNdEhkaVhzM1NNeWptR2lwR09MU2hJOWU0WTJhZWNJbjd2TzJUekUwdW5WeWRMR1NWby11QmJfNWtNLV84VU4yQ1gtMThaSnNnQmxYWTdnRHU2cGw1M21ZTy1hUUtUQUVxVXFSMmliOVZ2NHByMU4yRU9zMVJHLQ?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "penguin-major- वेब स्टोरीज",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 16:20 IST",
+          "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE82MFJSanNvZGNpX3Nrd3pQTGQ1VGNqVGotSDFBZ25fYk1CQTdBaUVMY3F0QkZZUVBlbjBsd3NFUlZBczZRMXhjUUhjazdXOFhsMXVONzJSQzZjZXR1VWpJVXR1QnhVV3hWX0t1UWVxX0JCRlpraEhlc1VRUQ?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Charu Web Stories in Hindi, Charu Visual Stories, वेब स्टोरीज़, विजुअल स्टोरीज - Moneycontrol Hindi | Page 15",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 15:20 IST",
+          "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5KUEY0N3AwbkNkX2xpMF9GMjJaVUtHeVcyRFYwczNDOWY5RXJ3Q3dmMjh6dVlieHcxYlpWU3dLMk9JQUlOR3EzbU5DNUlFY0p3WE9iNVM1WTFGN2ltWXFjRDBrWlotY19sU0loYk82S18?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "H1b Web Stories in Hindi, H1b Visual Stories, वेब स्टोरीज़, विजुअल स्टोरीज - Moneycontrol Hindi | Page 11",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 14:43 IST",
+          "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE54bWowcUdfVnFzejktLWNFa0tDZFdtUEU5OExaXzdia2dBRng2VmdVOEJXckpTeC1ycHNKdmtJeGdsekdsMUIyWnZIQkxWem41Nk5lY1VVV1pIREhBWnJ5VFdIWmVXYzBBeDZ6T1J3?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "KEI Industries waits for copper prices to stabilise before raising cable rates",
+          "source": "CNBC TV18",
+          "lang": "EN",
+          "desk_type": "Business Desk",
+          "published": "2027-01-01 13:18 IST",
+          "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPcDdLQWtRUnI0ZFNTc1pjVWZXMEw3SUxYcW9UUTlYZjJoN2lnVWZhM1F5cm5JMnNZcjdiMHlxN3hxTFJSaXZ3R0F1QVlicXJUNkdTMXBFRktSaEVRZS10bWdlR1h2c3VINUJycW9hTGh5TnpwU1ZHT2UyS0FqYUNLQy1mQ2lkbVI5MkhsWEZ2N2trU0Rrb0sxSXFiVWNHYXhycXRPLXFpYTRMS1ZIUHJOdW0zUF83dzk0UjBIR0VXR1Jvb3VIVVlZb3p4WmhYd9IB0wFBVV95cUxNQUJQMm5rSWlxMllxMGVJNUlOQWZDcUt0YU1uVTJMdy1KMVhfaWNpbUxmdm5SVl9DcExnSERkR1lRX1kzWGhtVTRpd3RvV09XZUY4WW9zbnFmUVRTZ3M3ejNrMGJQYk9zZEsxNHJXcndZVE8yamhCS0JodDFtWFJhMHNaUk8wc3RtVDcxZk9VbWFJUGNtbXEzZTJ1VlRtS1BfWkljeGF6Tkhhb2JrY0FiTzRHVDVrZmZmM1JVYXRNQzgtNXIyYS12WjZDMHdQUERiTWVv?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Cobra Web Stories in Hindi, Cobra Visual Stories, वेब स्टोरीज़, विजुअल स्टोरीज - Moneycontrol Hindi | Page 21",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 13:15 IST",
+          "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5RUHgwdnBCT2pOYkFnN19fTEFZY3BRbFBxbmFtcG5aQi0wbU9WdXJXa2JXNlNLbDU3UVNrbTdwazNMTWhxSVV0WmlxU05Oc0JTVU1OaDIwQUNZNVFMaWUyNXhzNGxnSFpkVjd4RnFWMHk?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Ms- Web Stories in Hindi, Ms- Visual Stories, वेब स्टोरीज़, विजुअल स्टोरीज - Moneycontrol Hindi | Page 20",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 12:49 IST",
+          "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1QOXdpdWYyMzNHUmlGVWdVUnFyMGZPUTBjZ2JLMEwxUXgtOUNRSWRLX1VkcHlMampKU3BKX3dpcTZzdGVraC1hZWRBMnFTUnZFQ3lfNUVfVkNPRUlTRC1Pakt2T3VmcFd6R3FnaC13?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Saudi Web Stories in Hindi, Saudi Visual Stories, वेब स्टोरीज़, विजुअल स्टोरीज - Moneycontrol Hindi | Page 17",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 11:45 IST",
+          "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5yaVp5aWRRVzhUeS1aX01XU2FvTzNtZndqUkQxVmItRGlRRzRZOExIZ1NVY1JIcW9WRlJKNDBpSE10NGRYQTBHYmtTWEgwWlBpYUl3WDVlLUxraEw2eWVWWmNsczdfWjc0OEdlTm80ZHY?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "KEI Industries retains 25% FY27 growth target as Sanand plant ramps up: Anil Gupta",
+          "source": "CNBC TV18",
+          "lang": "EN",
+          "desk_type": "Business Desk",
+          "published": "2027-01-01 11:36 IST",
+          "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQd1p0VjFYcWlIaTRIa3AyaUQ5U0oxVl9zQ2k0RldTNFBtZE5IMngydlFaM3pMM0RKUG1wNFFsQVZqTXdVdUpscjFQSnI1RFViTFVVTTRCaTY5RmpCbmxKWWtTWmgteU1mcWVfQkJtQXJUOTZwd20wOURsZUpZZlBGTVVjcTB3S0JtTWNYWDBHMElpZkU3NGVMeWNFQjh1Nkt4Zjlqc3k3a05KUdIBrwFBVV95cUxPNDRHcWdxanN0dklPbTVyQWloQWpoQ3JxSHd4dkxqaWV4S0ROd3RWMUU4WDRuVGlJN2VoMHUxcWw1cWExWFl6bnExMm9nNHc1YTZvTi12RTliQTEwdHhZUXhMZEgxUFFKRjN5RlB1bC1fX0tfWGtTUmMwUGFJYlc3bXNZZi1HOHJZdlY3YmVuZlZXbTdtZktVWEgzYWtqenpVQW9ISUs3MkJqWVFPc1Rn?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Zydus Wellness shares jump 6%. Why Motilal Oswal sees 30% upside but cut earnings estimates",
+          "source": "The Economic Times",
+          "lang": "EN",
+          "desk_type": "Business Desk",
+          "published": "2027-01-01 11:05 IST",
+          "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE12dy0tYmJFUTc1UV9tbkRqLXc2alpHdlRyeG1DclcxZHN5UUlCQVVTSWxUb0pjRmVlUk5ta3VGWEdTX2FkVVVleVRUanJyQXpsSndUNkt6WUJrMXo4MlgtTTNB?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "rose-day-gifts- वेब स्टोरीज",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 10:45 IST",
+          "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9XS2JkTGlLdEZ5XzNORVJWRDNtaEh6c1JjSGYxN1VrS3lFS3hIbmJ0aXZJdmJ5LTVsRFE1eU16Z1d5Y1U1WURQc0JkVWVpcUMwbjN2ZGxQeXZVdWFUY0duTHFkNGJibW5WR3lEV1ZrNE9oWEd2Zks5YTdUODJDUQ?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Stocks to buy in 2027! PL Capital selects Sona BLW, KEI Industries, 3 others as its top technical picks for new year",
+          "source": "The Economic Times",
+          "lang": "EN",
+          "desk_type": "Business Desk",
+          "published": "2027-01-01 10:28 IST",
+          "link": "https://news.google.com/rss/articles/CBMivAJBVV95cUxPNnAzbjFEYUI3MXgzbEtTSTFKQWdkLWg2bFVEYU9fWTNjMkphbnhKaEhreVVEOXVEZzlzS3FiOVNPOERseVNuREpyVno1RjZuWUJpSkpnVFRNYUNyRldZSEE2bXQzT3QwRG80dUd6RGdlSXQ4UnpaU3RjNzhPOG9BdFBPa2JJLVU1cmVqdURLMmFVdnN5UGtuZDFpM0xBU0ZRSVNaSlZhZDR4di14cDl3VFRLM192ZWl2MldfSmdWVzd6VTRyYndzYWYyUjVISkQ0d2F6MkxPLWRpVXRNOEFIWk9pTVQxX3N1TUE5WXllSTBWN0ljQjI5LTJWaHJaNFJNTG5TLUEwdlhWU3poY0dIZFRDdlJKRExnN2hncjRTTGNlUWtRWGlwWW5NZ0szdVdjZ1FNRlNRVzFSVHoy?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "hyderabad-bmw- वेब स्टोरीज",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 08:47 IST",
+          "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5mcWE5enJWSC1aeUNXcXZtd2h4SXhCaHVlTzljVTdHdDFjTlgtLXpoaHk4RmwtRTVhTm14Y2VaZnRPVUVrS0lFdjBGa0tKTFg0YnNHVkNZVjdVNnFLbzdNR1Q4TFd0cVdscFdLa0ZrNmN0d1d0NjZVbFBvZkU?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "These Web Stories in Hindi, These Visual Stories, वेब स्टोरीज़, विजुअल स्टोरीज - Moneycontrol Hindi | Page 28",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 08:47 IST",
+          "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1nZ3JzbVgzSjYxMG5YZkYxdW5sYldldjhrVjZ6WkxmNDdvM1hGS25UbEhmZG5fd2ltX25LTFZCcWtRV1lmZkJPWGo1VUl5NmN5dFphVmlNS0J5MGVwTnJURUhMZXFXTnZHZUxMaWh6d24?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "E20 Web Stories in Hindi, E20 Visual Stories, वेब स्टोरीज़, विजुअल स्टोरीज - Moneycontrol Hindi | Page 21",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 08:47 IST",
+          "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1EMTJYRnE4V180U2QyUzUxakRwVkJub0pCTWttWDZyN05PdXdmX0RGTTQtNEFWTUI1VTNxZFFtOGlSbGptUE9Dd29pM2ctclFWQkVZck5IajV6Qjk1SG5TNkJsazBoTmgzbF9ObFVR?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "psychologist- वेब स्टोरीज",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 08:19 IST",
+          "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9jTTBVanJTOG9PRWpwcGF6S3Y2bDVUek9MNlBiM2d5MlFLTl94WUN2YUJyb0hRWTVVbjd1RXhuOF9pSlRramptLWRrMzZBQ282Q3J2WlF1ZWFYcWFvbE5uaEJLNjZaa19kcEFzYTNBbm9ZR2p5NGtsbHVzaw?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Elon- Web Stories in Hindi, Elon- Visual Stories, वेब स्टोरीज़, विजुअल स्टोरीज - Moneycontrol Hindi | Page 8",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 07:46 IST",
+          "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9oc180V21VNmtXT3ppV21tdDNnMURvTGRRYm9UN1JsWU9SR3RxUllWN2Njcm9tNHlneDQ2VFFpRVVPbnNScXRxU0NoRW44R09EbnBTdlV0RDZJbVFvOGczZnhrZTB5N2twTlRPR2d2QQ?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "buxa-tiger-reserve वेब स्टोरीज",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 03:49 IST",
+          "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPTVc3cjdPS2dmQkZjVkpnT09mY0ljQzFndnpQMTQzYTl3LWZDUGtBRHZRRU9PczBDd2c0UlVaMVVWbDBIcEdhZ3o3eVMyT29vUGUweF9va3J6RF82T2U4em5kT1J0R1lsY1hoaXpHaERtV1NVaUxlZm1TSkpLaHpJYw?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Zoho- Web Stories in Hindi, Zoho- Visual Stories, वेब स्टोरीज़, विजुअल स्टोरीज - Moneycontrol Hindi | Page 26",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 03:16 IST",
+          "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9VX0VncjNLSjhnbGl4dXNUQzdjbGt4ZHpFeWhGR3FqUlRGcGxBR0dQNldXNVpGLUpIWmhTRU9NUFhQV1VHbTB2YmVUTlU4aGNtNENSdjdXY0lCRWpVb2tKMmhfell3MXRGczg5S0didW4?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "22- Web Stories in Hindi, 22- Visual Stories, वेब स्टोरीज़, विजुअल स्टोरीज - Moneycontrol Hindi | Page 14",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 03:12 IST",
+          "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBLX3lUZUJvaERLX2JHZ2hMUkN0QzM5ZXNLX2h5WWRkcE5mSmZ0S3VnZDQwbUoxbHNucTdCVW8zWjgxT3RNZHpibmk1SWIzQ3ZVVkV1YzFvS25BYWVwSEFuRlBnTGdoLXZ6ZXd2Ym1R?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Neetu- Web Stories in Hindi, Neetu- Visual Stories, वेब स्टोरीज़, विजुअल स्टोरीज - Moneycontrol Hindi | Page 3",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 01:20 IST",
+          "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTFB1MmFSd1B2a3JNdGZkSmpxNGxzeHVxQXlVcTd6OHdQVDBJSkhibnVDNVBDUE5fSllhdThvb0hLVWxfVEZ5RExCemo4Uy10Sl9RdU1Xb2tkbWprZ1ZKOVBwSUxPTm1ia3d0dFdqMUYwQzlUb2Rla1VzN013?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "साल के आखिरी दिन वायर एंड केबल स्टॉक्स को लगे पंख",
+          "source": "Moneycontrol Hindi",
+          "lang": "HI",
+          "desk_type": "Hindi Desk",
+          "published": "2027-01-01 00:44 IST",
+          "link": "https://news.google.com/rss/articles/CBMioAJBVV95cUxPZU0tMkJKOXNIRzZaM0hQMTdWck52bmFDZy1BSGM0ZUgxTDdZV3VRV3ZIRkxzQXptd3UxcjFtWkdNQWFuWERsWlgtVEdGTHBNZW03LURRaFg2OXJ5c0NxOWc2dWJmM080Tm50bjJabm02VGNTVWNjNDZ2QWtzMGtTTmRZNmt2VlNHeXR3LUlGT3h2UEdJdmZEeHFZRU8zZHllUnJ5NF9meTRmTkp3WkxKWXdlRTMyN3IyZmh5RWtHNW1mMUdpbHBHTGdMUGpiY25MOFNTdlo1dlNid19obWZtY1NQZ1NFT0VRVDBSWHc4MFctNFd4VkVCbVQ1VE4tUnNjYjd4OHpGdmVvYll6RkxlS3hEdDRxcFR5bWlMaEI3MjHSAaYCQVVfeXFMT0s2c083NEFrTHp4MUY0d3lxemdhLV84akw3V3dnUzlBQ0lEZzhFNmEwNzF2T21WZ2RPSDNkbENRRUZvS3d0b2dyT1FkR1RaMkpoNk1nMVhuSm5OSy1sd1U1SUNWNHltVUhxczFTaXNfQUc1NlVUbVlaVF9MODFodkRCUDQ1U29VZENQdkhYeVdkREY5SXF4Y2g3UWt0MUoxR0hyNEkwSEJDUlF1RjBhM3MxVlljRUczbGhLSWZrbmIzenhIMDdGb0wxRG1zM0FndkxnQVQxeEUybGVrU2FybEV0WEhyZmMxYnduLTN4T2FaSlExRGhTSVV0SHl4SFFJelk3TmFoNW1MUHZmNmYtTG9TMVNidjhfdldsVERoRlE1YnMzTldB?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "The rise of AI agents in 2026: How Meta, OpenAI, Google and Anthropic are changing the future of artificial intelligence",
+          "source": "Zee Business",
+          "lang": "EN",
+          "desk_type": "Business Desk",
+          "published": "2026-12-31 16:32 IST",
+          "link": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxPVFlxMGUzd0tQc25UVTN6OWZKWldRV1Z3VlBiMHI1MHFJcUJWb2hpZmJUQU95U3M5dWFpU3U3Q3E3NExfVmxaek85c2pvWTlIR2h2eHYzY1JoMXdkUFNiXzVBNkQwWFZFVktjbllnUXVZSWJWdjNHZEdUSURVaHgwMTFqQk50UzVpU0pVQ1JhSG1JQVFKNE84YTcxMnl5VnQ1bm1yT1dLWkF6LTZER3hoSE1EbjU1VElqY21HUUd6M0trZk1maUxnM0dDOUF4bW5iU0ItNW1SNFgwblZZeGlKdGlFTWxnZWotb1RoZDV4YmdyWEpCTWc?oc=5"
+        },
+        {
+          "symbol": "KEI",
+          "title": "Volume shocker: Motherson Sumi Wiring stock tanks 10%; nears 52-week low",
+          "source": "Business Standard",
+          "lang": "EN",
+          "desk_type": "Business Desk",
+          "published": "2026-12-31 15:11 IST",
+          "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPSzkzT3NnbDg3djJFbzQ1TktOMUNVTl9XU3ZFbVJaVUlvLU9oMTN2N2ZEbmhFVGhVR2psQklFRGdPQVFwUXVERC12WGF3ZlpBYkZ0T1BTMVU3MzUyMWRhSDU4bWFGd1YxeFNmZUxXMi00TXdia1N2dTE0WDU2T29RMDYwd2syM3JkSTNzMHMyMzNkUDVMMURNbVFQcXRlRmdmZnVfTVUwblM0S1AwQlNhenVXeFlQTkNkX2JJX2tDMDBLeUpXYUZSNi1SZUxrUzJhUHfSAdcBQVVfeXFMTjhjaXVEa2hHei00a1ozbEFkeUlSOVRoZTJGWGNTWXhtWWJTUXd2M2kxVVNMcXB0a2pNQ0JkVmQtZE5EallrX19XSjU2TkRnUzJ6SFVvMjdvZ00yTnVKWTRQSDRBb05lX09mZFN3Rk9MbFdhelprNHplZ25Vb3FxNmk3MHdkcndISWlVcGcwN0F0YnNvWU9URDYxSkdvQWNGWXpRdFduVjZqU2pGYjVVLVdndmZCWDBMUDBYODVReHhDX2c3bmVDYjVVYzIxclBrcnYwdE55eTQ?oc=5"
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-On-Demand Single-Stock 60-Day Cloud Dossier (v1.8 — Option 3)
+On-Demand Single-Stock 60-Day Cloud Dossier (v1.9 — Option 3)
 -------------------------------------------------------------
 Triggered via `.github/workflows/stock_lookup.yml` for any NSE/BSE ticker
 (even if NOT in `watchlist.csv`). Never alters `watchlist.csv` or sends
@@ -247,7 +247,7 @@ def fetch_stock_filings_60d(stock: dict, bse_client, http_sess, days: int = 60) 
 
     # Fallback to NSE announcements API if NSE-only or BSE returned 0 rows
     if not filings:
-        nse_sess = rf.make_http_session(rf.NSE_HEADERS, warm_url="https://www.nseindia.com/")
+        nse_sess = rf.make_http_session(rf.NSE_API_HEADERS, warm_url=rf.NSE_FILINGS_WARM_URL, impersonate="chrome")
         try:
             r = nse_sess.get(
                 "https://www.nseindia.com/api/corporate-announcements",
@@ -296,7 +296,7 @@ def fetch_stock_filings_60d(stock: dict, bse_client, http_sess, days: int = 60) 
             "isin": stock["isin"],
         }]
         bse_rss_f, _ = rf.fetch_bse_announcements_rss(http_sess, wl_one)
-        nse_rss_f, _, _, _ = rf.fetch_nse_rss_pack(wl_one)
+        nse_rss_f, _, _, _, _ = rf.fetch_nse_rss_pack(wl_one, max_age_days=max(days, 14))
         for item in (bse_rss_f + nse_rss_f):
             if item["news_id"] not in seen:
                 seen.add(item["news_id"])
@@ -309,7 +309,7 @@ def fetch_stock_filings_60d(stock: dict, bse_client, http_sess, days: int = 60) 
 
 
 def fetch_stock_calendar(stock: dict, bse_client, http_sess, filings: list[dict]) -> tuple[list[dict], list[dict]]:
-    """Fetch upcoming corporate actions & results dates for this single stock."""
+    """Fetch upcoming corporate actions & results dates (BSE API -> calendar ledger -> Est. Yahoo)."""
     wl_single = [{
         "symbol": stock["symbol"],
         "company": stock["company"],
@@ -318,8 +318,34 @@ def fetch_stock_calendar(stock: dict, bse_client, http_sess, filings: list[dict]
         "isin": stock["isin"],
         "exchange": stock["exchange"],
     }]
+    today_d = rf.now_ist().date()
     actions, _ = rf.fetch_bse_corporate_actions(bse_client, http_sess, wl_single, days_ahead=60)
     results, _ = rf.fetch_bse_results_calendar(bse_client, http_sess, wl_single, filings)
+
+    cal_ledger = rf.load_json(rf.CALENDAR_STATE_FILE, {})
+    sym = stock["symbol"]
+    if not actions:
+        for a in cal_ledger.get("corporate_actions", []):
+            if a.get("symbol") == sym and a.get("confidence") == "confirmed":
+                d = rf.parse_any_date(a.get("ex_date", ""))
+                if d is None or d >= today_d:
+                    actions.append(a)
+    if not results:
+        for r in cal_ledger.get("results_calendar", []):
+            if r.get("symbol") == sym and r.get("confidence") == "confirmed":
+                d = rf.parse_any_date(r.get("meeting_date", ""))
+                if d is None or d >= today_d:
+                    results.append(r)
+
+    if not actions or not results:
+        conf_r = {sym} if results else set()
+        conf_a = {sym} if actions else set()
+        est_a, est_r, _ = rf.fetch_yfinance_calendar_estimates(wl_single, conf_r, conf_a, days_ahead=60)
+        if not actions and est_a:
+            actions = est_a
+        if not results and est_r:
+            results = est_r
+
     return actions, results
 
 
@@ -434,7 +460,7 @@ def fetch_stock_media_30d(stock: dict, days: int = 30) -> list[dict]:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="On-Demand 60-Day Single-Stock Cloud Dossier (v1.8)")
+    parser = argparse.ArgumentParser(description="On-Demand 60-Day Single-Stock Cloud Dossier (v1.9)")
     parser.add_argument("--symbol", required=True, help="NSE/BSE stock ticker symbol")
     parser.add_argument("--days", type=int, default=60, help="Filing lookback days (default: 60)")
     args = parser.parse_args()
@@ -481,6 +507,7 @@ def main():
     high_cnt = sum(1 for f in filings if f.get("high_signal"))
 
     upcoming_res_str = results[0]["meeting_date"] if results else ""
+    upcoming_res_conf = results[0].get("confidence", "confirmed") if results else ""
     days_to_res = None
     if upcoming_res_str:
         rd = rf.parse_any_date(upcoming_res_str)
@@ -507,6 +534,7 @@ def main():
             "media_count": len(media),
             "media_hi_count": sum(1 for m in media if m.get("lang") == "HI"),
             "upcoming_results": upcoming_res_str,
+            "upcoming_results_confidence": upcoming_res_conf,
             "days_to_results": days_to_res,
             "upcoming_action": f"{actions[0]['purpose'][:48]} (Ex: {actions[0]['ex_date']})" if actions else "",
         },

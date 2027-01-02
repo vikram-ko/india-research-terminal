@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone Equity Research & Filings Terminal (v1.8 — ₹0/month)
+Standalone Equity Research & Filings Terminal (v1.9 — ₹0/month)
 ---------------------------------------------------------------
 Completely independent from any swing-trading scanner.
 Zero hardcoded stocks — reads dynamically from `watchlist.csv`.
@@ -21,7 +21,7 @@ Fixes in v1.3:
 Upgrades in v1.7:
   - Anti-403 Multi-Profile curl_cffi BSE session (no mismatched hardcoded UA).
   - Official Exchange XML RSS Fallbacks (BSE announcements.xml + NSE public
-    Online_announcements.xml, Board_Meetings.xml, Insider_Trading.xml, Circulars.xml).
+    Online_announcements.xml, Board_Meetings.xml, InsiderTrading.xml, Circulars.xml).
   - Official Regulator RSS: SEBI (sebirss.xml) & RBI (pressreleases_rss.xml,
     notifications_rss.xml) for enforcement/penalty/supervisory alerts.
   - Smart Cache Retention: never wipes corporate_actions/results_calendar/filings
@@ -39,6 +39,17 @@ Upgrades in v1.8:
   - Geopolitics & Central Bank Wire (`macro_news`): pulls OilPrice.com, FT Markets,
     Reuters, Bloomberg, WSJ, CNBC, RBI, and Indian macro desks across Energy/Hormuz,
     Fed/Yields/FX, Tariffs/China, and Bullion/Commodities with fuzzy deduplication.
+
+Upgrades in v1.9 (100% Cloud-Only, PC-Independent Architecture):
+  - Layer 1: Whole-market NSE JSON API fallback warmed on NSE's filings page
+    (`/companies-listing/corporate-filings-announcements`), covering announcements,
+    corporate actions, board meetings, and daily Bulk/Block deals (`largedeal`).
+  - Layer 2: Dual-exchange cookie-free XML RSS pack — adds BSE `CorpActionFeed.xml`
+    & `BoardMeetingsFeed.xml`, and switches NSE to live `InsiderTrading.xml` (no
+    underscore) alongside `Corporate_action.xml`, `Board_Meetings.xml`, etc.
+  - Layer 3: Persistent Calendar Ledger (`calendar_state.json`) + `yfinance`
+    `Est. (Yahoo)` gap-filler with strict Upgrade & Lock: any exchange-confirmed
+    date immediately replaces and locks over Yahoo estimates, and past dates prune.
 """
 
 import argparse
@@ -49,6 +60,7 @@ import os
 import re
 import shutil
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -77,6 +89,7 @@ OUT_JSON = ROOT / "docs" / "research_feed.json"
 OUT_WATCHLIST_JSON = ROOT / "docs" / "watchlist.json"
 OUT_DIRECTORY_JSON = ROOT / "docs" / "bse_directory.json"
 STATE_FILE = ROOT / "research_state.json"
+CALENDAR_STATE_FILE = ROOT / "calendar_state.json"
 SCRIP_MAP_FILE = ROOT / "bse_scrip_map.json"
 BSE_TMP_DIR = ROOT / ".bse_tmp"
 
@@ -99,10 +112,12 @@ BSE_HEADERS = {
     **BSE_API_HEADERS,
 }
 
+NSE_FILINGS_WARM_URL = "https://www.nseindia.com/companies-listing/corporate-filings-announcements"
+
 NSE_API_HEADERS = {
     "Accept": "application/json, text/plain, */*",
     "Accept-Language": "en-US,en;q=0.9",
-    "Referer": "https://www.nseindia.com/companies-listing/corporate-filings-announcements",
+    "Referer": NSE_FILINGS_WARM_URL,
 }
 
 NSE_HEADERS = {
@@ -202,8 +217,8 @@ HIGH_SIGNAL_RULES = [
         r"fine\s+imposed", r"search\s+and\s+seizure", r"litigation", r"arbitration",
     ]),
     ("Order / Capex", [r"order\s+win", r"bagged\s+order", r"receipt\s+of\s+order", r"letter\s+of\s+award", r"work\s+order", r"contract\s+worth", r"purchase\s+order", r"capex", r"commercial\s+production", r"commissioning", r"capacity\s+expansion", r"mou\b"]),
-    ("M&A / Deal", [r"acquisition", r"amalgamation", r"merger", r"demerger", r"joint\s+venture", r"divestment", r"slump\s+sale", r"stake\s+sale", r"open\s+offer"]),
     ("Insider / PIT", [r"insider\s+trading", r"sast", r"reg\.?\s*29\(2\)", r"promoter.*(acquir|dispos|sell|sold|bought)", r"bulk\s+deal", r"block\s+deal", r"substantial\s+acquisition", r"pledge", r"inter-?se\s+transfer"]),
+    ("M&A / Deal", [r"acquisition", r"amalgamation", r"merger", r"demerger", r"joint\s+venture", r"divestment", r"slump\s+sale", r"stake\s+sale", r"open\s+offer"]),
     ("Fund Raise", [r"qip\b", r"preferential\s+issue", r"fund\s+rais", r"warrant", r"ncd\b", r"debenture"]),
     ("Press / Pres", [r"investor\s+presentation", r"earnings\s+presentation", r"press\s+release", r"media\s+release", r"transcript", r"concall", r"earnings\s+call", r"business\s+update", r"monthly\s+sales", r"operational\s+update"]),
     ("Management", [r"resignation\s+of.*(ceo|cfo|md|managing|director|auditor)", r"appointment\s+of.*(ceo|cfo|md|managing|director)", r"cessation\s+of.*(ceo|cfo|md)"]),
@@ -254,6 +269,7 @@ def parse_any_date(date_str: str):
         return None
     s_head = re.sub(r"T.*$", "", s).strip()
     s_head = re.sub(r"\s+\d{2}:\d{2}.*$", "", s_head).strip()
+    s_head = re.sub(r",\s*", " ", s_head).strip()
     for fmt in ("%Y-%m-%d", "%d %b %Y", "%d-%b-%Y", "%d %B %Y", "%d-%B-%Y", "%d/%m/%Y", "%d-%m-%Y", "%Y%m%d"):
         try:
             return datetime.strptime(s_head, fmt).date()
@@ -567,6 +583,10 @@ def classify_filing(headline: str, category: str, subcat: str) -> tuple[bool, st
     for pat in ROUTINE_PATTERNS:
         if re.search(pat, blob):
             return False, "Routine"
+    # Pre-results / Reg. 8 PIT code disclosures (e.g. quarterly AUM/disbursement/business updates)
+    # are company business updates, NOT insider trades — catch them before Insider / PIT.
+    if re.search(r"(schedule\s+a\s+of\s+reg\.?\s*8|pre[-_\s]?results?|quarterly\s+business\s+update|business\s+update|fair\s+disclosure|gross\s+disbursement|aum\s+grew)", blob):
+        return True, "Press / Pres"
     for label, pats in HIGH_SIGNAL_RULES:
         for pat in pats:
             if re.search(pat, blob):
@@ -882,7 +902,7 @@ def fetch_nse_only_updates(watchlist: list[dict], days_back: int = 3) -> tuple[l
     nse_ok = 0
 
     # Attempt 1: Direct NSE JSON API via Chrome-impersonated curl_cffi (best effort; NSE may block cloud IPs)
-    nse_sess = make_http_session(NSE_HEADERS, warm_url="https://www.nseindia.com/")
+    nse_sess = make_http_session(NSE_API_HEADERS, warm_url=NSE_FILINGS_WARM_URL, impersonate="chrome")
     to_dt = now_ist().date()
     from_dt = to_dt - timedelta(days=max(days_back, 3))
 
@@ -955,6 +975,8 @@ def fetch_nse_only_updates(watchlist: list[dict], days_back: int = 3) -> tuple[l
                         "ex_date": ex_dt,
                         "record_date": str(item.get("recDate") or "-").strip(),
                         "payment_date": "-",
+                        "confidence": "confirmed",
+                        "source": "NSE API",
                         "nse_url": build_nse_filings_url(sym),
                     })
         except Exception:
@@ -1098,6 +1120,8 @@ def fetch_bse_corporate_actions(bse_client, http_sess, watchlist: list[dict], da
             "ex_date": str(row.get("Ex_date") or row.get("ex_date") or "-").strip(),
             "record_date": str(row.get("RD_Date") or row.get("record_date") or "-").strip(),
             "payment_date": str(row.get("payment_date") or "-").strip(),
+            "confidence": "confirmed",
+            "source": "BSE API",
             "nse_url": build_nse_filings_url(w["symbol"]),
         })
     return actions, status
@@ -1170,6 +1194,8 @@ def fetch_bse_results_calendar(bse_client, http_sess, watchlist: list[dict], fil
             "bse_code": code,
             "meeting_date": mdate,
             "purpose": str(row.get("short_name") or row.get("Purpose") or "Financial Results Board Meeting").strip(),
+            "confidence": "confirmed",
+            "source": "BSE API",
             "nse_url": build_nse_filings_url(w["symbol"]),
         })
 
@@ -1186,6 +1212,8 @@ def fetch_bse_results_calendar(bse_client, http_sess, watchlist: list[dict], fil
                     "bse_code": f.get("bse_code", ""),
                     "meeting_date": f.get("timestamp", "")[:10] or "Announced",
                     "purpose": f.get("headline", "")[:120],
+                    "confidence": "confirmed",
+                    "source": "Exchange Filing",
                     "nse_url": f["nse_url"],
                 })
 
@@ -1312,7 +1340,7 @@ def _fetch_xml_text(http_sess, url: str, timeout: int = 20) -> tuple[str, str]:
     return "", last_st
 
 
-def fetch_bse_announcements_rss(http_sess, watchlist: list[dict]) -> tuple[list[dict], str]:
+def fetch_bse_announcements_rss(http_sess, watchlist: list[dict], max_age_days: int = 7) -> tuple[list[dict], str]:
     """Fallback Layer 1: Official BSE announcements XML (www.bseindia.com/data/xml/announcements.xml)."""
     if not watchlist:
         return [], "EMPTY_WATCHLIST"
@@ -1321,6 +1349,7 @@ def fetch_bse_announcements_rss(http_sess, watchlist: list[dict]) -> tuple[list[
         return [], st
     feed = feedparser.parse(xml_text)
     by_code, by_sym, norms = _build_wl_match_index(watchlist)
+    cutoff_dt = now_ist() - timedelta(days=max_age_days)
     filings = []
     seen = set()
     for entry in feed.entries[:350]:
@@ -1329,6 +1358,8 @@ def fetch_bse_announcements_rss(http_sess, watchlist: list[dict]) -> tuple[list[
         link = str(entry.get("link", "")).strip()
         pub_raw = str(entry.get("published", "")).strip()
         pub_dt = _parse_exchange_rss_dt(pub_raw)
+        if pub_dt is not None and pub_dt < cutoff_dt:
+            continue
         w = _match_watchlist_entity(f"{title} {summary}", by_code, by_sym, norms)
         if not w:
             continue
@@ -1365,23 +1396,44 @@ def fetch_bse_announcements_rss(http_sess, watchlist: list[dict]) -> tuple[list[
     return filings, f"OK_RSS({len(filings)})"
 
 
-def fetch_nse_rss_pack(watchlist: list[dict]) -> tuple[list[dict], list[dict], list[dict], str]:
+def _enrich_nse_rss_headline(hl: str, link: str) -> str:
+    """Append clean context from NSE PDF filename when description is generic (e.g. Pre_Results_December_2026)."""
+    if not link or not link.lower().endswith(".pdf"):
+        return hl
+    fname = link.rsplit("/", 1)[-1]
+    fname = re.sub(r"\.pdf$", "", fname, flags=re.I)
+    # Strip leading ticker + timestamp like ABCD_02012027155759_
+    fname = re.sub(r"^[A-Z0-9\-]+_\d{10,14}_", "", fname)
+    fname = re.sub(r"_(signed|final|nse|bse)$", "", fname, flags=re.I)
+    label = re.sub(r"[_\-]+", " ", fname).strip()
+    if label and len(label) >= 6 and label.lower() not in hl.lower():
+        if re.search(r"(general\s+updates|updates|type\s+of\s+security|reg\.?\s*30)", hl, re.I):
+            return f"{label} — {hl}"
+    return hl
+
+
+def fetch_nse_rss_pack(watchlist: list[dict], max_age_days: int = 7) -> tuple[list[dict], list[dict], list[dict], list[dict], str]:
     """
     Fallback Layer 2: Official cookie-free NSE public XML RSS feeds on nsearchives.nseindia.com.
-    Returns (filings, board_meetings_results_cal, circular_notices, status).
+    Includes Corporate_action.xml (keeps Actions populated during BSE API 403) and enforces strict
+    date cutoffs on Online_announcements.xml & InsiderTrading.xml (drops stale months-old items).
+    Returns (filings, corp_actions, board_meetings_results_cal, circular_notices, status).
     """
     if not watchlist:
-        return [], [], [], "EMPTY_WATCHLIST"
+        return [], [], [], [], "EMPTY_WATCHLIST"
     nse_rss_sess = make_http_session(RSS_HEADERS)
     by_code, by_sym, norms = _build_wl_match_index(watchlist)
-    filings, results_cal, notices = [], [], []
-    seen_f, seen_r, seen_n = set(), set(), set()
+    filings, corp_actions, results_cal, notices = [], [], [], []
+    seen_f, seen_a, seen_r, seen_n = set(), set(), set(), set()
     ok_feeds = 0
+    today_d = now_ist().date()
+    cutoff_dt = now_ist() - timedelta(days=max_age_days)
 
     feeds_spec = [
         ("ann", "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml"),
+        ("ca", "https://nsearchives.nseindia.com/content/RSS/Corporate_action.xml"),
         ("bm", "https://nsearchives.nseindia.com/content/RSS/Board_Meetings.xml"),
-        ("pit", "https://nsearchives.nseindia.com/content/RSS/Insider_Trading.xml"),
+        ("pit", "https://nsearchives.nseindia.com/content/RSS/InsiderTrading.xml"),
         ("circ", "https://nsearchives.nseindia.com/content/RSS/Circulars.xml"),
     ]
     for kind, url in feeds_spec:
@@ -1404,9 +1456,23 @@ def fetch_nse_rss_pack(watchlist: list[dict]) -> tuple[list[dict], list[dict], l
                 continue
 
             if kind in ("ann", "pit"):
-                hl = summary or title
+                # Drop stale entries (NSE InsiderTrading.xml frequently holds months-old rows!)
+                if pub_dt is not None and pub_dt < cutoff_dt:
+                    continue
+                if pub_dt is None and link:
+                    m_fn = re.search(r"_(\d{2})(\d{2})(202\d)\d{6}", link)
+                    if m_fn:
+                        try:
+                            fn_dt = datetime(int(m_fn.group(3)), int(m_fn.group(2)), int(m_fn.group(1)), tzinfo=IST)
+                            if fn_dt < cutoff_dt:
+                                continue
+                        except Exception:
+                            pass
+
+                raw_hl = summary or title
+                hl = _enrich_nse_rss_headline(raw_hl, link)
                 cat_lbl = "NSE RSS • Insider/PIT" if kind == "pit" else "NSE RSS"
-                nid = f"NSERSSXML_{kind}_{w['symbol']}_{re.sub(r'[^A-Za-z0-9]', '', hl)[:30]}"
+                nid = f"NSERSSXML_{kind}_{w['symbol']}_{re.sub(r'[^A-Za-z0-9]', '', raw_hl)[:30]}_{ts_str[:10]}"
                 if nid in seen_f:
                     continue
                 seen_f.add(nid)
@@ -1430,9 +1496,44 @@ def fetch_nse_rss_pack(watchlist: list[dict]) -> tuple[list[dict], list[dict], l
                     "screener_url": f"https://www.screener.in/company/{quote_plus(w['symbol'])}/consolidated/",
                     "tv_url": f"https://www.tradingview.com/chart/?symbol=NSE%3A{quote_plus(w['symbol'])}",
                 })
+            elif kind == "ca":
+                blob_ca = f"{title} {summary}"
+                m_ex = re.search(r"Ex[-\s]*Date\s*[:\-]\s*(\d{1,2}[-\s][A-Za-z]{3}[-\s]\d{4})", blob_ca, re.I)
+                ex_str = m_ex.group(1) if m_ex else "-"
+                ex_d = parse_any_date(ex_str)
+                if ex_d is not None and ex_d < today_d:
+                    continue
+                if ex_d is None and pub_dt is not None and pub_dt < cutoff_dt:
+                    continue
+                m_rec = re.search(r"Record\s*Date\s*[:\-]\s*(\d{1,2}[-\s][A-Za-z]{3}[-\s]\d{4})", blob_ca, re.I)
+                rec_str = m_rec.group(1) if m_rec else "-"
+                purpose = re.sub(r"\|?\s*(Ex[-\s]*Date|Record\s*Date)\s*[:\-].*$", "", summary, flags=re.I).strip()
+                purpose = re.sub(r"^(Purpose\s*[:\-]\s*)", "", purpose, flags=re.I).strip() or title
+                key = (w["symbol"], ex_str, purpose[:40])
+                if key in seen_a:
+                    continue
+                seen_a.add(key)
+                corp_actions.append({
+                    "symbol": w["symbol"],
+                    "company": w["company"] or w["symbol"],
+                    "group": w["group"],
+                    "bse_code": w["bse_code"],
+                    "purpose": f"[NSE] {purpose[:110]}",
+                    "ex_date": ex_str,
+                    "record_date": rec_str,
+                    "payment_date": "-",
+                    "confidence": "confirmed",
+                    "source": "NSE XML",
+                    "nse_url": build_nse_filings_url(w["symbol"]),
+                })
             elif kind == "bm":
                 m_dt = re.search(r"\b(\d{1,2}[-\s][A-Za-z]{3}[-\s]\d{4})\b", f"{summary} {title}")
                 mdate = m_dt.group(1) if m_dt else (pub_dt.strftime("%Y-%m-%d") if pub_dt else "Announced")
+                md_obj = parse_any_date(mdate)
+                if md_obj is not None and md_obj < today_d:
+                    continue
+                if md_obj is None and pub_dt is not None and pub_dt < cutoff_dt:
+                    continue
                 key = (w["symbol"], mdate)
                 if key in seen_r:
                     continue
@@ -1444,9 +1545,13 @@ def fetch_nse_rss_pack(watchlist: list[dict]) -> tuple[list[dict], list[dict], l
                     "bse_code": w["bse_code"],
                     "meeting_date": mdate,
                     "purpose": (summary or title)[:120],
+                    "confidence": "confirmed",
+                    "source": "NSE XML",
                     "nse_url": build_nse_filings_url(w["symbol"]),
                 })
             elif kind == "circ":
+                if pub_dt is not None and pub_dt < cutoff_dt:
+                    continue
                 nid = link or title[:80]
                 if nid in seen_n:
                     continue
@@ -1462,8 +1567,550 @@ def fetch_nse_rss_pack(watchlist: list[dict]) -> tuple[list[dict], list[dict], l
                     "link": link,
                 })
 
-    status = f"OK_NSE_RSS({ok_feeds}/4)" if ok_feeds else "DEGRADED"
-    return filings, results_cal, notices, status
+    status = f"OK_NSE_RSS({ok_feeds}/5)" if ok_feeds else "DEGRADED"
+    return filings, corp_actions, results_cal, notices, status
+
+
+def fetch_nse_market_fallback(watchlist: list[dict], days_back: int = 2, days_ahead: int = 45) -> tuple[list[dict], list[dict], list[dict], str]:
+    """
+    Layer 1 (v1.9): Whole-market NSE JSON API fallback warmed on NSE's filings page
+    (avoids NSE homepage 403). Pulls equity announcements, corporate actions, board meetings,
+    and daily bulk/block large deals in 4 fast requests.
+    """
+    if not watchlist:
+        return [], [], [], "EMPTY_WATCHLIST"
+
+    by_sym = {w["symbol"].upper(): w for w in watchlist}
+    nse_sess = make_http_session(NSE_API_HEADERS, warm_url=NSE_FILINGS_WARM_URL, impersonate="chrome")
+    today_d = now_ist().date()
+    from_past = (today_d - timedelta(days=days_back)).strftime("%d-%m-%Y")
+    today_s = today_d.strftime("%d-%m-%Y")
+    to_fut = (today_d + timedelta(days=days_ahead)).strftime("%d-%m-%Y")
+
+    filings, corp_actions, results_cal = [], [], []
+    seen_f, seen_a, seen_r = set(), set(), set()
+    ok_parts = []
+
+    def _nse_get_json(url: str, params: dict = None):
+        for attempt in range(2):
+            try:
+                r = nse_sess.get(url, params=params, timeout=18)
+                if r.status_code == 200 and r.text.strip()[:1] in ("[", "{"):
+                    return r.json()
+                if r.status_code in (401, 403) and attempt == 0:
+                    try:
+                        nse_sess.get(NSE_FILINGS_WARM_URL, timeout=12)
+                    except Exception:
+                        pass
+                    time.sleep(0.5)
+                    continue
+                return None
+            except Exception:
+                if attempt == 0:
+                    time.sleep(0.4)
+        return None
+
+    # 1. Whole-market corporate announcements
+    ann_data = _nse_get_json(
+        "https://www.nseindia.com/api/corporate-announcements",
+        params={"index": "equities", "from_date": from_past, "to_date": today_s},
+    )
+    if isinstance(ann_data, list):
+        ok_parts.append(f"ann:{len(ann_data)}")
+        for item in ann_data:
+            sym = clean_symbol(item.get("symbol", ""))
+            w = by_sym.get(sym)
+            if not w:
+                continue
+            raw_hl = str(item.get("attchmntText") or item.get("desc") or "").strip()
+            cat = str(item.get("desc") or "NSE Filing").strip()
+            dt_s = str(item.get("an_dt") or item.get("sort_date") or "").strip()
+            pdf = str(item.get("attchmntFile") or "").strip()
+            if not raw_hl:
+                continue
+            hl = _enrich_nse_rss_headline(raw_hl, pdf)
+            nid = f"NSEAPI_{sym}_{dt_s}_{re.sub(r'[^A-Za-z0-9]', '', raw_hl)[:28]}"
+            if nid in seen_f:
+                continue
+            seen_f.add(nid)
+            is_high, tag = classify_filing(f"{cat} {hl}", cat, "")
+            pub_dt = _parse_exchange_rss_dt(dt_s)
+            filings.append({
+                "news_id": nid,
+                "symbol": sym,
+                "company": w["company"] or str(item.get("sm_name") or sym).strip(),
+                "group": w["group"],
+                "bse_code": w["bse_code"],
+                "category": f"NSE API • {cat}",
+                "tag": tag,
+                "high_signal": is_high,
+                "headline": hl,
+                "timestamp": pub_dt.strftime("%Y-%m-%d %H:%M IST") if pub_dt else dt_s,
+                "pdf_url": pdf if pdf.startswith("http") else "",
+                "pdf_alt_url": "",
+                "nse_url": build_nse_filings_url(sym),
+                "screener_url": f"https://www.screener.in/company/{quote_plus(sym)}/consolidated/",
+                "tv_url": f"https://www.tradingview.com/chart/?symbol=NSE%3A{quote_plus(sym)}",
+            })
+
+    # 2. Whole-market upcoming corporate actions
+    ca_data = _nse_get_json(
+        "https://www.nseindia.com/api/corporates-corporateActions",
+        params={"index": "equities", "from_date": today_s, "to_date": to_fut},
+    )
+    if isinstance(ca_data, list):
+        ok_parts.append(f"ca:{len(ca_data)}")
+        for item in ca_data:
+            sym = clean_symbol(item.get("symbol", ""))
+            w = by_sym.get(sym)
+            if not w:
+                continue
+            ex_dt = str(item.get("exDate") or "-").strip()
+            ex_d = parse_any_date(ex_dt)
+            if ex_d is not None and ex_d < today_d:
+                continue
+            subj = str(item.get("subject") or "").strip()
+            key = (sym, ex_dt, subj[:40])
+            if key in seen_a:
+                continue
+            seen_a.add(key)
+            corp_actions.append({
+                "symbol": sym,
+                "company": w["company"] or str(item.get("comp") or sym).strip(),
+                "group": w["group"],
+                "bse_code": w["bse_code"],
+                "purpose": subj or "Corporate Action",
+                "ex_date": ex_dt,
+                "record_date": str(item.get("recDate") or "-").strip(),
+                "payment_date": "-",
+                "confidence": "confirmed",
+                "source": "NSE API",
+                "nse_url": build_nse_filings_url(sym),
+            })
+
+    # 3. Whole-market upcoming board meetings / results calendar
+    bm_data = _nse_get_json(
+        "https://www.nseindia.com/api/corporate-board-meetings",
+        params={"index": "equities", "from_date": today_s, "to_date": to_fut},
+    )
+    if isinstance(bm_data, list):
+        ok_parts.append(f"bm:{len(bm_data)}")
+        for item in bm_data:
+            sym = clean_symbol(item.get("bm_symbol") or item.get("symbol") or "")
+            w = by_sym.get(sym)
+            if not w:
+                continue
+            mdate = str(item.get("bm_date") or item.get("meeting_date") or "-").strip()
+            md = parse_any_date(mdate)
+            if md is not None and md < today_d:
+                continue
+            purp = str(item.get("bm_purpose") or item.get("bm_desc") or "Board Meeting / Results").strip()
+            key = (sym, mdate)
+            if key in seen_r:
+                continue
+            seen_r.add(key)
+            results_cal.append({
+                "symbol": sym,
+                "company": w["company"] or str(item.get("sm_name") or sym).strip(),
+                "group": w["group"],
+                "bse_code": w["bse_code"],
+                "meeting_date": mdate,
+                "purpose": purp[:140],
+                "confidence": "confirmed",
+                "source": "NSE API",
+                "nse_url": build_nse_filings_url(sym),
+            })
+
+    # 4. Latest trading day's Bulk & Block Deals snapshot
+    ld_data = _nse_get_json("https://www.nseindia.com/api/snapshot-capital-market-largedeal")
+    if isinstance(ld_data, dict):
+        as_on = str(ld_data.get("as_on_date") or today_d.strftime("%Y-%m-%d")).strip()
+        deal_hits = 0
+        for bucket_key, label in (("BULK_DEALS_DATA", "Bulk Deal"), ("BLOCK_DEALS_DATA", "Block Deal")):
+            for row in (ld_data.get(bucket_key) or []):
+                sym = clean_symbol(row.get("symbol", ""))
+                w = by_sym.get(sym)
+                if not w:
+                    continue
+                client = str(row.get("clientName") or "").strip()
+                side = str(row.get("buySell") or "").strip().upper()
+                qty = str(row.get("qty") or "").strip()
+                watp = str(row.get("watp") or "").strip()
+                hl = f"[{label}] {side} {qty} shares @ ₹{watp} by {client}".strip()
+                nid = f"NSEDEAL_{label[:3]}_{sym}_{as_on}_{re.sub(r'[^A-Za-z0-9]', '', client)[:18]}_{side}"
+                if nid in seen_f:
+                    continue
+                seen_f.add(nid)
+                deal_hits += 1
+                filings.append({
+                    "news_id": nid,
+                    "symbol": sym,
+                    "company": w["company"] or sym,
+                    "group": w["group"],
+                    "bse_code": w["bse_code"],
+                    "category": f"NSE {label}",
+                    "tag": "Insider / PIT",
+                    "high_signal": True,
+                    "headline": hl,
+                    "timestamp": as_on,
+                    "pdf_url": "",
+                    "pdf_alt_url": "",
+                    "nse_url": build_nse_filings_url(sym),
+                    "screener_url": f"https://www.screener.in/company/{quote_plus(sym)}/consolidated/",
+                    "tv_url": f"https://www.tradingview.com/chart/?symbol=NSE%3A{quote_plus(sym)}",
+                })
+        ok_parts.append(f"deals:{deal_hits}")
+
+    status = f"OK({','.join(ok_parts)})" if ok_parts else "BLOCKED_CLOUD"
+    return filings, corp_actions, results_cal, status
+
+
+def fetch_bse_xml_calendar(http_sess, watchlist: list[dict]) -> tuple[list[dict], list[dict], str]:
+    """
+    Layer 2B (v1.9): Official BSE public XML calendar feeds on www.bseindia.com/data/XML/:
+      - CorpActionFeed.xml (verified live: includes scrip code & Ex-Date)
+      - BoardMeetingsFeed.xml (best-effort board meetings feed)
+    """
+    if not watchlist:
+        return [], [], "EMPTY_WATCHLIST"
+
+    by_code, by_sym, norms = _build_wl_match_index(watchlist)
+    today_d = now_ist().date()
+    corp_actions, results_cal = [], []
+    seen_a, seen_r = set(), set()
+    ok_cnt = 0
+
+    # 1. BSE CorpActionFeed.xml (fallback .aspx)
+    ca_xml = ""
+    for url in (
+        "https://www.bseindia.com/data/XML/CorpActionFeed.xml",
+        "https://www.bseindia.com/data/XML/CorpActionFeed.aspx",
+    ):
+        txt, st = _fetch_xml_text(http_sess, url, timeout=18)
+        if st == "OK":
+            ca_xml = txt
+            ok_cnt += 1
+            break
+
+    if ca_xml:
+        feed = feedparser.parse(ca_xml)
+        for entry in feed.entries[:300]:
+            title = str(entry.get("title", "")).strip()
+            summary = re.sub(r"<[^>]+>", " ", str(entry.get("summary", "") or entry.get("description", "")))
+            summary = re.sub(r"\s+", " ", summary).strip()
+            blob = f"{title} {summary}"
+            w = _match_watchlist_entity(blob, by_code, by_sym, norms)
+            if not w:
+                continue
+            m_ex = re.search(r"EX\s*Date\s*[:\-]\s*(\d{1,2}\s+[A-Za-z]{3,9},?\s*\d{4}|\d{1,2}[-/]\w+[-/]\d{4})", blob, re.I)
+            ex_str = m_ex.group(1).replace(",", "").strip() if m_ex else "-"
+            ex_d = parse_any_date(ex_str)
+            if ex_d is not None and ex_d < today_d:
+                continue
+            purpose = summary or title
+            purpose = re.sub(r"^.*?\(\d{6}\)\s*[-–:]?\s*", "", purpose).strip() or title
+            key = (w["symbol"], ex_str, purpose[:40])
+            if key in seen_a:
+                continue
+            seen_a.add(key)
+            corp_actions.append({
+                "symbol": w["symbol"],
+                "company": w["company"] or w["symbol"],
+                "group": w["group"],
+                "bse_code": w["bse_code"],
+                "purpose": purpose[:120],
+                "ex_date": ex_str,
+                "record_date": "-",
+                "payment_date": "-",
+                "confidence": "confirmed",
+                "source": "BSE XML",
+                "nse_url": build_nse_filings_url(w["symbol"]),
+            })
+
+    # 2. BSE BoardMeetingsFeed.xml (best-effort)
+    bm_xml = ""
+    for url in (
+        "https://www.bseindia.com/data/XML/BoardMeetingsFeed.xml",
+        "https://www.bseindia.com/data/xml/BoardMeetingsFeed.xml",
+    ):
+        txt, st = _fetch_xml_text(http_sess, url, timeout=16)
+        if st == "OK":
+            bm_xml = txt
+            ok_cnt += 1
+            break
+
+    if bm_xml:
+        feed = feedparser.parse(bm_xml)
+        for entry in feed.entries[:250]:
+            title = str(entry.get("title", "")).strip()
+            summary = re.sub(r"<[^>]+>", " ", str(entry.get("summary", "") or entry.get("description", "")))
+            summary = re.sub(r"\s+", " ", summary).strip()
+            blob = f"{title} {summary}"
+            w = _match_watchlist_entity(blob, by_code, by_sym, norms)
+            if not w:
+                continue
+            m_dt = re.search(r"(\d{1,2}[-\s][A-Za-z]{3,9},?[-\s]\d{4}|\d{1,2}/\d{1,2}/\d{4})", blob)
+            mdate = m_dt.group(1).replace(",", "").strip() if m_dt else "-"
+            md = parse_any_date(mdate)
+            if md is not None and md < today_d:
+                continue
+            key = (w["symbol"], mdate)
+            if key in seen_r:
+                continue
+            seen_r.add(key)
+            results_cal.append({
+                "symbol": w["symbol"],
+                "company": w["company"] or w["symbol"],
+                "group": w["group"],
+                "bse_code": w["bse_code"],
+                "meeting_date": mdate,
+                "purpose": (summary or title)[:120],
+                "confidence": "confirmed",
+                "source": "BSE XML",
+                "nse_url": build_nse_filings_url(w["symbol"]),
+            })
+
+    return corp_actions, results_cal, (f"OK({ok_cnt}/2)" if ok_cnt else "UNAVAILABLE")
+
+
+def _extract_yf_date(val):
+    """Normalize a yfinance calendar value (date, datetime, Timestamp, or list thereof) into date."""
+    if val is None:
+        return None
+    if isinstance(val, (list, tuple)):
+        dates = [d for d in (_extract_yf_date(x) for x in val) if d is not None]
+        return min(dates) if dates else None
+    if hasattr(val, "date") and callable(val.date):
+        try:
+            return val.date()
+        except Exception:
+            pass
+    if isinstance(val, datetime):
+        return val.date()
+    if hasattr(val, "year") and hasattr(val, "month") and hasattr(val, "day"):
+        return val
+    return parse_any_date(str(val))
+
+
+def fetch_yfinance_calendar_estimates(
+    watchlist: list[dict],
+    confirmed_res_syms: set[str],
+    confirmed_act_syms: set[str],
+    days_ahead: int = 60,
+) -> tuple[list[dict], list[dict], str]:
+    """
+    Layer 3B (v1.9): Fast threaded `yfinance` calendar gap-filler.
+    Queries ONLY symbols lacking an exchange-confirmed date, returning clearly tagged
+    `confidence="estimated"` / `source="Est. (Yahoo)"` entries within the next 60 days.
+    """
+    targets = [w for w in watchlist if (w["symbol"] not in confirmed_res_syms) or (w["symbol"] not in confirmed_act_syms)]
+    if not targets:
+        return [], [], "NONE_NEEDED"
+
+    today_d = now_ist().date()
+    max_d = today_d + timedelta(days=days_ahead)
+    est_actions, est_results = [], []
+
+    def _probe_one(w: dict):
+        sym = w["symbol"]
+        out_a, out_r = None, None
+        for suffix in (".NS", ".BO"):
+            try:
+                cal = yf.Ticker(f"{sym}{suffix}").calendar
+                if cal is None:
+                    continue
+                if hasattr(cal, "to_dict") and not isinstance(cal, dict):
+                    try:
+                        cal = cal.to_dict()
+                    except Exception:
+                        continue
+                if not isinstance(cal, dict) or not cal:
+                    continue
+
+                if sym not in confirmed_res_syms:
+                    ed = _extract_yf_date(cal.get("Earnings Date"))
+                    if ed is not None and today_d <= ed <= max_d:
+                        out_r = {
+                            "symbol": sym,
+                            "company": w["company"] or sym,
+                            "group": w["group"],
+                            "bse_code": w["bse_code"],
+                            "meeting_date": ed.strftime("%d %b %Y"),
+                            "purpose": "Estimated Earnings Window (Yahoo Finance — awaits exchange notice)",
+                            "confidence": "estimated",
+                            "source": "Est. (Yahoo)",
+                            "nse_url": build_nse_filings_url(sym),
+                        }
+
+                if sym not in confirmed_act_syms:
+                    exd = _extract_yf_date(cal.get("Ex-Dividend Date"))
+                    if exd is not None and today_d <= exd <= max_d:
+                        out_a = {
+                            "symbol": sym,
+                            "company": w["company"] or sym,
+                            "group": w["group"],
+                            "bse_code": w["bse_code"],
+                            "purpose": "Estimated Ex-Dividend Date (Yahoo Finance — awaits exchange notice)",
+                            "ex_date": exd.strftime("%d %b %Y"),
+                            "record_date": "-",
+                            "payment_date": "-",
+                            "confidence": "estimated",
+                            "source": "Est. (Yahoo)",
+                            "nse_url": build_nse_filings_url(sym),
+                        }
+                break
+            except Exception:
+                continue
+        return out_a, out_r
+
+    try:
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            futs = [ex.submit(_probe_one, w) for w in targets]
+            for fut in as_completed(futs):
+                try:
+                    a, r = fut.result()
+                    if a:
+                        est_actions.append(a)
+                    if r:
+                        est_results.append(r)
+                except Exception:
+                    continue
+        return est_actions, est_results, f"OK({len(est_results)}res,{len(est_actions)}act)"
+    except Exception as e:
+        print(f"[WARN] yfinance calendar estimate sweep failed: {e}")
+        return [], [], "DEGRADED"
+
+
+def _cal_sort_key(item: dict, date_field: str):
+    d = parse_any_date(item.get(date_field, ""))
+    conf_rank = 0 if item.get("confidence", "confirmed") == "confirmed" else 1
+    return (0 if d is not None else 1, d.toordinal() if d is not None else 9999999, conf_rank, item.get("symbol", ""))
+
+
+def reconcile_calendar_ledger(
+    cal_state: dict,
+    watchlist: list[dict],
+    fresh_actions: list[dict],
+    fresh_results: list[dict],
+    est_actions: list[dict],
+    est_results: list[dict],
+    today_date,
+) -> tuple[list[dict], list[dict], dict]:
+    """
+    Layer 3A (v1.9): Persistent Calendar Ledger (`calendar_state.json`) with strict Upgrade & Lock:
+      1. Preserves previously captured upcoming exchange dates across rolling RSS / 403 runs.
+      2. Auto-prunes expired dates (< today_date) and symbols removed from watchlist.csv.
+      3. UPGRADE: When an exchange-confirmed date arrives for a symbol, it immediately
+         replaces/removes any `estimated` Yahoo entry for that symbol.
+      4. LOCK: Yahoo estimates can NEVER overwrite or sit alongside a `confirmed` date
+         for the same symbol.
+    """
+    wl_syms = {w["symbol"] for w in watchlist}
+
+    # --- 1. Results / Board Meetings Ledger ---
+    res_map: dict[tuple[str, str], dict] = {}
+    for item in (cal_state.get("results_calendar") or []):
+        sym = clean_symbol(item.get("symbol", ""))
+        if not sym or sym not in wl_syms:
+            continue
+        md = parse_any_date(item.get("meeting_date", ""))
+        if md is not None and md < today_date:
+            continue
+        it = dict(item)
+        it.setdefault("confidence", "confirmed")
+        it.setdefault("source", "Exchange")
+        key = (sym, md.isoformat() if md else str(it.get("meeting_date", "")))
+        res_map[key] = it
+
+    # Apply fresh exchange-confirmed results (UPGRADE: purge all estimated entries for that symbol!)
+    for item in fresh_results:
+        sym = clean_symbol(item.get("symbol", ""))
+        if not sym or sym not in wl_syms:
+            continue
+        md = parse_any_date(item.get("meeting_date", ""))
+        if md is not None and md < today_date:
+            continue
+        for k in [k for k, v in res_map.items() if k[0] == sym and v.get("confidence") == "estimated"]:
+            res_map.pop(k, None)
+        it = dict(item)
+        it["confidence"] = "confirmed"
+        it.setdefault("source", "Exchange")
+        key = (sym, md.isoformat() if md else str(it.get("meeting_date", "")))
+        res_map[key] = it
+
+    confirmed_res_syms = {k[0] for k, v in res_map.items() if v.get("confidence") == "confirmed"}
+
+    # Apply Yahoo estimates ONLY for symbols WITHOUT a confirmed date (LOCK)
+    for item in est_results:
+        sym = clean_symbol(item.get("symbol", ""))
+        if not sym or sym not in wl_syms or sym in confirmed_res_syms:
+            continue
+        md = parse_any_date(item.get("meeting_date", ""))
+        if md is None or md < today_date:
+            continue
+        for k in [k for k, v in res_map.items() if k[0] == sym and v.get("confidence") == "estimated"]:
+            res_map.pop(k, None)
+        it = dict(item)
+        it["confidence"] = "estimated"
+        it["source"] = "Est. (Yahoo)"
+        res_map[(sym, md.isoformat())] = it
+
+    # --- 2. Corporate Actions Ledger ---
+    act_map: dict[tuple[str, str, str], dict] = {}
+    for item in (cal_state.get("corporate_actions") or []):
+        sym = clean_symbol(item.get("symbol", ""))
+        if not sym or sym not in wl_syms:
+            continue
+        exd = parse_any_date(item.get("ex_date", ""))
+        if exd is not None and exd < today_date:
+            continue
+        it = dict(item)
+        it.setdefault("confidence", "confirmed")
+        it.setdefault("source", "Exchange")
+        key = (sym, exd.isoformat() if exd else str(it.get("ex_date", "")), str(it.get("purpose", ""))[:30].lower())
+        act_map[key] = it
+
+    for item in fresh_actions:
+        sym = clean_symbol(item.get("symbol", ""))
+        if not sym or sym not in wl_syms:
+            continue
+        exd = parse_any_date(item.get("ex_date", ""))
+        if exd is not None and exd < today_date:
+            continue
+        for k in [k for k, v in act_map.items() if k[0] == sym and v.get("confidence") == "estimated"]:
+            act_map.pop(k, None)
+        it = dict(item)
+        it["confidence"] = "confirmed"
+        it.setdefault("source", "Exchange")
+        key = (sym, exd.isoformat() if exd else str(it.get("ex_date", "")), str(it.get("purpose", ""))[:30].lower())
+        act_map[key] = it
+
+    confirmed_act_syms = {k[0] for k, v in act_map.items() if v.get("confidence") == "confirmed"}
+
+    for item in est_actions:
+        sym = clean_symbol(item.get("symbol", ""))
+        if not sym or sym not in wl_syms or sym in confirmed_act_syms:
+            continue
+        exd = parse_any_date(item.get("ex_date", ""))
+        if exd is None or exd < today_date:
+            continue
+        for k in [k for k, v in act_map.items() if k[0] == sym and v.get("confidence") == "estimated"]:
+            act_map.pop(k, None)
+        it = dict(item)
+        it["confidence"] = "estimated"
+        it["source"] = "Est. (Yahoo)"
+        act_map[(sym, exd.isoformat(), "est_div")] = it
+
+    merged_actions = sorted(act_map.values(), key=lambda x: _cal_sort_key(x, "ex_date"))
+    merged_results = sorted(res_map.values(), key=lambda x: _cal_sort_key(x, "meeting_date"))
+
+    new_state = {
+        "updated_at": now_ist_str(),
+        "yahoo_refreshed_at": cal_state.get("yahoo_refreshed_at", ""),
+        "corporate_actions": merged_actions,
+        "results_calendar": merged_results,
+    }
+    return merged_actions, merged_results, new_state
 
 
 def fetch_regulator_rss(http_sess, watchlist: list[dict]) -> tuple[list[dict], str]:
@@ -1707,7 +2354,7 @@ MACRO_CAT_RULES = [
         re.I,
     )),
     ("Gold / Commodities", re.compile(
-        r"(gold\s+price|bullion|spot\s+gold|gold\s+futures|silver\s+price|copper|safe\s+haven|precious\s+metal|commodit)",
+        r"(\bgold\b|\bsilver\b|bullion|spot\s+gold|gold\s+futures|copper|safe\s+haven|precious\s+metal|commodit)",
         re.I,
     )),
 ]
@@ -1749,10 +2396,28 @@ def fetch_geopolitics_macro_rss() -> tuple[list[dict], str]:
     seen_urls = set()
     ok_sources = 0
 
+    MACRO_NOISE_SUBDOMAINS = (
+        "hr.economictimes.", "ciso.economictimes.", "retail.economictimes.",
+        "auto.economictimes.", "health.economictimes.", "realty.economictimes.",
+        "travel.economictimes.", "telecom.economictimes.", "hospitality.economictimes.",
+        "cio.economictimes.", "brandequity.economictimes.", "ethrworld", "et ciso",
+        "et retail", "et auto", "et health", "et realty", "et hospitality",
+    )
+    MACRO_NOISE_TITLE_RE = re.compile(
+        r"(\|\s*tag\s*\||\w\+\w\+\w|starts\s+hiring|appoints\s+.{2,35}\s+as\s+executive\s+director|"
+        r"new\s+rs\s*10|new\s+rs\s*20|banknotes?|enhanced\s+security\s+features|chief\s+information\s+security)",
+        re.I,
+    )
+
     def _add_item(title: str, link: str, src_name: str, src_href: str, pub_dt: datetime | None, cat_hint: str = ""):
         if not title or not link or link in seen_urls:
             return
         if not _is_trusted_macro_source(src_name, src_href, link):
+            return
+        blob_src = f"{src_name} {src_href} {link}".lower()
+        if any(ns in blob_src for ns in MACRO_NOISE_SUBDOMAINS):
+            return
+        if MACRO_NOISE_TITLE_RE.search(title):
             return
         if pub_dt is not None and pub_dt < cutoff_dt:
             return
@@ -1819,7 +2484,7 @@ def fetch_geopolitics_macro_rss() -> tuple[list[dict], str]:
         except Exception as e:
             print(f"[WARN] Macro RSS query error: {e}")
 
-    deduped = dedupe_similar_articles(items, jaccard_threshold=0.65)
+    deduped = dedupe_similar_articles(items, jaccard_threshold=0.52)
     deduped.sort(key=lambda x: x["_ts"], reverse=True)
     for m in deduped:
         m.pop("_ts", None)
@@ -2000,9 +2665,17 @@ def _extract_entry_source(entry, title: str) -> tuple[str, str, str]:
     return clean_title, src_name, src_href
 
 
+BLOCKED_ET_VERTICALS = (
+    "hr.economictimes.", "ciso.economictimes.", "health.economictimes.",
+    "travel.economictimes.", "hospitality.economictimes.", "ethrworld", "et ciso",
+)
+
+
 def _is_trusted_news_source(src_name: str, src_href: str, link: str) -> bool:
     blob_url = f"{src_href} {link}".lower()
     if any(b in blob_url for b in BLOCKED_NEWS_DOMAINS):
+        return False
+    if any(v in f"{src_name} {blob_url}".lower() for v in BLOCKED_ET_VERTICALS):
         return False
     src_low = (src_name or "").lower()
     if any(b.split(".")[0] in src_low for b in BLOCKED_NEWS_DOMAINS):
@@ -2478,7 +3151,8 @@ def build_and_send_telegram(mode: str, payload: dict, new_high_filings: list[dic
     if new_high_filings:
         lines.append(f"<b>🏛️ New High-Signal Filings ({len(new_high_filings)})</b>")
         for f in new_high_filings[:12]:
-            pdf_part = f' <a href="{f["pdf_url"]}">[PDF]</a>' if f["pdf_url"] else ""
+            pdf_lbl = "[XML]" if f.get("pdf_url", "").lower().endswith(".xml") else "[PDF]"
+            pdf_part = f' <a href="{f["pdf_url"]}">{pdf_lbl}</a>' if f["pdf_url"] else ""
             lines.append(f"• <b>{f['symbol']}</b> [{f['tag']}]: {f['headline'][:110]}{pdf_part}")
         if len(new_high_filings) > 12:
             lines.append(f"<i>+{len(new_high_filings) - 12} more inside Terminal...</i>")
@@ -2495,12 +3169,14 @@ def build_and_send_telegram(mode: str, payload: dict, new_high_filings: list[dic
         if payload["corporate_actions"]:
             lines.append(f"<b>💎 Upcoming Corp Actions ({len(payload['corporate_actions'])})</b>")
             for a in payload["corporate_actions"][:8]:
-                lines.append(f"• <b>{a['symbol']}</b> — {a['purpose'][:60]} (Ex: {a['ex_date']})")
+                c_tag = " [Est.]" if a.get("confidence") == "estimated" else ""
+                lines.append(f"• <b>{a['symbol']}</b>{c_tag} — {a['purpose'][:58]} (Ex: {a['ex_date']})")
             lines.append("")
         if payload["results_calendar"]:
             lines.append(f"<b>📊 Upcoming Results Dates ({len(payload['results_calendar'])})</b>")
             for r in payload["results_calendar"][:8]:
-                lines.append(f"• <b>{r['symbol']}</b> — {r['meeting_date']}")
+                c_tag = " <i>(Est. Yahoo)</i>" if r.get("confidence") == "estimated" else ""
+                lines.append(f"• <b>{r['symbol']}</b> — {r['meeting_date']}{c_tag}")
             lines.append("")
 
     if mode == "weekly" and payload.get("weekly_summary"):
@@ -2521,12 +3197,12 @@ def build_and_send_telegram(mode: str, payload: dict, new_high_filings: list[dic
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Standalone Equity Research & Filings Terminal v1.8")
+    parser = argparse.ArgumentParser(description="Standalone Equity Research & Filings Terminal v1.9")
     parser.add_argument("--mode", choices=["morning", "midday", "evening", "weekly"], default="evening")
     parser.add_argument("--no-telegram", action="store_true")
     args = parser.parse_args()
 
-    print(f"=== Standalone Research Terminal v1.8 [{args.mode.upper()}] @ {now_ist_str()} ===")
+    print(f"=== Standalone Research Terminal v1.9 [{args.mode.upper()}] @ {now_ist_str()} ===")
     watchlist = load_watchlist()
     print(f"[INFO] Loaded {len(watchlist)} symbols from watchlist.csv.")
 
@@ -2565,13 +3241,39 @@ def main():
         if BSE_TMP_DIR.exists():
             shutil.rmtree(BSE_TMP_DIR, ignore_errors=True)
 
-    # Anti-403 XML RSS Fallback Layer (BSE announcements.xml + cookie-free NSE public XML RSS pack)
+    # Layer 1 (v1.9): Whole-market NSE JSON API fallback when BSE API returns 403/degraded
+    st_nse_api = "SKIPPED"
+    if st_ann != "OK" or st_act != "OK" or st_res not in ("OK", "OK_FROM_FILINGS"):
+        print(f"[INFO] BSE API status (ann={st_ann}, act={st_act}, res={st_res}) — trying NSE filings-page JSON API...")
+        nse_api_f, nse_api_act, nse_api_res, st_nse_api = fetch_nse_market_fallback(watchlist, days_back=days_back, days_ahead=45)
+        if nse_api_f:
+            seen_fids = {f["news_id"] for f in filings}
+            for nf in nse_api_f:
+                if nf["news_id"] not in seen_fids:
+                    filings.append(nf)
+                    seen_fids.add(nf["news_id"])
+            if st_ann != "OK":
+                st_ann = f"NSE_API({st_ann})"
+        if nse_api_act:
+            corp_actions.extend(nse_api_act)
+            if st_act != "OK":
+                st_act = f"NSE_API({st_act})"
+        if nse_api_res:
+            results_cal.extend(nse_api_res)
+            if st_res != "OK":
+                st_res = f"NSE_API({st_res})"
+
+    # Layer 2 (v1.9): Dual-Exchange Cookie-Free XML RSS Pack (BSE XML + NSE XML)
     st_nse_rss = "SKIPPED"
+    st_bse_xml_cal = "SKIPPED"
     nse_rss_notices = []
-    if st_ann != "OK" or st_res not in ("OK", "OK_FROM_FILINGS"):
-        print(f"[INFO] BSE API status (ann={st_ann}, act={st_act}, res={st_res}) — engaging official XML RSS fallbacks...")
-        bse_rss_filings, st_bse_rss = fetch_bse_announcements_rss(http_sess, watchlist)
-        nse_rss_filings, nse_rss_res, nse_rss_notices, st_nse_rss = fetch_nse_rss_pack(watchlist)
+    if st_ann != "OK" or st_act != "OK" or st_res not in ("OK", "OK_FROM_FILINGS"):
+        print(f"[INFO] Engaging dual-exchange XML RSS fallbacks (BSE XML + NSE XML)...")
+        rss_age = max(days_back + 3, 7)
+        bse_rss_filings, st_bse_rss = fetch_bse_announcements_rss(http_sess, watchlist, max_age_days=rss_age)
+        bse_xml_act, bse_xml_res, st_bse_xml_cal = fetch_bse_xml_calendar(http_sess, watchlist)
+        nse_rss_filings, nse_rss_actions, nse_rss_res, nse_rss_notices, st_nse_rss = fetch_nse_rss_pack(watchlist, max_age_days=rss_age)
+
         extra_f = bse_rss_filings + nse_rss_filings
         if extra_f:
             seen_fids = {f["news_id"] for f in filings}
@@ -2579,16 +3281,20 @@ def main():
                 if ef["news_id"] not in seen_fids:
                     filings.append(ef)
                     seen_fids.add(ef["news_id"])
-            if st_ann != "OK":
+            if str(st_ann).startswith("HTTP_") or st_ann == "DEGRADED":
                 st_ann = f"RSS_FALLBACK({st_ann})"
-        if nse_rss_res:
-            seen_rk = {(r["symbol"], r["meeting_date"]) for r in results_cal}
-            for rr in nse_rss_res:
-                if (rr["symbol"], rr["meeting_date"]) not in seen_rk:
-                    results_cal.append(rr)
-                    seen_rk.add((rr["symbol"], rr["meeting_date"]))
-            if st_res != "OK":
-                st_res = f"NSE_RSS({st_res})"
+
+        extra_act = bse_xml_act + nse_rss_actions
+        if extra_act:
+            corp_actions.extend(extra_act)
+            if str(st_act).startswith("HTTP_") or st_act == "DEGRADED":
+                st_act = f"XML_RSS({st_act})"
+
+        extra_res = bse_xml_res + nse_rss_res
+        if extra_res:
+            results_cal.extend(extra_res)
+            if str(st_res).startswith("HTTP_") or st_res == "DEGRADED":
+                st_res = f"XML_RSS({st_res})"
 
     # Supplement with NSE-only stocks (e.g., stocks listed exclusively on NSE)
     nse_filings, nse_actions, st_nse_only = fetch_nse_only_updates(watchlist, days_back=days_back)
@@ -2601,29 +3307,48 @@ def main():
     if nse_actions:
         corp_actions = corp_actions + nse_actions
 
-    # Smart Cache Retention: never wipe upcoming corp actions / results / recent filings on transient HTTP_403!
-    if st_act != "OK" and not corp_actions:
-        cached_act = []
-        for a in prev_out.get("corporate_actions", []):
-            ex_d = parse_any_date(a.get("ex_date", ""))
-            if ex_d is None or ex_d >= today_date:
-                cached_act.append(a)
-        if cached_act:
-            corp_actions = cached_act
-            st_act = f"CACHED_FALLBACK({st_act})"
+    # Layer 3 (v1.9): Persistent Calendar Ledger (`calendar_state.json`) + `yfinance` Est. (Yahoo) Gap-Filler
+    cal_state = load_json(CALENDAR_STATE_FILE, {
+        "updated_at": "",
+        "yahoo_refreshed_at": "",
+        "corporate_actions": prev_out.get("corporate_actions", []),
+        "results_calendar": prev_out.get("results_calendar", []),
+    })
+    _, _, tmp_cal_state = reconcile_calendar_ledger(
+        cal_state, watchlist, corp_actions, results_cal, [], [], today_date
+    )
+    confirmed_res_syms = {r["symbol"] for r in tmp_cal_state["results_calendar"] if r.get("confidence") == "confirmed"}
+    confirmed_act_syms = {a["symbol"] for a in tmp_cal_state["corporate_actions"] if a.get("confidence") == "confirmed"}
 
-    if st_res not in ("OK", "OK_FROM_FILINGS") and len(results_cal) < len(prev_out.get("results_calendar", [])):
-        seen_rk = {(r["symbol"], r["meeting_date"]) for r in results_cal}
-        kept_cache = 0
-        for r in prev_out.get("results_calendar", []):
-            md = parse_any_date(r.get("meeting_date", ""))
-            if md is None or md >= today_date:
-                if (r["symbol"], r["meeting_date"]) not in seen_rk:
-                    results_cal.append(r)
-                    seen_rk.add((r["symbol"], r["meeting_date"]))
-                    kept_cache += 1
-        if kept_cache and str(st_res).startswith("HTTP_"):
-            st_res = f"CACHED_FALLBACK({st_res})"
+    st_yf_cal = "CACHED"
+    est_actions, est_results = [], []
+    need_yf = args.mode in ("morning", "evening", "weekly")
+    if need_yf and cal_state.get("yahoo_refreshed_at") and (tmp_cal_state["results_calendar"] or tmp_cal_state["corporate_actions"]):
+        try:
+            last_yf_dt = datetime.strptime(cal_state["yahoo_refreshed_at"][:16], "%Y-%m-%d %H:%M").replace(tzinfo=IST)
+            if (now_ist() - last_yf_dt) < timedelta(hours=12):
+                need_yf = False
+        except Exception:
+            pass
+
+    if need_yf:
+        print(f"[INFO] Running yfinance calendar estimate gap-filler ({len(watchlist) - len(confirmed_res_syms)} stocks without confirmed results date)...")
+        est_actions, est_results, st_yf_cal = fetch_yfinance_calendar_estimates(
+            watchlist, confirmed_res_syms, confirmed_act_syms, days_ahead=60
+        )
+        cal_state["yahoo_refreshed_at"] = now_ist_str()
+    elif args.mode == "midday":
+        st_yf_cal = "SKIPPED_MIDDAY"
+
+    corp_actions, results_cal, new_cal_state = reconcile_calendar_ledger(
+        cal_state, watchlist, corp_actions, results_cal, est_actions, est_results, today_date
+    )
+    save_json(CALENDAR_STATE_FILE, new_cal_state)
+
+    if str(st_act).startswith("HTTP_") and corp_actions:
+        st_act = f"LEDGER_FALLBACK({st_act})"
+    if str(st_res).startswith("HTTP_") and results_cal:
+        st_res = f"LEDGER_FALLBACK({st_res})"
 
     if str(st_ann).startswith(("HTTP_", "RSS_FALLBACK")) and len(filings) == 0:
         cutoff_keep = (today_date - timedelta(days=4)).strftime("%Y-%m-%d")
@@ -2684,7 +3409,10 @@ def main():
         "bse_actions": st_act,
         "bse_results": st_res,
         "bse_notices": st_not,
+        "bse_xml_cal": st_bse_xml_cal,
+        "nse_api": st_nse_api,
         "nse_rss": st_nse_rss,
+        "yf_calendar": st_yf_cal,
         "regulator_rss": st_reg,
         "nse_only": st_nse_only,
         "global_macro": st_mac,
@@ -2693,7 +3421,7 @@ def main():
         "youtube": st_yt,
     }
     degraded = [k for k, v in sources_status.items() if str(v).startswith("HTTP_") or v == "DEGRADED"]
-    cached_fb = [k for k, v in sources_status.items() if "CACHED_FALLBACK" in str(v) or "RSS_FALLBACK" in str(v)]
+    cached_fb = [k for k, v in sources_status.items() if any(tag in str(v) for tag in ("CACHED_FALLBACK", "RSS_FALLBACK", "LEDGER_FALLBACK", "XML_RSS", "NSE_API"))]
     if not watchlist:
         health = {
             "status": "EMPTY_WATCHLIST",
@@ -2703,7 +3431,7 @@ def main():
     elif degraded or cached_fb:
         flagged = sorted(set(degraded + cached_fb))
         status_lbl = "PARTIAL_CACHED" if cached_fb and not any(k in ("global_macro", "broker_news") for k in degraded) else "DEGRADED"
-        note = "Using BSE/NSE/SEBI/RBI XML RSS + last valid cached calendar while BSE API returns 403 from cloud IP." if any("403" in str(sources_status[k]) for k in flagged) else "Check Actions log if persistent."
+        note = "Using NSE API + BSE/NSE/SEBI/RBI XML RSS + persistent calendar ledger (with Est. Yahoo gap-filler) while BSE API returns 403 from cloud IP." if any("403" in str(sources_status[k]) for k in flagged) else "Check Actions log if persistent."
         health = {
             "status": status_lbl,
             "message": f"Partial fallback on {', '.join(flagged)} ({', '.join(f'{k}={sources_status[k]}' for k in flagged)}) — {note}",

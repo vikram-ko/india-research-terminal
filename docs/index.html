@@ -109,6 +109,11 @@
       background: rgba(127, 29, 29, 0.3);
       color: #fecaca;
     }
+    .banner.info {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(12, 74, 110, 0.28);
+      color: #bae6fd;
+    }
 
     .card {
       background: var(--card);
@@ -375,6 +380,39 @@
       border-radius: 12px;
       padding: 10px 12px;
     }
+    .macro-tile.stress-high {
+      border-color: rgba(248, 113, 113, 0.58);
+      background: linear-gradient(180deg, rgba(127, 29, 29, 0.24), var(--card) 75%);
+    }
+    .macro-tile.stress-warn {
+      border-color: rgba(245, 158, 11, 0.52);
+      background: linear-gradient(180deg, rgba(120, 53, 15, 0.20), var(--card) 75%);
+    }
+    .macro-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .regime-card {
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .regime-card.shock {
+      border-color: rgba(248, 113, 113, 0.6);
+      background: rgba(127, 29, 29, 0.26);
+    }
+    .regime-card.caution {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(120, 53, 15, 0.24);
+    }
+    .regime-card.normal {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(6, 78, 59, 0.22);
+    }
     .macro-reg { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
     .macro-name { font-size: 13px; font-weight: 700; margin-top: 2px; }
     .macro-nums { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; font-variant-numeric: tabular-nums; }
@@ -508,12 +546,15 @@
 
     <!-- TAB 3: GLOBAL MACRO -->
     <section class="tab-view" id="tab-macro">
+      <input class="search-box" id="macroSearch" type="search" placeholder="Filter geopolitics, crude, Fed, RBI, tariffs, gold headlines..." style="margin-bottom:10px;" />
       <div id="macroContent"></div>
     </section>
 
     <!-- TAB 4: MEDIA (BROKER NEWS + X VIDEOS + YOUTUBE) -->
     <section class="tab-view" id="tab-media">
       <input class="search-box" id="mediaSearch" type="search" placeholder="Filter desk news, videos, or type ANY off-watchlist stock to vet..." />
+      <div class="chip-row" id="recentDossiersRowMedia" style="display:none;margin-top:10px;"></div>
+      <div id="dossierSlotMedia"></div>
       <div id="vetCardMedia" style="margin-top:10px;"></div>
       <div id="mediaContent"></div>
     </section>
@@ -678,6 +719,7 @@
     let selectedVetSym = "";
     let mediaDeskFilter = "ALL";
     let ytFilter = "ALL";
+    let macroNewsFilter = "ALL";
     let watchlistItems = [];
     let ytItems = [];
     let activeGroup = "ALL";
@@ -759,18 +801,90 @@
       };
     }
 
+    function buildXMacroLinks() {
+      const mk = (q) => `https://x.com/search?q=${encodeURIComponent(q)}&f=live`;
+      return {
+        energyGeo: mk(`("Hormuz" OR "Iran" OR "OPEC" OR "Brent" OR "crude" OR "oil" OR "sanctions" OR "Red Sea") (from:Reuters OR from:markets OR from:Bloomberg OR from:JavierBlas OR from:Oil_Price OR from:FT OR from:WSJ) -filter:replies`),
+        fedYields: mk(`("Fed" OR "FOMC" OR "yields" OR "Treasury" OR "CPI" OR "inflation" OR "DXY" OR "RBI" OR "rupee") (from:NickTimiraos OR from:Reuters OR from:markets OR from:WSJ OR from:FT OR from:CNBC) -filter:replies`),
+        goldComm: mk(`("gold" OR "bullion" OR "silver" OR "copper" OR "safe haven" OR "commodities") (from:Reuters OR from:markets OR from:JavierBlas OR from:FT OR from:Bloomberg) -filter:replies`),
+        tariffsChina: mk(`("tariffs" OR "China" OR "rare earth" OR "export controls" OR "trade war" OR "semiconductor") (from:Reuters OR from:markets OR from:WSJ OR from:FT OR from:SCMPNews) -filter:replies`),
+      };
+    }
+
     function buildTrustedNewsUrls(symbol, companyName) {
       const sym = String(symbol || "").trim().toUpperCase();
       const shortName = cleanCompanyNameForX(companyName, sym);
-      const term = shortName.toUpperCase() === sym ? `"${sym}"` : `("${sym}" OR "${shortName}")`;
-      const enSites = "(site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com OR site:business-standard.com OR site:cnbctv18.com OR site:ndtvprofit.com OR site:thehindubusinessline.com OR site:financialexpress.com OR site:businesstoday.in OR site:etnownews.com OR site:zeebiz.com OR site:reuters.com OR site:bloomberg.com)";
+      // Exact full/short company phrase prevents generic 1-word collisions on Google Web Search
+      const exactTerm = shortName.toUpperCase() === sym ? `"${sym}"` : `"${shortName}"`;
+      const intitleTerm = shortName.toUpperCase() === sym ? `intitle:"${sym}"` : `(intitle:"${sym}" OR intitle:"${shortName}")`;
+      const enSites = "(site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com OR site:business-standard.com OR site:cnbctv18.com OR site:ndtvprofit.com OR site:thehindubusinessline.com OR site:financialexpress.com OR site:businesstoday.in OR site:etnownews.com OR site:zeebiz.com OR site:reuters.com OR site:bloomberg.com OR site:informistmedia.com)";
       const hiSites = "(site:hindi.moneycontrol.com OR site:hindi.economictimes.com OR site:hindi.cnbctv18.com OR site:zeebiz.com/hindi)";
-      const legalSites = "(site:barandbench.com OR site:livelaw.in)";
+      const legalSites = "(site:sebi.gov.in OR site:barandbench.com OR site:livelaw.in OR site:indiankanoon.org)";
+      const legalTerms = '(SEBI OR SAT OR NCLT OR NCLAT OR GST OR penalty OR "show cause" OR litigation OR insolvency)';
+      const enforceTerms = '("CBI" OR "Enforcement Directorate" OR "ED raid" OR "ED summons" OR "ED attaches" OR "PMLA" OR "SFIO" OR "EOW" OR "DRI" OR "DGGI" OR "Income Tax raid" OR "IT raid" OR "search and seizure" OR "provisional attachment" OR "fraud" OR "forensic audit" OR "whistleblower" OR "auditor resignation" OR "NFRA" OR "diversion of funds" OR "siphoning" OR "shell company" OR "fake invoice" OR "wilful defaulter" OR "pledge invocation")';
+      const ratingSites = "(site:crisilratings.com OR site:icra.in OR site:careratings.com OR site:indiaratings.co.in)";
+      const deepSites = "(site:the-ken.com OR site:themorningcontext.com OR site:informistmedia.com)";
       return {
-        en: `https://news.google.com/search?q=${encodeURIComponent(`${term} ${enSites} when:30d`)}&hl=en-IN&gl=IN&ceid=IN:en`,
-        hi: `https://news.google.com/search?q=${encodeURIComponent(`${term} ${hiSites} when:30d`)}&hl=hi&gl=IN&ceid=IN:hi`,
-        legal: `https://news.google.com/search?q=${encodeURIComponent(`${term} ${legalSites}`)}&hl=en-IN&gl=IN&ceid=IN:en`,
+        en: `https://news.google.com/search?q=${encodeURIComponent(`${intitleTerm} ${enSites} when:30d`)}&hl=en-IN&gl=IN&ceid=IN:en`,
+        hi: `https://news.google.com/search?q=${encodeURIComponent(`${intitleTerm} ${hiSites} when:30d`)}&hl=hi&gl=IN&ceid=IN:hi`,
+        // Standard Google Web Search honors site: strictly & searches multi-year legal/regulatory archives
+        legal: `https://www.google.com/search?q=${encodeURIComponent(`${exactTerm} ${legalSites} ${legalTerms}`)}`,
+        enforcement: `https://www.google.com/search?q=${encodeURIComponent(`${exactTerm} ${enforceTerms}`)}`,
+        ratings: `https://www.google.com/search?q=${encodeURIComponent(`${exactTerm} ${ratingSites}`)}`,
+        deepdives: `https://www.google.com/search?q=${encodeURIComponent(`${exactTerm} ${deepSites}`)}`,
       };
+    }
+
+    // ---- Earnings-Proximity Risk Helper (VCP Pre-Trade Gap Check) ----
+    const MONTHS_IDX = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+    function parseAnyDateJS(raw) {
+      const s = String(raw || "").trim().replace(/T.*$/, "").replace(/\s+\d{2}:\d{2}.*$/, "").trim();
+      if (!s || s === "-" || s === "Announced") return null;
+      let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      m = s.match(/^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-]+(\d{4})$/);
+      if (m) {
+        const mo = MONTHS_IDX[m[2].slice(0, 3).toLowerCase()];
+        if (mo !== undefined) return new Date(Number(m[3]), mo, Number(m[1]));
+      }
+      m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+      return null;
+    }
+
+    function getDaysUntilResults(symbol) {
+      const rc = (feedData && feedData.results_calendar) || [];
+      const sym = String(symbol || "").toUpperCase();
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let best = null;
+      for (const r of rc) {
+        if (String(r.symbol || "").toUpperCase() !== sym) continue;
+        const dt = parseAnyDateJS(r.meeting_date);
+        if (!dt) continue;
+        const diff = Math.round((dt - today) / 86400000);
+        if (diff >= 0 && (best === null || diff < best.days)) {
+          best = { days: diff, dateStr: r.meeting_date };
+        }
+      }
+      return best;
+    }
+
+    function renderEarningsBadge(symbol) {
+      const info = getDaysUntilResults(symbol);
+      if (!info || info.days > 14) return "";
+      const lbl = info.days === 0 ? "⚠️ Results TODAY" : `⚠️ Results in ${info.days}d`;
+      const cls = info.days <= 7 ? "b-red" : "b-gold";
+      return `<span class="badge ${cls}" title="Upcoming board meeting: ${esc(info.dateStr)}">${esc(lbl)}</span>`;
+    }
+
+    function filingBadgeClass(f) {
+      if (!f.high_signal) return "b-gray";
+      const t = String(f.tag || "").toLowerCase();
+      if (t.includes("enforcement") || t.includes("fraud")) return "b-red";
+      if (t.includes("regulatory") || t.includes("rating")) return "b-gold";
+      if (t.includes("insider")) return "b-blue";
+      return "b-green";
     }
 
     function renderXRowHtml(symbol, companyName) {
@@ -1228,34 +1342,53 @@
       }
     }
 
+    function getActiveTabName() {
+      const el = document.querySelector(".tab-view.active");
+      return el ? el.id.replace("tab-", "") : "filings";
+    }
+
     function renderRecentDossiersRow() {
-      const row = document.getElementById("recentDossiersRow");
       const order = (lookupStore && lookupStore.order) || [];
-      if (!order.length) {
-        row.style.display = "none";
-        return;
-      }
-      row.style.display = "flex";
-      row.innerHTML = `<span style="font-size:11px;color:#8da2b8;align-self:center;font-weight:700;flex:0 0 auto;">60d Dossiers:</span>` +
-        order.map(s => `<button class="chip ${activeDossierSym === s ? "active" : ""}" data-open-dossier="${esc(s)}">${esc(s)}</button>`).join("");
-      row.querySelectorAll("[data-open-dossier]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const s = btn.dataset.openDossier;
-          activeDossierSym = (activeDossierSym === s) ? "" : s;
-          dossierSubTab = "filings";
-          renderRecentDossiersRow();
-          renderDossierSlot();
+      for (const rowId of ["recentDossiersRow", "recentDossiersRowMedia"]) {
+        const row = document.getElementById(rowId);
+        if (!row) continue;
+        if (!order.length) {
+          row.style.display = "none";
+          row.innerHTML = "";
+          continue;
+        }
+        row.style.display = "flex";
+        row.innerHTML = `<span style="font-size:11px;color:#8da2b8;align-self:center;font-weight:700;flex:0 0 auto;">60d Dossiers:</span>` +
+          order.map(s => `<button class="chip ${activeDossierSym === s ? "active" : ""}" data-open-dossier="${esc(s)}">${esc(s)}</button>`).join("");
+        row.querySelectorAll("[data-open-dossier]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const s = btn.dataset.openDossier;
+            activeDossierSym = (activeDossierSym === s) ? "" : s;
+            dossierSubTab = "filings";
+            renderRecentDossiersRow();
+            renderDossierSlot();
+          });
         });
-      });
+      }
     }
 
     function renderDossierSlot() {
-      const slot = document.getElementById("dossierSlot");
+      const activeTab = getActiveTabName();
+      const targetId = activeTab === "media" ? "dossierSlotMedia" : "dossierSlot";
+      const otherId = activeTab === "media" ? "dossierSlot" : "dossierSlotMedia";
+      const otherSlot = document.getElementById(otherId);
+      if (otherSlot) otherSlot.innerHTML = "";
+      const slot = document.getElementById(targetId);
+      if (!slot) return;
+
       if (!activeDossierSym || !lookupStore || !lookupStore.dossiers || !lookupStore.dossiers[activeDossierSym]) {
-        slot.innerHTML = dossierStatusMsg && !document.getElementById("vetCardFilings").innerHTML
+        const vetBoxId = activeTab === "media" ? "vetCardMedia" : "vetCardFilings";
+        const vetEmpty = !document.getElementById(vetBoxId)?.innerHTML;
+        slot.innerHTML = (dossierStatusMsg && vetEmpty)
           ? `<div class="banner show ok">${esc(dossierStatusMsg)}</div>` : "";
         return;
       }
+
       const d = lookupStore.dossiers[activeDossierSym];
       const p = d.price || {};
       const sm = d.summary || {};
@@ -1265,6 +1398,10 @@
       const offCls = Number.isFinite(off52) ? (off52 >= -10 ? "up" : (off52 >= -25 ? "" : "dn")) : "";
       const filList = (d.filings || []).filter(f => !dossierHighOnly || f.high_signal);
       const medList = d.media || [];
+      const proxDays = sm.days_to_results;
+      const proxBadge = (proxDays !== null && proxDays !== undefined && proxDays <= 14)
+        ? `<span class="badge ${proxDays <= 7 ? "b-red" : "b-gold"}" style="margin-left:4px;">${proxDays === 0 ? "⚠️ Results TODAY" : `⚠️ Results in ${proxDays}d`}</span>`
+        : "";
 
       let bodyHtml = "";
       if (dossierSubTab === "filings") {
@@ -1280,7 +1417,7 @@
             <div class="sub-filing">
               <div class="card-head">
                 <div class="meta-line" style="margin-top:0;">${esc(f.timestamp || "")} • ${esc(f.category || "")}</div>
-                <span class="badge ${f.high_signal ? "b-green" : "b-gray"}">${esc(f.tag || "Filing")}</span>
+                <span class="badge ${filingBadgeClass(f)}">${esc(f.tag || "Filing")}</span>
               </div>
               <div class="headline" style="margin-top:4px;font-size:13px;">${esc(f.headline)}</div>
               <div class="link-row" style="margin-top:6px;">
@@ -1290,21 +1427,26 @@
             </div>`).join("");
         }
       } else {
-        bodyHtml = `<div class="meta-line" style="margin:10px 0 6px;font-weight:700;">Trusted-Desk Media (Last 30d • ${medList.length} articles, EN + HI + Legal)</div>`;
+        bodyHtml = `<div class="meta-line" style="margin:10px 0 6px;font-weight:700;">Strictly Headline-Matched Media (${medList.length} articles • Red Flags &amp; Catalysts first)</div>`;
         if (!medList.length) {
-          bodyHtml += `<div class="meta-line" style="padding:10px 0;">No trusted-desk articles returned in the last 30 days.</div>`;
+          bodyHtml += `<div class="meta-line" style="padding:10px 0;">No headline-matched trusted-desk articles in the last 30 days. Use the Legal, Enforcement, or Ratings buttons above for multi-year archive checks.</div>`;
         } else {
-          bodyHtml += medList.map(m => `
+          bodyHtml += medList.map(m => {
+            const bCls = m.desk_type === "Legal / Red Flag" || m.relevance === 0 ? "b-red"
+              : (m.desk_type === "Credit Rating" ? "b-gold" : (m.lang === "HI" ? "b-gold" : "b-blue"));
+            const relTag = m.relevance === 0 ? " · RED FLAG" : (m.desk_type === "Credit Rating" ? " · RATING" : "");
+            return `
             <div class="sub-filing">
               <div class="card-head">
-                <div class="meta-line" style="margin-top:0;">${esc(m.published || "")}</div>
-                <span class="badge ${m.desk_type === "Legal / Red Flag" ? "b-red" : (m.lang === "HI" ? "b-gold" : "b-blue")}">${esc(m.source || m.desk_type)}${m.lang === "HI" ? " · HI" : ""}</span>
+                <div class="meta-line" style="margin-top:0;">${esc(m.published || "")}${m.desk_type ? ` • ${esc(m.desk_type)}` : ""}</div>
+                <span class="badge ${bCls}">${esc(m.source || m.desk_type)}${m.lang === "HI" ? " · HI" : ""}${relTag}</span>
               </div>
               <div class="headline" style="margin-top:4px;font-size:13px;">${esc(m.title)}</div>
               <div class="link-row" style="margin-top:6px;">
                 <a class="mini-btn pdf" href="${esc(m.link)}" target="_blank" rel="noopener">Read Article ↗</a>
               </div>
-            </div>`).join("");
+            </div>`;
+          }).join("");
         }
       }
 
@@ -1312,8 +1454,8 @@
         <article class="dossier-card">
           <div class="card-head">
             <div>
-              <div class="sym">${esc(d.symbol)} <span class="badge b-blue" style="margin-left:4px;">${d.days || 60}D DOSSIER</span></div>
-              <div class="company">${esc(d.company || d.symbol)}${d.bse_code ? ` • BSE ${esc(d.bse_code)}` : ` • ${esc(d.exchange || "NSE")}`} • Updated ${esc(d.generated_at || "")}</div>
+              <div class="sym">${esc(d.symbol)} <span class="badge b-blue" style="margin-left:4px;">${d.days || 60}D DOSSIER</span>${proxBadge}</div>
+              <div class="company">${esc(d.company || d.symbol)}${d.bse_code ? ` • BSE ${esc(d.bse_code)}` : ` • ${esc(d.exchange || "NSE")}`} • Updated ${esc(d.generated_at || "")}${d.status && d.status !== "OK" ? ` • ${esc(d.status)}` : ""}</div>
             </div>
             <button class="mini-btn danger" id="closeDossierBtn">Close ✕</button>
           </div>
@@ -1323,7 +1465,7 @@
             <div class="stat-box"><div class="stat-lbl">LTP (${esc(p.as_of || "")})</div><div class="stat-val">₹${fmtNum(p.ltp, 2)} <span class="${p.chg_1d >= 0 ? "up" : "dn"}" style="font-size:11px;">${p.chg_1d >= 0 ? "+" : ""}${fmtNum(p.chg_1d, 1)}%</span></div></div>
             <div class="stat-box"><div class="stat-lbl">From 52W High</div><div class="stat-val ${offCls}">${fmtNum(p.pct_from_52w_high, 1)}%</div></div>
             <div class="stat-box"><div class="stat-lbl">1M / 3M Move</div><div class="stat-val">${p.chg_1m >= 0 ? "+" : ""}${fmtNum(p.chg_1m, 1)}% / ${p.chg_3m >= 0 ? "+" : ""}${fmtNum(p.chg_3m, 1)}%</div></div>
-            <div class="stat-box"><div class="stat-lbl">Red Flags / High-Sig</div><div class="stat-val"><span class="${sm.red_flag_count ? "dn" : "up"}">${sm.red_flag_count || 0}</span> / ${sm.high_signal_count || 0}</div></div>
+            <div class="stat-box"><div class="stat-lbl">Red Flags / Insider</div><div class="stat-val"><span class="${sm.red_flag_count ? "dn" : "up"}">${sm.red_flag_count || 0}</span> / ${sm.insider_deal_count || 0}</div></div>
           </div>` : ""}
           <div class="meta-line" style="margin-top:8px;">
             <b>Upcoming Results:</b> ${esc(sm.upcoming_results || "None published")} &nbsp;•&nbsp; <b>Corp Action:</b> ${esc(sm.upcoming_action || "None upcoming")}
@@ -1333,10 +1475,16 @@
             <a class="mini-btn" href="https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=${encodeURIComponent(d.symbol)}&tabIndex=equity" target="_blank" rel="noopener">NSE AI Summary ↗</a>
             <a class="mini-btn" href="https://www.screener.in/company/${encodeURIComponent(d.symbol)}/consolidated/" target="_blank" rel="noopener">Screener ↗</a>
             <a class="mini-btn" href="https://www.tradingview.com/chart/?symbol=NSE%3A${encodeURIComponent(d.symbol)}" target="_blank" rel="noopener">Chart ↗</a>
-            <a class="mini-btn" href="${esc(newsUrls.en)}" target="_blank" rel="noopener">EN Desks ↗</a>
-            <a class="mini-btn" href="${esc(newsUrls.hi)}" target="_blank" rel="noopener">HI Desks ↗</a>
             <button class="mini-btn primary" id="rerunDossierBtn">${dossierBusySym === d.symbol ? "Running..." : "↻ Refresh 60d"}</button>
             ${!inWl ? `<button class="mini-btn warn" id="trackDossierBtn">+ Track in Swing</button>` : `<span class="badge b-green" style="align-self:center;">In Watchlist</span>`}
+          </div>
+          <div class="link-row" style="margin-top:6px;">
+            <a class="mini-btn" href="${esc(newsUrls.en)}" target="_blank" rel="noopener">EN Desks ↗</a>
+            <a class="mini-btn" href="${esc(newsUrls.hi)}" target="_blank" rel="noopener">HI Desks ↗</a>
+            <a class="mini-btn warn" href="${esc(newsUrls.ratings)}" target="_blank" rel="noopener">Credit Ratings ↗</a>
+            <a class="mini-btn danger" href="${esc(newsUrls.legal)}" target="_blank" rel="noopener">Legal / SEBI ↗</a>
+            <a class="mini-btn danger" href="${esc(newsUrls.enforcement)}" target="_blank" rel="noopener">Enforcement / Fraud ↗</a>
+            <a class="mini-btn" href="${esc(newsUrls.deepdives)}" target="_blank" rel="noopener">Deep Dives ↗</a>
           </div>
           ${renderXRowHtml(d.symbol, d.company)}
           <div class="chip-row" style="margin-top:12px;margin-bottom:0;">
@@ -1428,9 +1576,12 @@
             <a class="mini-btn" href="https://www.tradingview.com/chart/?symbol=NSE%3A${encodeURIComponent(cand.symbol)}" target="_blank" rel="noopener">Chart ↗</a>
           </div>
           <div class="link-row" style="margin-top:6px;">
-            <a class="mini-btn" href="${esc(newsUrls.en)}" target="_blank" rel="noopener">EN Business Desks ↗</a>
-            <a class="mini-btn" href="${esc(newsUrls.hi)}" target="_blank" rel="noopener">HI Business Desks ↗</a>
-            <a class="mini-btn danger" href="${esc(newsUrls.legal)}" target="_blank" rel="noopener">Legal / Red Flags ↗</a>
+            <a class="mini-btn" href="${esc(newsUrls.en)}" target="_blank" rel="noopener">EN Desks ↗</a>
+            <a class="mini-btn" href="${esc(newsUrls.hi)}" target="_blank" rel="noopener">HI Desks ↗</a>
+            <a class="mini-btn warn" href="${esc(newsUrls.ratings)}" target="_blank" rel="noopener">Credit Ratings ↗</a>
+            <a class="mini-btn danger" href="${esc(newsUrls.legal)}" target="_blank" rel="noopener">Legal / SEBI ↗</a>
+            <a class="mini-btn danger" href="${esc(newsUrls.enforcement)}" target="_blank" rel="noopener">Enforcement / Fraud ↗</a>
+            <a class="mini-btn" href="${esc(newsUrls.deepdives)}" target="_blank" rel="noopener">Deep Dives ↗</a>
           </div>
           ${renderXRowHtml(cand.symbol, cand.company)}
           <div class="form-grid-2" style="margin-top:10px;">
@@ -1449,8 +1600,7 @@
       const oc = box.querySelector("[data-open-cached]");
       if (oc) oc.addEventListener("click", () => {
         activeDossierSym = cand.symbol;
-        dossierSubTab = "filings";
-        document.querySelector('[data-tab="filings"]').click();
+        dossierSubTab = containerId === "vetCardMedia" ? "media" : "filings";
         renderRecentDossiersRow();
         renderDossierSlot();
       });
@@ -1518,7 +1668,7 @@
           <article class="card">
             <div class="card-head">
               <div><div class="sym">${esc(n.symbol)}</div><div class="company">${esc(n.company)}</div></div>
-              <span class="badge b-gold">BSE Notice</span>
+              <span class="badge ${/sebi|rbi/i.test(n.source_tag || "") ? "b-red" : "b-gold"}">${esc(n.source_tag || "BSE Notice")}</span>
             </div>
             <div class="headline">${esc(n.title)}</div>
             <div class="meta-line">${esc(n.published || "")}</div>
@@ -1545,7 +1695,7 @@
                 <div class="sym">${esc(f.symbol)} <span style="font-size:11px;color:#8da2b8;font-weight:600;">${esc(f.group || "")}</span></div>
                 <div class="company">${esc(f.company)}</div>
               </div>
-              <span class="badge ${f.high_signal ? "b-green" : "b-gray"}">${esc(f.tag || "Filing")}</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">${renderEarningsBadge(f.symbol)}<span class="badge ${filingBadgeClass(f)}">${esc(f.tag || "Filing")}</span></div>
             </div>
             <div class="headline">${esc(f.headline)}</div>
             <div class="meta-line">${esc(f.timestamp || "")} • ${esc(f.category || "")}</div>
@@ -1593,7 +1743,7 @@
           <article class="card">
             <div class="card-head">
               <div><div class="sym">${esc(r.symbol)}</div><div class="company">${esc(r.company)}</div></div>
-              <span class="badge b-gold">${esc(r.meeting_date)}</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">${renderEarningsBadge(r.symbol)}<span class="badge b-gold">${esc(r.meeting_date)}</span></div>
             </div>
             <div class="meta-line">${esc(r.purpose || "Financial Results")}</div>
           </article>`).join("");
@@ -1601,26 +1751,139 @@
       box.innerHTML = html;
     }
 
+    function renderMacroTile(m) {
+      const isYield = m.unit === "%";
+      const valStr = isYield
+        ? `${fmtNum(m.last, 2)}%`
+        : `${m.unit ? esc(m.unit) : ""}${fmtNum(m.last, 2)}`;
+      let chgStr = `${m.chg_1d >= 0 ? "+" : ""}${fmtNum(m.chg_1d, 2)}%`;
+      let sub5d = `5d: ${m.chg_5d >= 0 ? "+" : ""}${fmtNum(m.chg_5d, 1)}%`;
+      if (isYield && m.chg_bps !== null && m.chg_bps !== undefined) {
+        chgStr = `${m.chg_bps >= 0 ? "+" : ""}${fmtNum(m.chg_bps, 0)} bps`;
+        if (m.chg_bps_5d !== null && m.chg_bps_5d !== undefined) {
+          sub5d = `5d: ${m.chg_bps_5d >= 0 ? "+" : ""}${fmtNum(m.chg_bps_5d, 0)} bps`;
+        }
+      }
+      // For headwind gauges (Crude, Yields, DXY, INR, VIX), rising = amber/red headwind; for equities/gold, rising = green
+      const upIsGood = !m.headwind_up;
+      const moveVal = isYield && m.chg_bps !== null && m.chg_bps !== undefined ? m.chg_bps : m.chg_1d;
+      const cls = upIsGood ? (moveVal >= 0 ? "up" : "dn") : (moveVal > 0 ? "dn" : "up");
+      const st = m.stress;
+      const tileCls = st ? (st.level === "high" ? "stress-high" : "stress-warn") : "";
+      const stBadge = st
+        ? `<span class="badge ${st.level === "high" ? "b-red" : "b-gold"}" style="font-size:9px;padding:2px 6px;">${esc(st.label)}</span>`
+        : "";
+      return `
+        <div class="macro-tile ${tileCls}">
+          <div class="macro-top">
+            <div class="macro-reg">${esc(m.region)}</div>
+            ${stBadge}
+          </div>
+          <div class="macro-name">${esc(m.name)}</div>
+          <div class="macro-nums">
+            <span class="macro-chg ${cls}">${esc(chgStr)}</span>
+            <span class="macro-5d">${esc(sub5d)}</span>
+          </div>
+          <div class="meta-line"><b>${valStr}</b> • ${esc(m.date || "")}</div>
+        </div>`;
+    }
+
     function renderMacro() {
       const box = document.getElementById("macroContent");
+      const q = (document.getElementById("macroSearch")?.value || "").trim().toLowerCase();
       const macro = (feedData && feedData.global_macro) || [];
-      let html = `<div class="sec-title">🌍 Global Markets &amp; Macro Cross-Assets (US · EU · China · Japan · S. Korea · UK · India)</div>`;
+      const regime = (feedData && feedData.macro_regime) || null;
+      const allMacroNews = (feedData && feedData.macro_news) || [];
+      let html = "";
+
+      if (regime && regime.level) {
+        const rCls = regime.level === "SHOCK" ? "shock" : (regime.level === "CAUTION" ? "caution" : "normal");
+        const bCls = regime.level === "SHOCK" ? "b-red" : (regime.level === "CAUTION" ? "b-gold" : "b-green");
+        const trigHtml = (regime.triggers && regime.triggers.length)
+          ? `<div class="meta-line" style="color:#e2e8f0;margin-top:6px;"><b>Active Triggers:</b> ${esc(regime.triggers.join(" · "))}</div>`
+          : "";
+        html += `
+          <div class="regime-card ${rCls}">
+            <div class="card-head" style="align-items:center;">
+              <div style="font-size:13.5px;font-weight:800;color:#fff;">Macro Regime Check</div>
+              <span class="badge ${bCls}">${esc(regime.label || regime.level)}</span>
+            </div>
+            <div class="company" style="color:#cbd5e1;margin-top:4px;">${esc(regime.summary || "")}</div>
+            ${trigHtml}
+          </div>`;
+      }
+
+      const shockTiles = macro.filter(m => m.kind === "shock" || ["Rates", "FX", "Commodities", "Macro"].includes(m.region) || m.name === "India VIX");
+      const eqTiles = macro.filter(m => !shockTiles.includes(m));
+
       if (!macro.length) {
-        html += `<div class="card"><div class="company">Run the cloud workflow once to populate global indices.</div></div>`;
+        html += `<div class="card"><div class="company">Run the cloud workflow once to populate global indices &amp; shock gauges.</div></div>`;
       } else {
-        html += `<div class="macro-grid">` + macro.map(m => {
-          const cls = m.chg_1d >= 0 ? "up" : "dn";
+        if (shockTiles.length) {
+          html += `<div class="sec-title">⚠️ Cross-Asset Shock Gauges (Crude · Bullion · Yields · DXY · INR · VIX)</div>`;
+          html += `<div class="macro-grid">${shockTiles.map(renderMacroTile).join("")}</div>`;
+        }
+        if (eqTiles.length) {
+          html += `<div class="sec-title">🌍 Global Equity Benchmarks (US · EU · China · Japan · S. Korea · UK · India)</div>`;
+          html += `<div class="macro-grid">${eqTiles.map(renderMacroTile).join("")}</div>`;
+        }
+      }
+
+      const xm = buildXMacroLinks();
+      html += `
+        <div class="sec-title">📡 Live Institutional Macro &amp; Geopolitics Strip (₹0)</div>
+        <div class="card" style="padding:12px;">
+          <div class="company" style="margin-top:0;margin-bottom:8px;">Scoped strictly to Reuters, Bloomberg, FT, WSJ, OilPrice, Javier Blas &amp; Nick Timiraos (no noise).</div>
+          <div class="x-row" style="margin-top:0;">
+            <a class="x-btn warn" href="${esc(xm.energyGeo)}" target="_blank" rel="noopener">X: Energy &amp; Geo ↗</a>
+            <a class="x-btn primary" href="${esc(xm.fedYields)}" target="_blank" rel="noopener">X: Fed / Yields ↗</a>
+            <a class="x-btn vid" href="${esc(xm.goldComm)}" target="_blank" rel="noopener">X: Gold &amp; Comm ↗</a>
+            <a class="x-btn" href="${esc(xm.tariffsChina)}" target="_blank" rel="noopener">X: Tariffs &amp; China ↗</a>
+          </div>
+          <div class="link-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+            <a class="mini-btn warn" href="https://oilprice.com/" target="_blank" rel="noopener">OilPrice Live ↗</a>
+            <a class="mini-btn pdf" href="https://tradingeconomics.com/bonds" target="_blank" rel="noopener">Global Bond Yields ↗</a>
+            <a class="mini-btn" href="https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx" target="_blank" rel="noopener">RBI Press Releases ↗</a>
+            <a class="mini-btn" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">CME FedWatch ↗</a>
+          </div>
+        </div>`;
+
+      const fNews = allMacroNews.filter(n => {
+        if (macroNewsFilter !== "ALL" && n.category !== macroNewsFilter) return false;
+        if (!q) return true;
+        return `${n.title} ${n.source} ${n.category}`.toLowerCase().includes(q);
+      });
+
+      html += `<div class="sec-title">🌐 Geopolitics &amp; Central Bank Wire (${fNews.length}/${allMacroNews.length})</div>`;
+      html += `
+        <div class="chip-row" id="macroNewsChips">
+          <button class="chip ${macroNewsFilter === "ALL" ? "active" : ""}" data-mn="ALL">All Macro</button>
+          <button class="chip ${macroNewsFilter === "Geopolitics / Energy" ? "active" : ""}" data-mn="Geopolitics / Energy">Geopolitics / Energy</button>
+          <button class="chip ${macroNewsFilter === "Fed / Yields / FX" ? "active" : ""}" data-mn="Fed / Yields / FX">Fed / Yields / FX</button>
+          <button class="chip ${macroNewsFilter === "Tariffs / Trade" ? "active" : ""}" data-mn="Tariffs / Trade">Tariffs / Trade</button>
+          <button class="chip ${macroNewsFilter === "Gold / Commodities" ? "active" : ""}" data-mn="Gold / Commodities">Gold / Commodities</button>
+        </div>`;
+
+      if (!fNews.length) {
+        html += `<div class="card"><div class="company">${allMacroNews.length ? "No macro headlines match your filter." : "Run a cloud scan to populate the Geopolitics & Central Bank Wire."}</div></div>`;
+      } else {
+        html += fNews.map(n => {
+          const bCls = n.category === "Geopolitics / Energy" ? "b-red"
+            : (n.category === "Fed / Yields / FX" ? "b-blue"
+            : (n.category === "Gold / Commodities" ? "b-gold" : "b-gray"));
           return `
-            <div class="macro-tile">
-              <div class="macro-reg">${esc(m.region)}</div>
-              <div class="macro-name">${esc(m.name)}</div>
-              <div class="macro-nums">
-                <span class="macro-chg ${cls}">${m.chg_1d >= 0 ? "+" : ""}${fmtNum(m.chg_1d, 2)}%</span>
-                <span class="macro-5d">5d: ${m.chg_5d >= 0 ? "+" : ""}${fmtNum(m.chg_5d, 1)}%</span>
-              </div>
-              <div class="meta-line">${fmtNum(m.last, 2)} • ${esc(m.date || "")}</div>
-            </div>`;
-        }).join("") + `</div>`;
+          <article class="card">
+            <div class="card-head">
+              <div class="company" style="color:#fff;font-weight:700;margin-top:0;">${esc(n.source || "Macro Wire")}</div>
+              <span class="badge ${bCls}">${esc(n.category || "Macro")}</span>
+            </div>
+            <div class="headline" style="margin-top:6px;">${esc(n.title)}</div>
+            <div class="meta-line">${esc(n.published || "")}</div>
+            <div class="link-row" style="margin-top:8px;">
+              <a class="mini-btn pdf" href="${esc(n.link)}" target="_blank" rel="noopener">Read Article ↗</a>
+            </div>
+          </article>`;
+        }).join("");
       }
 
       const ws = feedData && feedData.weekly_summary;
@@ -1637,6 +1900,10 @@
         html += `</div>`;
       }
       box.innerHTML = html;
+
+      box.querySelectorAll("[data-mn]").forEach(btn => {
+        btn.addEventListener("click", () => { macroNewsFilter = btn.dataset.mn; renderMacro(); });
+      });
     }
 
     function renderMedia() {
@@ -1650,6 +1917,7 @@
         if (mediaDeskFilter === "HI" && (n.lang || "EN") !== "HI") return false;
         if (mediaDeskFilter === "LEGAL" && n.desk_type !== "Legal / Red Flag") return false;
         if (mediaDeskFilter === "GLOBAL" && n.desk_type !== "Global Wire") return false;
+        if (mediaDeskFilter === "RATING" && n.desk_type !== "Credit Rating") return false;
         if (!q) return true;
         return `${n.symbol} ${n.company || ""} ${n.title} ${n.source || ""}`.toLowerCase().includes(q);
       });
@@ -1677,6 +1945,14 @@
             <a class="x-btn vid" href="${esc(xv.concalls)}" target="_blank" rel="noopener">Mgmt &amp; Concalls ↗</a>
             <a class="x-btn" href="${esc(xv.globalMacro)}" target="_blank" rel="noopener">Global Macro ↗</a>
           </div>
+          <div class="link-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+            <a class="mini-btn primary" href="https://www.nuvamawealth.com/live-news" target="_blank" rel="noopener">Nuvama Live Wire ↗</a>
+            <a class="mini-btn danger" href="https://www.sebi.gov.in/rss.html" target="_blank" rel="noopener">SEBI Orders RSS ↗</a>
+            <a class="mini-btn warn" href="https://www.rbi.org.in/Scripts/NotificationUser.aspx" target="_blank" rel="noopener">RBI Directives ↗</a>
+            <a class="mini-btn" href="https://www.icra.in/Rating/AllRatingRationales" target="_blank" rel="noopener">ICRA Ratings ↗</a>
+            <a class="mini-btn" href="https://www.crisilratings.com/en/home/our-business/ratings/rating-rationale.html" target="_blank" rel="noopener">CRISIL Ratings ↗</a>
+            <a class="mini-btn" href="https://www.indiaratings.co.in/" target="_blank" rel="noopener">Ind-Ra ↗</a>
+          </div>
         </div>`;
 
       html += `<div class="sec-title">🏦 Trusted-Desk Coverage &amp; Red Flags (${bnews.length}/${allNews.length})</div>`;
@@ -1686,6 +1962,7 @@
           <button class="chip ${mediaDeskFilter === "EN" ? "active" : ""}" data-md="EN">English</button>
           <button class="chip ${mediaDeskFilter === "HI" ? "active" : ""}" data-md="HI">Hindi</button>
           <button class="chip ${mediaDeskFilter === "GLOBAL" ? "active" : ""}" data-md="GLOBAL">Reuters / Bloomberg</button>
+          <button class="chip ${mediaDeskFilter === "RATING" ? "active" : ""}" data-md="RATING">Credit Ratings</button>
           <button class="chip ${mediaDeskFilter === "LEGAL" ? "active" : ""}" data-md="LEGAL">Legal / Red Flags</button>
         </div>`;
 
@@ -1787,7 +2064,7 @@
         <div class="wl-card-row">
           <div class="wl-top">
             <div class="wl-left">
-              <div class="wl-sym">${esc(w.symbol)} <span class="badge b-gray" style="margin-left:4px;">${esc(w.group || "Core")}</span>${exBadge}</div>
+              <div class="wl-sym">${esc(w.symbol)} <span class="badge b-gray" style="margin-left:4px;">${esc(w.group || "Core")}</span>${exBadge} ${renderEarningsBadge(w.symbol)}</div>
               <div class="wl-sub">${esc(w.company || "Auto-resolves on scan")}${w.bse_code ? ` • BSE ${esc(w.bse_code)}` : ""}${w.isin ? ` • ${esc(w.isin)}` : ""}</div>
             </div>
             <button class="mini-btn danger" data-rm="${esc(w.symbol)}">Remove</button>
@@ -1888,8 +2165,9 @@
         const h = meta.health || {};
         const gb = document.getElementById("globalBanner");
         if (h.status && h.status !== "OK") {
-          gb.innerHTML = `⚠️ <b>${esc(h.status)}:</b> ${esc(h.message || "")}`;
-          gb.className = "banner show";
+          const isCached = h.status === "PARTIAL_CACHED";
+          gb.innerHTML = `${isCached ? "ℹ️" : "⚠️"} <b>${esc(h.status)}:</b> ${esc(h.message || "")}`;
+          gb.className = isCached ? "banner show info" : "banner show";
         } else {
           gb.className = "banner";
         }
@@ -2147,12 +2425,17 @@
         document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        if (btn.dataset.tab === "filings" || btn.dataset.tab === "media") {
+          renderRecentDossiersRow();
+          renderDossierSlot();
+        }
       });
     });
 
     document.getElementById("filSearch").addEventListener("input", () => { selectedVetSym = ""; renderFilings(); });
     document.getElementById("highOnly").addEventListener("change", renderFilings);
     document.getElementById("calSearch").addEventListener("input", renderCalendar);
+    document.getElementById("macroSearch").addEventListener("input", renderMacro);
     document.getElementById("mediaSearch").addEventListener("input", () => { selectedVetSym = ""; renderMedia(); });
     document.getElementById("wlSearch").addEventListener("input", renderWatchlistTable);
     document.getElementById("refreshBtn").addEventListener("click", loadAll);

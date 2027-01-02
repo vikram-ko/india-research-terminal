@@ -720,6 +720,7 @@
     let mediaDeskFilter = "ALL";
     let ytFilter = "ALL";
     let macroNewsFilter = "ALL";
+    let calConfFilter = "ALL";
     let watchlistItems = [];
     let ytItems = [];
     let activeGroup = "ALL";
@@ -863,8 +864,9 @@
         const dt = parseAnyDateJS(r.meeting_date);
         if (!dt) continue;
         const diff = Math.round((dt - today) / 86400000);
-        if (diff >= 0 && (best === null || diff < best.days)) {
-          best = { days: diff, dateStr: r.meeting_date };
+        const isEst = r.confidence === "estimated";
+        if (diff >= 0 && (best === null || (!isEst && best.isEst) || (isEst === best.isEst && diff < best.days))) {
+          best = { days: diff, dateStr: r.meeting_date, isEst, source: r.source || "" };
         }
       }
       return best;
@@ -873,9 +875,13 @@
     function renderEarningsBadge(symbol) {
       const info = getDaysUntilResults(symbol);
       if (!info || info.days > 14) return "";
+      if (info.isEst) {
+        const lbl = info.days === 0 ? "~Est. Results TODAY" : `~Est. Results in ${info.days}d`;
+        return `<span class="badge b-gray" title="Estimated by Yahoo Finance (${esc(info.dateStr)}) — auto-replaces once exchange confirms">${esc(lbl)}</span>`;
+      }
       const lbl = info.days === 0 ? "⚠️ Results TODAY" : `⚠️ Results in ${info.days}d`;
       const cls = info.days <= 7 ? "b-red" : "b-gold";
-      return `<span class="badge ${cls}" title="Upcoming board meeting: ${esc(info.dateStr)}">${esc(lbl)}</span>`;
+      return `<span class="badge ${cls}" title="Exchange-confirmed board meeting: ${esc(info.dateStr)} (${esc(info.source)})">${esc(lbl)}</span>`;
     }
 
     function filingBadgeClass(f) {
@@ -885,6 +891,16 @@
       if (t.includes("regulatory") || t.includes("rating")) return "b-gold";
       if (t.includes("insider")) return "b-blue";
       return "b-green";
+    }
+
+    function filingDocLabel(url) {
+      const u = String(url || "").toLowerCase();
+      const isNse = u.includes("nseindia.") || u.includes("nsearchives.");
+      const isXml = u.endsWith(".xml");
+      if (isNse && isXml) return "NSE XML ↗";
+      if (isNse) return "NSE PDF ↗";
+      if (isXml) return "BSE XML ↗";
+      return "BSE PDF ↗";
     }
 
     function renderXRowHtml(symbol, companyName) {
@@ -1399,8 +1415,9 @@
       const filList = (d.filings || []).filter(f => !dossierHighOnly || f.high_signal);
       const medList = d.media || [];
       const proxDays = sm.days_to_results;
+      const proxEst = sm.upcoming_results_confidence === "estimated";
       const proxBadge = (proxDays !== null && proxDays !== undefined && proxDays <= 14)
-        ? `<span class="badge ${proxDays <= 7 ? "b-red" : "b-gold"}" style="margin-left:4px;">${proxDays === 0 ? "⚠️ Results TODAY" : `⚠️ Results in ${proxDays}d`}</span>`
+        ? `<span class="badge ${proxEst ? "b-gray" : (proxDays <= 7 ? "b-red" : "b-gold")}" style="margin-left:4px;">${proxEst ? (proxDays === 0 ? "~Est. Results TODAY" : `~Est. Results in ${proxDays}d`) : (proxDays === 0 ? "⚠️ Results TODAY" : `⚠️ Results in ${proxDays}d`)}</span>`
         : "";
 
       let bodyHtml = "";
@@ -1421,7 +1438,7 @@
               </div>
               <div class="headline" style="margin-top:4px;font-size:13px;">${esc(f.headline)}</div>
               <div class="link-row" style="margin-top:6px;">
-                ${f.pdf_url ? `<a class="mini-btn pdf" href="${esc(f.pdf_url)}" target="_blank" rel="noopener">BSE PDF ↗</a>` : ""}
+                ${f.pdf_url ? `<a class="mini-btn pdf" href="${esc(f.pdf_url)}" target="_blank" rel="noopener">${filingDocLabel(f.pdf_url)}</a>` : ""}
                 ${f.pdf_alt_url ? `<a class="mini-btn subtle" href="${esc(f.pdf_alt_url)}" target="_blank" rel="noopener">If Moved ↗</a>` : ""}
               </div>
             </div>`).join("");
@@ -1468,7 +1485,7 @@
             <div class="stat-box"><div class="stat-lbl">Red Flags / Insider</div><div class="stat-val"><span class="${sm.red_flag_count ? "dn" : "up"}">${sm.red_flag_count || 0}</span> / ${sm.insider_deal_count || 0}</div></div>
           </div>` : ""}
           <div class="meta-line" style="margin-top:8px;">
-            <b>Upcoming Results:</b> ${esc(sm.upcoming_results || "None published")} &nbsp;•&nbsp; <b>Corp Action:</b> ${esc(sm.upcoming_action || "None upcoming")}
+            <b>Upcoming Results:</b> ${esc(sm.upcoming_results || "None published")}${sm.upcoming_results && proxEst ? " <i>(Est. Yahoo)</i>" : ""} &nbsp;•&nbsp; <b>Corp Action:</b> ${esc(sm.upcoming_action || "None upcoming")}
           </div>
           <div class="link-row">
             ${d.bse_code ? `<a class="mini-btn pdf" href="https://www.bseindia.com/stock-share-price/-/-/${encodeURIComponent(d.bse_code)}/corp-announcements/" target="_blank" rel="noopener">BSE Archive ↗</a>` : ""}
@@ -1700,7 +1717,7 @@
             <div class="headline">${esc(f.headline)}</div>
             <div class="meta-line">${esc(f.timestamp || "")} • ${esc(f.category || "")}</div>
             <div class="link-row">
-              ${f.pdf_url ? `<a class="mini-btn pdf" href="${esc(f.pdf_url)}" target="_blank" rel="noopener">BSE PDF ↗</a>` : ""}
+              ${f.pdf_url ? `<a class="mini-btn pdf" href="${esc(f.pdf_url)}" target="_blank" rel="noopener">${filingDocLabel(f.pdf_url)}</a>` : ""}
               ${f.pdf_alt_url ? `<a class="mini-btn subtle" href="${esc(f.pdf_alt_url)}" target="_blank" rel="noopener" title="Fallback BSE folder — use only if BSE PDF shows Page Moved">If Moved ↗</a>` : ""}
               <a class="mini-btn" href="${esc(f.nse_url)}" target="_blank" rel="noopener">NSE AI Summary ↗</a>
               <a class="mini-btn" href="${esc(f.screener_url)}" target="_blank" rel="noopener">Screener ↗</a>
@@ -1716,39 +1733,84 @@
     function renderCalendar() {
       const box = document.getElementById("calendarList");
       const q = (document.getElementById("calSearch").value || "").trim().toLowerCase();
-      const actions = ((feedData && feedData.corporate_actions) || []).filter(a => !q || `${a.symbol} ${a.company} ${a.purpose} ${a.ex_date}`.toLowerCase().includes(q));
-      const results = ((feedData && feedData.results_calendar) || []).filter(r => !q || `${r.symbol} ${r.company} ${r.meeting_date}`.toLowerCase().includes(q));
+      const allActions = (feedData && feedData.corporate_actions) || [];
+      const allResults = (feedData && feedData.results_calendar) || [];
 
-      let html = `<div class="sec-title">💎 Upcoming Corporate Actions (${actions.length})</div>`;
+      const confFilter = (item) => {
+        const isEst = item.confidence === "estimated";
+        if (calConfFilter === "CONFIRMED" && isEst) return false;
+        if (calConfFilter === "ESTIMATED" && !isEst) return false;
+        return true;
+      };
+
+      const actions = allActions.filter(a => confFilter(a) && (!q || `${a.symbol} ${a.company} ${a.purpose} ${a.ex_date} ${a.source || ""}`.toLowerCase().includes(q)));
+      const results = allResults.filter(r => confFilter(r) && (!q || `${r.symbol} ${r.company} ${r.meeting_date} ${r.purpose || ""} ${r.source || ""}`.toLowerCase().includes(q)));
+
+      const confTotal = allActions.filter(x => x.confidence !== "estimated").length + allResults.filter(x => x.confidence !== "estimated").length;
+      const estTotal = allActions.filter(x => x.confidence === "estimated").length + allResults.filter(x => x.confidence === "estimated").length;
+
+      let html = `
+        <div class="chip-row" id="calConfChips" style="margin-top:10px;">
+          <button class="chip ${calConfFilter === "ALL" ? "active" : ""}" data-cc="ALL">All (${allActions.length + allResults.length})</button>
+          <button class="chip ${calConfFilter === "CONFIRMED" ? "active" : ""}" data-cc="CONFIRMED">Confirmed (${confTotal})</button>
+          <button class="chip ${calConfFilter === "ESTIMATED" ? "active" : ""}" data-cc="ESTIMATED">Est. Yahoo (${estTotal})</button>
+        </div>
+        <div class="meta-line" style="margin-top:0;margin-bottom:8px;">Persistent calendar ledger: once BSE/NSE confirms a date, it automatically replaces and locks over any <b>Est. (Yahoo)</b> entry.</div>`;
+
+      html += `<div class="sec-title">💎 Upcoming Corporate Actions (${actions.length})</div>`;
       if (!actions.length) {
-        html += `<div class="card"><div class="company">No upcoming dividends, splits, bonuses, or buybacks in the next 45 days.</div></div>`;
+        html += `<div class="card"><div class="company">No upcoming dividends, splits, bonuses, or buybacks match this filter.</div></div>`;
       } else {
-        html += actions.map(a => `
+        html += actions.map(a => {
+          const isEst = a.confidence === "estimated";
+          const srcBadge = isEst
+            ? `<span class="badge b-gray">Est. (Yahoo)</span>`
+            : `<span class="badge b-green">${esc(a.source || "Confirmed")}</span>`;
+          return `
           <article class="card">
             <div class="card-head">
               <div><div class="sym">${esc(a.symbol)}</div><div class="company">${esc(a.company)}</div></div>
-              <span class="badge b-blue">Ex: ${esc(a.ex_date)}</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+                ${srcBadge}
+                <span class="badge ${isEst ? "b-gray" : "b-blue"}">Ex: ${esc(a.ex_date)}</span>
+              </div>
             </div>
             <div class="headline">${esc(a.purpose)}</div>
             <div class="meta-line">Record Date: ${esc(a.record_date || "-")} • Payment: ${esc(a.payment_date || "-")}</div>
             <div class="link-row"><a class="mini-btn" href="${esc(a.nse_url)}" target="_blank" rel="noopener">NSE Filings ↗</a></div>
-          </article>`).join("");
+          </article>`;
+        }).join("");
       }
 
       html += `<div class="sec-title">📊 Upcoming Results / Board Meetings (${results.length})</div>`;
       if (!results.length) {
-        html += `<div class="card"><div class="company">No upcoming results dates published on BSE calendar yet.</div></div>`;
+        html += `<div class="card"><div class="company">No upcoming results dates match this filter yet.</div></div>`;
       } else {
-        html += results.map(r => `
+        html += results.map(r => {
+          const isEst = r.confidence === "estimated";
+          const srcBadge = isEst
+            ? `<span class="badge b-gray">Est. (Yahoo)</span>`
+            : `<span class="badge b-green">${esc(r.source || "Confirmed")}</span>`;
+          return `
           <article class="card">
             <div class="card-head">
               <div><div class="sym">${esc(r.symbol)}</div><div class="company">${esc(r.company)}</div></div>
-              <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">${renderEarningsBadge(r.symbol)}<span class="badge b-gold">${esc(r.meeting_date)}</span></div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+                ${renderEarningsBadge(r.symbol)}
+                ${srcBadge}
+                <span class="badge ${isEst ? "b-gray" : "b-gold"}">${esc(r.meeting_date)}</span>
+              </div>
             </div>
             <div class="meta-line">${esc(r.purpose || "Financial Results")}</div>
-          </article>`).join("");
+            <div class="link-row"><a class="mini-btn" href="${esc(r.nse_url)}" target="_blank" rel="noopener">NSE Filings ↗</a></div>
+          </article>`;
+        }).join("");
       }
       box.innerHTML = html;
+
+      box.querySelectorAll("[data-cc]").forEach(btn => {
+        btn.addEventListener("click", () => { calConfFilter = btn.dataset.cc; renderCalendar(); });
+      });
     }
 
     function renderMacroTile(m) {

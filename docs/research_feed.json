@@ -1,157 +1,596 @@
 {
   "meta": {
-    "generated_at": "2027-01-02 19:31 IST",
+    "generated_at": "2027-01-02 20:42 IST",
     "mode": "evening",
     "watchlist_count": 80,
     "mapped_bse_count": 79,
     "nse_only_symbols": [
       "TOTAL"
     ],
-    "high_signal_count": 0,
+    "high_signal_count": 2,
     "health": {
-      "status": "DEGRADED",
-      "message": "Feed warning on bse_announcements, bse_actions, bse_results (bse_announcements=HTTP_403, bse_actions=HTTP_403, bse_results=HTTP_403) — check Actions log if persistent.",
+      "status": "PARTIAL_CACHED",
+      "message": "Partial fallback on bse_actions, bse_announcements, bse_results (bse_actions=HTTP_403, bse_announcements=RSS_FALLBACK(HTTP_403), bse_results=HTTP_403) — Using BSE/NSE/SEBI/RBI XML RSS + last valid cached calendar while BSE API returns 403 from cloud IP.",
       "sources": {
-        "bse_announcements": "HTTP_403",
+        "bse_announcements": "RSS_FALLBACK(HTTP_403)",
         "bse_actions": "HTTP_403",
         "bse_results": "HTTP_403",
         "bse_notices": "OK",
+        "nse_rss": "OK_NSE_RSS(4/4)",
+        "regulator_rss": "OK(3/3)",
         "nse_only": "OK_NSE(1/1)",
         "global_macro": "OK",
-        "broker_news": "OK",
+        "macro_news": "OK(109)",
+        "broker_news": "OK(48)",
         "youtube": "OK"
       }
     }
   },
   "global_macro": [
     {
-      "region": "US",
-      "name": "S&P 500",
-      "ticker": "^GSPC",
-      "last": 7265.61,
-      "chg_1d": -0.9,
-      "chg_5d": -1.53,
-      "date": "2026-12-31"
-    },
-    {
-      "region": "US",
-      "name": "Nasdaq Comp",
-      "ticker": "^IXIC",
-      "last": 24493.17,
-      "chg_1d": -0.96,
-      "chg_5d": -2.14,
-      "date": "2026-12-31"
-    },
-    {
-      "region": "EU",
-      "name": "Euro Stoxx 50",
-      "ticker": "^STOXX50E",
-      "last": 6300.81,
-      "chg_1d": -0.17,
-      "chg_5d": 2.07,
-      "date": "2026-12-31"
-    },
-    {
-      "region": "EU",
-      "name": "DAX (Germany)",
-      "ticker": "^GDAXI",
-      "last": 26585.06,
-      "chg_1d": 0.35,
-      "chg_5d": 3.09,
-      "date": "2026-12-30"
-    },
-    {
-      "region": "China",
-      "name": "Shanghai Comp",
-      "ticker": "000001.SS",
-      "last": 3610.97,
-      "chg_1d": 0.76,
-      "chg_5d": 0.76,
-      "date": "2026-12-31"
-    },
-    {
-      "region": "China",
-      "name": "Hang Seng (HK)",
-      "ticker": "^HSI",
-      "last": 22773.48,
-      "chg_1d": 0.22,
-      "chg_5d": 0.8,
-      "date": "2026-12-31"
-    },
-    {
-      "region": "Japan",
-      "name": "Nikkei 225",
-      "ticker": "^N225",
-      "last": 61060.46,
-      "chg_1d": 0.5,
-      "chg_5d": 1.44,
-      "date": "2026-12-30"
-    },
-    {
-      "region": "S. Korea",
-      "name": "KOSPI",
-      "ticker": "^KS11",
-      "last": 5177.8,
-      "chg_1d": -1.16,
-      "chg_5d": 0.08,
-      "date": "2026-12-30"
-    },
-    {
-      "region": "UK",
-      "name": "FTSE 100",
-      "ticker": "^FTSE",
-      "last": 10960.3,
-      "chg_1d": 0.11,
-      "chg_5d": 1.46,
-      "date": "2026-12-31"
-    },
-    {
-      "region": "India",
-      "name": "Nifty 50",
-      "ticker": "^NSEI",
-      "last": 25275.5,
-      "chg_1d": -0.14,
-      "chg_5d": -0.02,
-      "date": "2027-01-01"
-    },
-    {
-      "region": "India",
-      "name": "India VIX",
-      "ticker": "^INDIAVIX",
-      "last": 13.37,
-      "chg_1d": -0.15,
-      "chg_5d": 2.3,
-      "date": "2026-12-31"
-    },
-    {
-      "region": "Macro",
-      "name": "USD / INR",
-      "ticker": "INR=X",
-      "last": 93.55,
-      "chg_1d": -0.14,
-      "chg_5d": 0.75,
-      "date": "2027-01-02"
-    },
-    {
-      "region": "Macro",
+      "kind": "shock",
+      "region": "Commodities",
       "name": "Brent Crude",
       "ticker": "BZ=F",
+      "unit": "$",
+      "headwind_up": true,
       "last": 90.33,
       "chg_1d": 3.79,
       "chg_5d": -0.35,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": {
+        "level": "high",
+        "label": "OIL SPIKE"
+      },
       "date": "2026-12-31"
     },
     {
-      "region": "Macro",
+      "kind": "shock",
+      "region": "Commodities",
+      "name": "WTI Crude",
+      "ticker": "CL=F",
+      "unit": "$",
+      "headwind_up": true,
+      "last": 80.87,
+      "chg_1d": 5.91,
+      "chg_5d": -0.52,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": {
+        "level": "high",
+        "label": "OIL SPIKE"
+      },
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "shock",
+      "region": "Commodities",
       "name": "Gold Futures",
       "ticker": "GC=F",
+      "unit": "$",
+      "headwind_up": false,
       "last": 3596.7,
       "chg_1d": 1.79,
       "chg_5d": -0.61,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
       "date": "2026-12-31"
+    },
+    {
+      "kind": "shock",
+      "region": "Commodities",
+      "name": "Silver Futures",
+      "ticker": "SI=F",
+      "unit": "$",
+      "headwind_up": false,
+      "last": 42.44,
+      "chg_1d": 5.38,
+      "chg_5d": 2.37,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "shock",
+      "region": "Rates",
+      "name": "US 10Y Yield",
+      "ticker": "^TNX",
+      "unit": "%",
+      "headwind_up": true,
+      "last": 5.2,
+      "chg_1d": 2.85,
+      "chg_5d": 3.42,
+      "chg_bps": 14.4,
+      "chg_bps_5d": 17.2,
+      "stress": {
+        "level": "high",
+        "label": "YIELD SPIKE"
+      },
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "shock",
+      "region": "Rates",
+      "name": "US 5Y Yield",
+      "ticker": "^FVX",
+      "unit": "%",
+      "headwind_up": true,
+      "last": 5.03,
+      "chg_1d": 3.31,
+      "chg_5d": 3.33,
+      "chg_bps": 16.1,
+      "chg_bps_5d": 16.2,
+      "stress": {
+        "level": "warn",
+        "label": "HIGH YIELD"
+      },
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "shock",
+      "region": "Rates",
+      "name": "US 3M T-Bill",
+      "ticker": "^IRX",
+      "unit": "%",
+      "headwind_up": true,
+      "last": 4.31,
+      "chg_1d": 0.09,
+      "chg_5d": -0.65,
+      "chg_bps": 0.4,
+      "chg_bps_5d": -2.8,
+      "stress": null,
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "shock",
+      "region": "FX",
+      "name": "US Dollar (DXY)",
+      "ticker": "DX-Y.NYB",
+      "unit": "",
+      "headwind_up": true,
+      "last": 107.44,
+      "chg_1d": 0.41,
+      "chg_5d": 1.01,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": {
+        "level": "high",
+        "label": "STRONG USD"
+      },
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "shock",
+      "region": "FX",
+      "name": "USD / INR",
+      "ticker": "INR=X",
+      "unit": "₹",
+      "headwind_up": true,
+      "last": 93.55,
+      "chg_1d": -0.14,
+      "chg_5d": 0.75,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": {
+        "level": "warn",
+        "label": "WEAK INR"
+      },
+      "date": "2027-01-02"
+    },
+    {
+      "kind": "shock",
+      "region": "India",
+      "name": "India VIX",
+      "ticker": "^INDIAVIX",
+      "unit": "",
+      "headwind_up": true,
+      "last": 13.37,
+      "chg_1d": -0.15,
+      "chg_5d": 2.3,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "equity",
+      "region": "US",
+      "name": "S&P 500",
+      "ticker": "^GSPC",
+      "unit": "",
+      "headwind_up": false,
+      "last": 7265.61,
+      "chg_1d": -0.9,
+      "chg_5d": -1.53,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "equity",
+      "region": "US",
+      "name": "Nasdaq Comp",
+      "ticker": "^IXIC",
+      "unit": "",
+      "headwind_up": false,
+      "last": 24493.17,
+      "chg_1d": -0.96,
+      "chg_5d": -2.14,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "equity",
+      "region": "EU",
+      "name": "Euro Stoxx 50",
+      "ticker": "^STOXX50E",
+      "unit": "",
+      "headwind_up": false,
+      "last": 6300.81,
+      "chg_1d": -0.17,
+      "chg_5d": 2.07,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "equity",
+      "region": "EU",
+      "name": "DAX (Germany)",
+      "ticker": "^GDAXI",
+      "unit": "",
+      "headwind_up": false,
+      "last": 26585.06,
+      "chg_1d": 0.35,
+      "chg_5d": 3.09,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
+      "date": "2026-12-30"
+    },
+    {
+      "kind": "equity",
+      "region": "China",
+      "name": "Shanghai Comp",
+      "ticker": "000001.SS",
+      "unit": "",
+      "headwind_up": false,
+      "last": 3610.97,
+      "chg_1d": 0.76,
+      "chg_5d": 0.76,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "equity",
+      "region": "Japan",
+      "name": "Nikkei 225",
+      "ticker": "^N225",
+      "unit": "",
+      "headwind_up": false,
+      "last": 61060.46,
+      "chg_1d": 0.5,
+      "chg_5d": 1.44,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
+      "date": "2026-12-30"
+    },
+    {
+      "kind": "equity",
+      "region": "S. Korea",
+      "name": "KOSPI",
+      "ticker": "^KS11",
+      "unit": "",
+      "headwind_up": false,
+      "last": 5177.8,
+      "chg_1d": -1.16,
+      "chg_5d": 0.08,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
+      "date": "2026-12-30"
+    },
+    {
+      "kind": "equity",
+      "region": "UK",
+      "name": "FTSE 100",
+      "ticker": "^FTSE",
+      "unit": "",
+      "headwind_up": false,
+      "last": 10960.3,
+      "chg_1d": 0.11,
+      "chg_5d": 1.46,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "equity",
+      "region": "India",
+      "name": "Nifty 50",
+      "ticker": "^NSEI",
+      "unit": "",
+      "headwind_up": false,
+      "last": 25275.5,
+      "chg_1d": -0.14,
+      "chg_5d": -0.02,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
+      "date": "2027-01-01"
+    }
+  ],
+  "macro_regime": {
+    "level": "SHOCK",
+    "label": "RISK-OFF / MACRO SHOCK",
+    "summary": "Multiple cross-asset stress thresholds active — tighten VCP breakout selectivity & watch gap risk.",
+    "triggers": [
+      "Brent Crude $90.33 (OIL SPIKE)",
+      "WTI Crude $80.87 (OIL SPIKE)",
+      "US 10Y Yield 5.20% (YIELD SPIKE)",
+      "US Dollar (DXY) 107.44 (STRONG USD)",
+      "US 5Y Yield 5.03% (HIGH YIELD)",
+      "USD / INR ₹93.55 (WEAK INR)"
+    ]
+  },
+  "macro_news": [
+    {
+      "title": "Trump restarts Iran war with massive strikes, says leader may have been killed",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 20:14 IST",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZV9BSjkwOG1SWG8zZVExRVg0U0N1Mk1TSGN5cGJGREFnWFBWQzlqclNOUFR0YXNQTUVIQWMtYnBSckJ3a2VqOHNaOEFDN0dEb2J6bFIyMUhWclk0NEl0V3p2bDVxNXhseTFqNTRWSkxRUndtaTg5VVlFVFRQc2VzSDlLN0ZPQjhoZHh0c0lTT0dWSVRVQkd4b0xJMmlYREMxZlpIR2d4OXJXNUE?oc=5"
+    },
+    {
+      "title": "Strait of Hormuz shipping grinds to a halt as US-Israel strikes hit Iran",
+      "source": "Business Standard",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 19:49 IST",
+      "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPTEE0QUoyNXNUYzZJVURtdWZidVVLUnozSll4NktRRi1lT01oakdfeDZqTnhWNTZBSE43ZjQyMXBxZk03SkhuVGZTZVN2TnZBdDhCbEU3eVViWlRkaHhzMUthTTcyUnI4dDBsdGNxOGRoYjNtcjJHblgzVjlCMVlWeTlkXzV4MmNCLXU5d2drc0RScWVQSm1Pdl82UnlBamlvWHc4WklPTzEyQ0ZtcEkyb1dpS0s1cHRaTDFXVDRsNlVqQlpzQWg1RVJTZ3pPSmRKRF9v0gHYAUFVX3lxTFBkYnJHaGRneGp5S2pXdXVzS1d1RjkwWHZIbGt0OFZHNENCZVY1Ny1ZN1o2eFRVOEVHTVFEa2N2MkhaNU5fNzhKbG5mR19tVW96MWZBTXFQbWRSUUMyYmR2elVqTEtKVmQzbHFWenZKWTZ6T004bTFhck5sN1dXTkUyMU1TTFB5SEJvTjJmMTBIYXNqZDZWVC1GY2VLb3hWMUVHNGJwYkZFdEhvVHZSdy1ZN3JRTjlKZE1NV2wxZkZtaUdlMGFFZFRqMXZZNU9ZR3pKVGtVNjMyeA?oc=5"
+    },
+    {
+      "title": "US Suspends Hormuz Transit Support as Iran Conflict Reignites",
+      "source": "Bloomberg",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 19:40 IST",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPdFBnVVNVSERGRDNka1hva3pBYlZhQkVSR0NjUjRRekg3R3B0SmZxRXZ0VjdxRzdfZks5YUtZY0pWV2J4X0dYYzBUbFlGRER3VEtobWNoTzRUdFBTc2l1UnhkUDhsbERZTmk2RnFvOXN2N0kxMUw5VWU4bGk5aERweTRRaTJqRmFOcmt2eGFvalU1SHMzWWgteWZ6UXlFMVhIUU9RM09iZU14Z2YwNzJYci1n?oc=5"
+    },
+    {
+      "title": "Iran War Triggers Widespread Disruptions Across Gulf Energy Ports",
+      "source": "OilPrice.com",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 19:27 IST",
+      "link": "https://oilprice.com/Latest-Energy-News/World-News/Iran-War-Triggers-Widespread-Disruptions-Across-Gulf-Energy-Ports.html"
+    },
+    {
+      "title": "What is the MOAB, the 'mother of all bombs' the US dropped on Iran",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 19:24 IST",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQMk1XYnZWQ3hxVDBRVktKYlRZUTRqT0llZVZMaHo2NGs2R3hOSVlPb25Od2pzUkJqVmlabC1COFpkY1V2YjQxMWRCUVJMdlBwckRvRFJsa3h4QXVmQmpjWjZqbFZ3dTFYcFJHODJKLS1vQ3BwenEyTWRpQUQ1UFpzRlN2VFU4LWZOQ3pMSEpzMnd5ODVvT3BONWotdHpMUDlOSXJqV2xYS0ttOUxw?oc=5"
+    },
+    {
+      "title": "Middle East ports order vessels to leave after Iran threats",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 19:14 IST",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQcmNMM2RZSkg3dlVHRExkZUlFRkdIbWNCclhwMnc5V0s5TnIwR1ZCa2RsNDFEQkhXNnQtSl9FWmhwOWU1UDdQLWhHSTFZSi1zLWpjek5wcFdPa3N1TWdVOTJJRHdLdmZmSU5XdEsyU3hzQjJOZ3E0M1gyS3QwYmdMdmdlejY2TXFaREJGbmU5YjNrclZ6V2R6ZG9YSDlIc0w0MC1EUzFNa2RJcXIxM3hF?oc=5"
+    },
+    {
+      "title": "Air travel chaos deepens in Middle East after renewed US-Iran hostilities",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 19:11 IST",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNR1VEVXhYQ0pFa1E2aDVfa3FCVHVobUZzZl9LMjRYLXYzcXFvcHJtV2RpakZDYW9CR1ZtWUl5X0xaelAwY084UndGMktQQjZ0U3hONm84amI3bGI2Q1ZmXy1tQUxTSExYSDktUmJEdFRHWE1ZczRSaFhMdXBwMjI4OFVUSUZkN01BWlJaaDlhRUpBb2tJRUtNQlZLNlBHNjZRNzliYkdEV0FtdExTMHk0?oc=5"
+    },
+    {
+      "title": "Gold, silver start 2027 on firm note amid renewed buying",
+      "source": "ET Retail",
+      "category": "Global Macro",
+      "published": "2027-01-02 18:50 IST",
+      "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNU2hIVUcxZ1VBUGVKeEl5Y1FoaUVOeHJiMHNyUmhseXUzcXBDeUxwUFNYSzAwV20tVHZBT200Yzh0Q0ROeUxSWURkNE5ncWo3eXZwZFRGYTBpdXZIVXJOVHB5dXVoVEl0cmhxZG0xX29Vam1JVHdKUnQ3TUtQQkhoYndZUDNTZzB2VlhZU09DT2otX2N4TWFPX0U3Zm9SNWpjeU05djI3Zlp6X19DZjNqbWpfNUFvaGp2UXNuX3VxZ21vY2R5SXJLR3o1V0ExdDhpeXpqc3I4ONIB3AFBVV95cUxPSkhxRDVLRGp1M0NNVDF3NTh0d0xsclM4bFo4RnllV0p4QjdaU1NmQXQtSU9TUmxZSjdWbDNXeWd6Y01EQUE5dGlmRk9PTm56dklQM0FZTnRHT0lFQktLNHRoUFhCU0x2QThVZVhkZlh6dDY4MFhlTUN1aWhOWUxKUXJzSmlmNGFJaUgyUVVScW5PMkZJRnZyZ2NmNEduTDlqcEJCQUdUbXpmX2Q4YU1BVERLemdpQmZGbDBGRmc2S180OW9QMEltcW0ybjU2ZTBKeUl1MTdVYzctWnZU?oc=5"
+    },
+    {
+      "title": "Iran Retaliates Across Gulf After New Wave of US-Israel Attacks",
+      "source": "Bloomberg",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 18:15 IST",
+      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOVnNVNC1JV1h1d0QyZ0pGd2lKQXJCcGRkbHdQZmR6bzdzWmhqZU9kNEQxcExsMGV2aTYwQzg2Q2V6NWRFX3F2WUtydXdWR2tJdXBYYWxtQjkxaHlDdEVNdS01dTZ0WEp2U2N5VkpycU5jeTJjeFowbWpwMFVqNUJHNm1ZbFJsSDFfbXRFUDBCX1VHX2hXYmtfb05WWUlMQ2hzMUNEZFJWeDQ0Q2psOW1UTUZLTEk?oc=5"
+    },
+    {
+      "title": "Trump's new Iran strikes test Democrats' power to rein in his military ambitions",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 18:04 IST",
+      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxObFhUTEhWVE04eXRKYjd6aUhfSkRyblNLUXZTYy05V0tfZ0k3U2lKMEhxYTBrZHplUm1iRmtILXViNFh1QUw2Zm5CaWs2UjhsQlczRHJlVnVibHY3aEdPMTlJaVptMWdtV3RDMzc1UExyUFJYMHFqcXBRLTdyY0M4cGhDZXZYa2hMS19YUE1mLTRvaWNDcmt4WVpUVW4ydmdGbkxzWTREaG5aOVprT0NHRDFPeDdLOVFDN3gwRkJaRGNrZ3c?oc=5"
+    },
+    {
+      "title": "Oil price seen surging towards $100 after US attacks on Iran",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 17:52 IST",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPaGpXZmlheEV0VWFmZjBKR25fSTAxYTlmRmVpZFZnX3VxN1pQUTRMWjMzcV90ckRnZnY2djNjM1AzVG5uTVNOdVpoUVpUekpWT0dZdXd5UC05VHN6SFVWN2s4OG9TRjcxaU11UzFXNzduaVVQT1ZaTlNCdUlybVZCZHctbmcwWjc2LUJXX0dsR2ZLaWxnbHNDcnBwUHYzeGc2YmFtRERtcmRJUERUMlE?oc=5"
+    },
+    {
+      "title": "Airlines cancel flights after US-Israeli strikes on Iran",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 17:46 IST",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZ1htOWtST0FNTUgwaUVLZ0FiazRPTV9xQkxwQkZwUjg0YXlYMXhVaG5RTDh1QVgtZmhRbDRSZUtjV2JWM3NOZUFxSnRDRmd5cF9FUC1pQXpfLVNIWk1pZ0FlLVptMFRZWTVFNGR1R294U1JvSENxUkQtay1lbmoxWjNaaTlmMzJnZ3RwckdLN1FiZDBUTVZid2FveV9uSG54NGNQZFRlM0toVjQ?oc=5"
+    },
+    {
+      "title": "IAEA says Iran's Isfahan nuclear complex was hit in attacks",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 16:57 IST",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQcU9tTmxUT0VkOTBCR3dQODJGV3RVUno2Q284WkhZdkdTMnlFLWV4X3hnc3FjRzdQSm8wT3hxd0kxODcwYWNBU2RVdWJKTVZURFFhNy01MXhWSUdtMmc5MW5rLTFMQ3Y5RHptNWxnR0pzNlZYSXBwT0NfcVh5aFBXMVBVcHNSWUFwZkMxUWlQdmw4WlY1T2RHVmJBY3VZNy1zLUpOeWtSRDlfd21NN3c?oc=5"
+    },
+    {
+      "title": "US Drops Its Biggest Non-Nuclear Bomb in Escalating Iran War",
+      "source": "Bloomberg",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 16:18 IST",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQdmExb2JaSDZueC1iOE5idGRfTHF3SGJlUTBFa0lSOGFiUGRDQVV1N2dyTXlrSnlkd052Qm5EeXJVQmJUUWh4QVlEbEtYcE8xVGtwdlBuci1VeUlnTXM2VW5STUFmWE1GQ0hudHhPSktlQU15TW9nMUZmbVVWTEVyRFVHMHVxSTJtWDc1aXpzSmNGbDRiVnZGQ3c2d0wwX3hvNzg0TFlMUENiU18yTWpBQg?oc=5"
+    },
+    {
+      "title": "Modi Calls for Energy Security Measures as Iran War Flares Up",
+      "source": "Bloomberg",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 16:05 IST",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOaUNaU2psOEx4N0dsMmFjbVVzTkpaRkZWWjJDRDJPbEVIUmI0djAxajljVTllN21pZW1BU2pEUWpCNlFrdXVfVmpkbDl2VEJQcXc1MGRiZ0plaWoySEFPUUo3Wm1qdmpQekpYUjdyU0pyVk9rcTB5a2xORnByZ2RkVGktanE3dWxkclRRMWNkeGNkSmNHdHRhSE9nSHRqNTZPMGJyTkVZcGpKeXl5V1pISUpR?oc=5"
+    },
+    {
+      "title": "US and Israel Reignite Iran Conflict With Wave of Attacks",
+      "source": "Bloomberg",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 15:48 IST",
+      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNa3dSM3ZjQnZ1TV9pZFZtNW9sV3pBYzFIZ1BjUkJubWxGWnpiVy05N1NMSEFwWnZzbUhnVFB4YWVtUFloSGpvTEF5OFZUUlI2Q0lfZ0RrZ2EtWmU4d2FGeU8wMkZ4a0dpSTZrZEM3Z3FSMnRub3NlX01Rbkk4VHRvVk9yRHRiVzBHX2tmbndEbGJvUTNqTnVsQW0wdGFoQ0Z3UEE?oc=5"
+    },
+    {
+      "title": "US suspends transit support for Strait of Hormuz as Iran strikes resume",
+      "source": "Business Standard",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 15:25 IST",
+      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPYXEzdkVlS0w1ZS0tUnVLeFlqcHNFeWhzVzVTSHF0WnV6VjlMQnp4YWFoaHBqM1g4dkJTUkpqRVU0YTZQMDBRWGkzVDdSdFZEYm9OZERkVnhNRzZlckh5RFdEZkt4SjZCY04tcmxMeWVBSm8teUJFRDRfMVdENnhxd3dGaVlvcnllODBPUmxGWlZYMTE5QWtyQjE3cFJMZHdpWFpfeXRtOUkxN0QzbHRRbDJYckh1cUVqbGU0WnVvSkFacTNITEp1U2RtUFc1UFRhX0HSAdcBQVVfeXFMTUhhNkpINjkzQW9iYUZfWFdRUmkzYk0yMTRveXlaOEt3X0RJcW4zM2ZNMEhzaktRQ2dhcFR4U0piMFYyV28xd1BnVEtsNGhlcFljRWxhazB1a0NUdE8xelZUNnE5NHlvRWxyc2k1bEJjOHlBbmE1QldJYUl1Z3Q5aUtDRlJFU0E3bHRjMGZudVljbGJBWHJfQ29PdFVPUnhzQXdXMUZsQ3UtUkNmYmtua0FvYWo2R3BWWDBMaUsxWUs2VENfZjVCWTdJVjlXVGoxQUN2R2RpMTQ?oc=5"
+    },
+    {
+      "title": "Deadly Airstrikes Sweep Iraq as U.S. Embassy Comes Under Attack",
+      "source": "OilPrice.com",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 15:12 IST",
+      "link": "https://oilprice.com/Latest-Energy-News/World-News/Deadly-Airstrikes-Sweep-Iraq-as-US-Embassy-Comes-Under-Attack.html"
+    },
+    {
+      "title": "Amid cyber threats, RBI starts hiring chiefs for AI, tech, information security",
+      "source": "ET CISO",
+      "category": "Fed / Yields / FX",
+      "published": "2027-01-02 15:04 IST",
+      "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQaER1NHpOYUZtSmV0QWhDQ3luZ1BiZkdFMlNhT2p1ci1URDk3Q05PMU5iWGdPeDJhSkEwVGJGbnZqS29heFlxN0lmakFRVjFJM2ZxSGxlYXE2ZmdPU3dXcjVZOW9ZVmtEWnRNeTdsS2daTUtmekstVVVEdzBzWnA2YzBBMWJJa2VaR1BPZXMxbW1lNy1CMzBGZWx3RTBpZllyT2lUMVItOVA0NjJwVFpONDk5MFJXdDltaFpsOWxoTlhlU3ZNNzBaWmNPWGJ1WEl1bXBKb0xqQ0VyRTTSAeABQVVfeXFMTm93REZUOE50by1RSlp4dE1XOHIwQ0lybzJRTzkzeEtzbGgyWkJfOGlpVFhLcVRZUU5qaHRnSUhHZmJXUWZJZVhZQjVxZWd5N1ZNU0Y1Tkx5SjctWThvbng3S0RMa0UyeGt1VnU3Z0xteHZEMWZaOUxtakQ5UnJQOVh5WDJOMFlISHBZa3RIVExfb3B4c00tdk9hTVgtb3p0QzVUdUxISlVOYlYyV3YzSUIwOWMweEVmTklKdFlBUFRFVGVuT3MxOHlYclZaN2pXMXRjUi1URzF0eHVBNTMtMG8?oc=5"
+    },
+    {
+      "title": "Oil Perpetual Futures Soar on Crypto Platform After Iran Strikes",
+      "source": "Bloomberg",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 14:58 IST",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPelZEMW02TzdsZ2E1dy0yWlZCdHI1d0U2WC1wYnF4Y0w3WTNGT3RQdWFfb3lBX1BMU1g0N3BYWDBkX1U5RnBwQzVEZFNlb2JneGVOVkQwVVpZRU4xMWtEcEduQ3MzMEFFNW5TY3FhdExLUzR6VDRVUXUxOFFsclQwOU1qWWpFTXBvUE1CQ0Q3bGl4aE9ZeXd3cEh4VXdra19YLWF2N0sxYWZCQVJBS0Q0eUg3SEJ3Zw?oc=5"
+    },
+    {
+      "title": "Rbi+executive+director+appointment | Tag | hr",
+      "source": "ETHRWorld",
+      "category": "Fed / Yields / FX",
+      "published": "2027-01-02 14:57 IST",
+      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxObHJKWGtIbDVJODdlNWNHY3pMaXdQZWpLQ3gzb2h5aXJBUFRKTExmRERNLWlzNmNDSnVEekM2R0VLTzhOblZ2YXdTU01qUUtKYkFXYjBTVVZlV25sY2ZxZnQwNkVndzdHZGVYd1BxTzZtSXo1V1dNamMwMFRmYlVNUS1hT3Y?oc=5"
+    },
+    {
+      "title": "RBI appoints Reeny Ajith as executive director",
+      "source": "ETHRWorld",
+      "category": "Fed / Yields / FX",
+      "published": "2027-01-02 14:55 IST",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOSHJJOVM1OXRMUEQ1ZzBTNFoybGdhR3ZLOUpfYm5ualNtYXlXaW5wYzg5Z1ZLZkFFQ1hCVnhJWVB3S0xyNGd0a2pRMTRWME9WZnNrVzItQ2tkR3ZqYng5TTVPZHZOd3ZyejZNbDVHWFFRVlNkS3dzRWp5b1ZsQVB0NFVHMWpDWHEzdUJMY0lXZ2RqVm9kM3RVczVaaXlFUnJUUVVSclRsaXNaSEh1VnZNa3BR0gG3AUFVX3lxTFAyUm1hLUh3WmZUaEdubXJiS3Y1U2thcjZ1TDZPdUI3YjdMS29tV3FBcmN2aDBSRGZGdzhNaFZGQWNDX19YLUkxMVdnbDU1dGpVanQ5R1VkRG92M2dtYkVKakJWRG9TMDZDZVl0MFVLMFR1eFI2MldyNFVOc3ZrOFBoOGZmMWg0ZVUwTXhZYnVfcUROU0FROFk2TWNmb3RMS2JpcXJsZUNFZDh0czFUN1lka1ZuVU9mNA?oc=5"
+    },
+    {
+      "title": "U.S. and Israel Reignite Iran War With Massive Wave of Strikes",
+      "source": "OilPrice.com",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 14:39 IST",
+      "link": "https://oilprice.com/Latest-Energy-News/World-News/US-and-Israel-Reignite-Iran-War-With-Massive-Wave-of-Strikes.html"
+    },
+    {
+      "title": "RBI to issue new Rs 10, Rs 20 notes with enhanced security features",
+      "source": "bfsi.economictimes.indiatimes.com",
+      "category": "Fed / Yields / FX",
+      "published": "2027-01-02 14:35 IST",
+      "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNalBKd1JjSllTQmZBMkhnWndPSmtCTlZucGxrZ0YzZElfR1gzMGJWa0dNNnhLNVdWRnJVQVdsYnRxX3poWk9ZNk9wVXM3VTV4amFrNHpLWktmcUZFZnVSRjVGY3FxTkh5Snd5UGtkczRXYlFFNmpST05odjlQU3l5NGFkOWo2azBkSlF3OUhDYnVZWTV1WU9QN3JlRkZUcTYzQmFoZXlDQTUyZnBRQ2FPbFdTM21vZXJ3Y0pNV3dnV2JKc2k4S1HSAcsBQVVfeXFMTU5qVnkxYmU3S2xKM2JmZnBWZ3l6T0dxTS04UUQyZkQ0OTNfV203cFhWa0E1T1JkSjBiOWg2TGE3dzN0YzlvakpPaGV3RmROVkl5Wk9kWlZ3Q3ZWeTdGM2Q5WWRET3BFbzB5Y2lPeE9HejdGVjN6RW1qUXVhcXBnbjlPOU94cVlBNW1rRjJfSGVjWGVTdzFqaVNCOUExZHkyLURVSDN1aTJMY1RWVWRGX2t4c0JsZHhqTlFnaTZlVmJ5cG1GaGg2dkYzcFE?oc=5"
+    },
+    {
+      "title": "US military suspends Hormuz transit support for shipping companies, Bloomberg News reports",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 13:52 IST",
+      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPU0lKbHh3clJYMEVROUx6alc4TTc2cW5jYTh5MUJNNnRkN0lSeG05SjFrS0x1WWQ5bTNCNzVGMFVhalRwRkxXT3NsaDViSUZTbUdXRlB6U2pOVUIwRExEanFNUmFFdVptUGc5LUpHY0RYTVZqMTVldnp2VnhObTAwMmNaZWpteklSWlljd3pnSk16Zmd6aDFyZHBsVkEyVEl1eHZoa1pMYkMySm9Tdm9nV2dEWGd0Um1EQlRQWm16ZDA4TkJsV2UxNUhNYw?oc=5"
+    },
+    {
+      "title": "US suspends Hormuz transit support after Iran halts Gulf oil pipeline",
+      "source": "The Economic Times",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 13:45 IST",
+      "link": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxPbW9nTDQ5cFRrQlFrbXBzbW1WekRidHZvSWk1SGR3VlhpNTJzRVNTWkIwZENRODFtcmFWWEVER2V1LUdWeGF3WDM0UmtxMXZRdU1BOU5NOVR0dkNVYm1DeS1KS3FYN3pjS0hXOEhkT0ZTLU5kSUpyaUZLdloyX0JhSmNUeVhpcnhNcEhfeXUwQlY4WGFncGY1WWlabjkwV2RCRmZxcll3TGtrQVQ2MWt2ZzFYX2VIRVI1Uk1IUW1vTVdMQjBMRzVmN0NEa1RPSjVmdHdvc1ZHTWNiZmNDcFBPRnM1Y2dDYWFnQ1HSAeMBQVVfeXFMUEZwYnFnRll0b3o0OG92bHhWa1Y0WXg0MGxpeDJVZi00WGhRVXZXVUVMNDZoT19rZVZya0Vrc0dweDBGRlIteTRkLUZ2MENzNE9YVWZ1RHFsdWR0MTVuUjFQRDFWcnFuSHh6bnpKUERZT1FUc01yTFdKLWZpZHpGRXVOMTZsbzlSZlpHekp0NjhnNEFSLUhZSU1XMm1XRW12OFhSZzFFZVgwYmU3SFRPUmZxc29oR1E2dzhEaG5mOGhEeFlMc3FqVWFLdmw3ZUtBZU9XVWRqWFgwUTJYWm1tNmVibWM?oc=5"
+    },
+    {
+      "title": "UN watchdog IAEA says Iran confirms attacks on Fordow nuclear facility",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 13:28 IST",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPNTMtMThERjdSTVAtVVVUR1EyWVFHNHAzVFBrUjMyNXFCa2RrZlNyWVozWEpDOWVYOWdSamxRdGV2SmphWkEyd2lhcWZ2WHdCYkFTdjhLVmVpVGowbmIzMTBzenhSTnVFazY4N3dtOGtUaFY5QlVEUGlVWjJKdEUxckRfYW4yOW9mVXJ6UjVMZkRoVHBWb2gySnNDc3VIWTNqQUpGbjMtZ2JpLV9u?oc=5"
+    },
+    {
+      "title": "US intelligence chiefs say Iran accelerating chemical weapons development",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 13:25 IST",
+      "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPeUFlQlpHRGpUTmNsQ0otSW0xT2Z4R2g2TmxXLTlFbmNaS293Xzk2c1dXY2ZoNWN6UGZfSllsbmkzOUh2SC1tdVJkNkVOVVdNc3ItYlZkeFYwT1V0QkRsSWVkanJDNHpHMm9JanZsLUFjZFQ4c0VvNlg2TG1zUG12MWhmZWQyUnVSc0N4SlZpd0xpVVlFVnRFLTVVZnRYWmhiT1puZ1BVVVdEMVNJbUlVNm1iR2I0RldzQWN0M01ZdWhpOEdDanc?oc=5"
+    },
+    {
+      "title": "UAE Partially Closes Airspace After Iran Conflict Flares Up",
+      "source": "Bloomberg",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 13:25 IST",
+      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNaFBYY1RYVjZPYXFpdHFHM2FQcExTRkt5ZFFUYnBVQ1lhSkQ5S3A4M3daY1Zma2xWdE45cnpFYkljaGdlT045RW81bWdlQnJtbVRjZ0FwZkU1Mkx6QmlBbmlHQ1IyNnhQNm5qUlNtOFFEYUhra25Tb1pTcEdER3Mwd0hNTWlnVGFRaGtCZGowV3dxbWJyejA2YnJQY2lCTEdTWWxJdWlXMzRFdG1NSEplYW9GVlk?oc=5"
+    },
+    {
+      "title": "8th Pay Commission, gold, oil, rupee, AI spending, interest rates and more: Key factors to watch for your money in 2027",
+      "source": "Livemint",
+      "category": "Fed / Yields / FX",
+      "published": "2027-01-02 13:16 IST",
+      "link": "https://news.google.com/rss/articles/CBMijgJBVV95cUxOYXVhSThfTnNHR2xsRjE2Y3NQUUdhbjU0dXR1QkRJZkRaRHloUTFhUkd1QURqQXJiUjREWmZvajhPSVVEVVlpZ2dCSUU1azZlaG9hR3lLd1NBdzRQTjAydzI3TTdiQm9DTWgzYkpNZjQ0dXhIb2ZHb292MVAwRU9nMGxkdzhzZWlac293T1NLb3lzdUFiZ2pBc1dvYTRPVDU3TzhIZlg0QWpWUTJWcENXNEZpX3NKRlVCbkJ0X1lXdWd2eTF4ZzkwVnprd205ckVGM1BPYmFXVi1YU29aME5jNWVXOTRMNGdIbjdGalJDQk5sM3FLanpnRWZMdXQ2X3FFeGwzRDg4TnFTcEN3Z2fSAZMCQVVfeXFMTjNtMHZXb1g3U3EybGQ0X2dIRjJkQzJBR21fNm9TdEh0SERiWWZOaXRNdV9CMXBLLTZ1YnhSQUJzdHc3SnNEOEZUNW5aaUdOWmZ1TXlGUy1xNWtfbWNRYXYzRkRXWDgydVdRX29ZRDFPSmIyUUZSd0tFQ25Qai1CYy1tc3R2NERfQi1rNEQxZHRRMDc1SWItSnNLYUowb1hmaUc3OFl3QkVaaGs4ZnR6ZGVkQXNYT1oyY2pFNHZ1SEZKQmtacXlZWl9YWlM5Y2o2VjlWZFpkeFF1LU04LXhJSGpydHBpNmVaNWRXaGNyTjZGRHBPNDJLWUE4OVlQcWlOWU5uUEdmWGJ5OEp3VUhkRVVkZ1k?oc=5"
     }
   ],
   "filings": [
+    {
+      "news_id": "NSERSSXML_ann_BAJAJHFL_BajajHousingFinanceLimitedhasi",
+      "symbol": "BAJAJHFL",
+      "company": "Bajaj Housing Finance Ltd.",
+      "group": "Core",
+      "bse_code": "544252",
+      "category": "NSE RSS",
+      "tag": "Insider / PIT",
+      "high_signal": true,
+      "headline": "Bajaj Housing Finance Limited has informed the Exchange about Information under Reg. 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 r/w Schedule A of Reg. 8 of SEBI (Prohibition of Insider Trading) Regulations, 2015 |SUBJECT: General Updates",
+      "timestamp": "2027-01-02 16:01 IST",
+      "pdf_url": "https://nsearchives.nseindia.in/corporate/BHFL_02012027155759_Pre_Results_December_2026_Signed.pdf",
+      "pdf_alt_url": "",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=BAJAJHFL&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/BAJAJHFL/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ABAJAJHFL"
+    },
+    {
+      "news_id": "NSERSSXML_pit_BAJAJFINSV_TYPEOFSECURITYEquityShares",
+      "symbol": "BAJAJFINSV",
+      "company": "Bajaj Finserv Ltd.",
+      "group": "Core",
+      "bse_code": "532978",
+      "category": "NSE RSS • Insider/PIT",
+      "tag": "Insider / PIT",
+      "high_signal": true,
+      "headline": "TYPE OF SECURITY : Equity Shares",
+      "timestamp": "2026-04-30 22:26 IST",
+      "pdf_url": "https://nsearchives.nseindia.com/corporate/xbrl/IT_1197866_1662688_30042026102612_WEB.xml",
+      "pdf_alt_url": "",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=BAJAJFINSV&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/BAJAJFINSV/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ABAJAJFINSV"
+    },
     {
       "news_id": "NSE_TOTAL_31-Dec-2026 16:15:24_Total Transport Systems Limite",
       "symbol": "TOTAL",
@@ -183,12 +622,561 @@
       "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=TOTAL&tabIndex=equity",
       "screener_url": "https://www.screener.in/company/TOTAL/consolidated/",
       "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ATOTAL"
+    },
+    {
+      "news_id": "NSERSSXML_ann_SBIN_STATEBANKOFINDIAhasinformedthe",
+      "symbol": "SBIN",
+      "company": "State Bank of India",
+      "group": "Core",
+      "bse_code": "500112",
+      "category": "NSE RSS",
+      "tag": "NSE RSS",
+      "high_signal": false,
+      "headline": "STATE BANK OF INDIA has informed the Exchange about Action(s) taken or orders passed (sub-para 20) |SUBJECT: Actions initiated/taken or orders passed-XBRL",
+      "timestamp": "2027-01-02 18:20 IST",
+      "pdf_url": "https://nsearchives.nseindia.in/corporate/xbrl/AIATOP_238_WebXMLFile_20270102_182041552.xml",
+      "pdf_alt_url": "",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=SBIN&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/SBIN/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ASBIN"
+    },
+    {
+      "news_id": "NSERSSXML_ann_YESBANK_YesBankLimitedhasinformedtheEx",
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "group": "Core",
+      "bse_code": "532648",
+      "category": "NSE RSS",
+      "tag": "Routine",
+      "high_signal": false,
+      "headline": "Yes Bank Limited has informed the Exchange about Certificate in terms of Regulation 74(5) of Securities and Exchange Board of India (Depositories and Participants) Regulations, 2018 |SUBJECT: Certificate under SEBI (Depositories and Participants) Regulations, 2018",
+      "timestamp": "2027-01-02 17:32 IST",
+      "pdf_url": "https://nsearchives.nseindia.in/corporate/YESBANK_02012027173155_StockExchangeIntimation_Reg74_5__31122026.pdf",
+      "pdf_alt_url": "",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=YESBANK&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/YESBANK/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AYESBANK"
+    },
+    {
+      "news_id": "NSERSSXML_ann_LT_LarsenToubroLimitedhasinformed",
+      "symbol": "LT",
+      "company": "Larsen & Toubro Ltd.",
+      "group": "Core",
+      "bse_code": "500510",
+      "category": "NSE RSS",
+      "tag": "NSE RSS",
+      "high_signal": false,
+      "headline": "Larsen & Toubro Limited has informed the Exchange about Change in Directors/KMP/SMP/Auditor/RTA |SUBJECT: Change in Directors/KMP/SMP/Auditor/RTA",
+      "timestamp": "2027-01-02 15:37 IST",
+      "pdf_url": "https://nsearchives.nseindia.in/corporate/xbrl/CIM_2203_WebXMLFile_20270102_153756239.xml",
+      "pdf_alt_url": "",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=LT&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/LT/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ALT"
+    },
+    {
+      "news_id": "NSERSSXML_ann_POWERGRID_PowerGridCorporationofIndiaLim",
+      "symbol": "POWERGRID",
+      "company": "Power Grid Corporation of India Ltd.",
+      "group": "Core",
+      "bse_code": "532898",
+      "category": "NSE RSS",
+      "tag": "Routine",
+      "high_signal": false,
+      "headline": "Power Grid Corporation of India Limited has informed the Exchange about Copy of Newspaper Publication |SUBJECT: Copy of Newspaper Publication",
+      "timestamp": "2027-01-02 15:00 IST",
+      "pdf_url": "https://nsearchives.nseindia.in/corporate/POWERGRID1_02012027145919_BSENSEReg30NP02012026.pdf",
+      "pdf_alt_url": "",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=POWERGRID&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/POWERGRID/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3APOWERGRID"
     }
   ],
   "corporate_actions": [],
   "results_calendar": [],
   "surveillance_notices": [],
-  "broker_news": [],
+  "broker_news": [
+    {
+      "symbol": "BAJAJ-AUTO",
+      "company": "Bajaj Auto Ltd.",
+      "title": "Stocks to buy next week with up to 17% upside potential - Milky Mist, Urban Co, Bajaj Auto | Check target, stop loss",
+      "source": "Mint Markets",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-02 17:38 IST",
+      "link": "https://www.livemint.com/market/stock-market-news/stocks-to-buy-next-week-with-up-to-17-upside-potential-milky-mist-urban-co-bajaj-auto-check-target-stop-loss-11798882592353.html"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "Merger news: Yes Bank important meeting on this date; SMBC merger, capital infusion on agenda - Info for shareholders",
+      "source": "Mint Markets",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-02 16:37 IST",
+      "link": "https://www.livemint.com/market/stock-market-news/merger-news-yes-bank-important-meeting-on-this-date-smbc-merger-capital-infusion-on-agenda-info-for-shareholders-11798887858430.html"
+    },
+    {
+      "symbol": "BPCL",
+      "company": "Bharat Petroleum Corporation Ltd.",
+      "title": "US-Iran war, Dubai strike impact on Indian OMC Stocks: Indian Oil, BPCL, HPCL in focus on Monday; crude hits $90/barrel",
+      "source": "Mint Markets",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-02 15:03 IST",
+      "link": "https://www.livemint.com/market/usiran-war-dubai-strike-impact-on-indian-omc-stocks-indian-oil-bpcl-hpcl-in-focus-on-monday-crude-hits-90barrel-11798877243282.html"
+    },
+    {
+      "symbol": "INFY",
+      "company": "Infosys Ltd.",
+      "title": "7 biggest IT stock losers of 2026: Are Infosys, LTM and others ripe for a turnaround? Check target prices",
+      "source": "The Economic Times",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-02 12:14 IST",
+      "link": "https://news.google.com/rss/articles/CBMikAJBVV95cUxPM2NjdkVEMjM5c0p1ZjhQb3pqLTBJVzNYdUNBWkhXWWU1LUVTS28tOUluRzlUSEpMV2hwcWdVNnRRRDQ0aEYzSTQ1Y0l2RnJ4WTd0aVZuWWlUbHhiYjJTU1M3RXg2dTJSaXJYNU82QXNHZm91b204Q0t6aXo1eFF3Yl9QRmFKTk9qQ21aRWlweTRYbTRTeGJLcUtveE9pOTRqOHl6c0E4RmFnSi11cDdkOWNUT3IxQk9ZZ0ZPajE4S00waUhnUHBldjNlLVAwSm9wSnRDc1Y0VGoyaG92YUczQmh5MV84a0hTdnRVeXJ1WFVfbGtIMnR0WXYwRU1kS2Y3eE1PaG91MTlEQ1ZJS1RrTQ?oc=5"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "Yes Bank shares fall 7 pc after board approves SMBC deal",
+      "source": "bfsi.economictimes.indiatimes.com",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-02 05:04 IST",
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQZHg3TnlwYzI4bUpVRlpyWmhWclZHbmFwRUNmZGNsS2FhSUxTOGhfbFQyUC1Vc00weHVYMk9zQ21jQjhDYTZ3RFF5OUtLcFRMVUtkQklWR1pMSjQ1TmpGem9ZQ3AyLVBZTS1MZVpqTzhNV2pubGM1a053cGJiTkVmaVZYR295OEI1c2tsNmFwckhQVV9yVG4ybzZWOTNyZ3V0YzRHNG1Fd24yTmUwampMTVAtMnZYc1dH0gG-AUFVX3lxTFBTcGg5Nktja1IyTWFHbmk0ajhPX3hxZmhHTXczVF9aRGk2czNpY3V6Y1FVcGRlYjh5VmxhOE5lSERuOXdSVFBlVlhNZlVVLVRJRDlqZVNtX0YyM3Q1eEhoOTZtdU5VZHFtZnF0UjItc3RYNWUzQk4tRzdqVm1aZ1BPbFFid0tVelg1OHFVanp3dXNVNldIRXI2SzJqVk00SWlvZzF3Zk5MZW9HVVZRcE9rdVFMUVZ1R0h3bGNqeFE?oc=5"
+    },
+    {
+      "symbol": "DMART",
+      "company": "Avenue Supermarts Ltd.",
+      "title": "Avenue Supermarts Q3 results: DMart to declare December quarter earnings on January 9; stock down 41% from peak",
+      "source": "Mint Markets",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-01 21:22 IST",
+      "link": "https://www.livemint.com/market/stock-market-news/avenue-supermarts-q3-results-dmart-to-declare-december-quarter-earnings-on-january-9-stock-down-41-from-peak-11798818257078.html"
+    },
+    {
+      "symbol": "M&M",
+      "company": "Mahindra & Mahindra Ltd.",
+      "title": "Tata, M&M, Škoda report double-digit growth in December wholesales, Maruti slips on output loss",
+      "source": "Pulse by Zerodha",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-01 20:16 IST",
+      "link": "https://www.thehindu.com/business/tata-mm-skoda-report-double-digit-growth-maruti-slides-on-production-loss/article71880852.ece"
+    },
+    {
+      "symbol": "MARUTI",
+      "company": "Maruti Suzuki India Ltd.",
+      "title": "India's Maruti Suzuki says dealer inventory at just one day amid fire incident at supplier",
+      "source": "Reuters",
+      "lang": "EN",
+      "desk_type": "Global Wire",
+      "published": "2027-01-01 17:07 IST",
+      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOdWRmMk82QU5aOUdmYndvbnRGREtmTU55R0s2RUFQOEs0bHo4MjBHQy1VaVZwaDR0LTF0UHV4d0JMOU1SWnJrQXdZcHl6elQxeGJPNkRFQWN4Y3R2dUZ2bzVfQTNBSGI1bUllVnV2UjlIOGswLXJhTUZFRTdwSk1MbDM1X3FIcmlkdEZCOVpFcDh5dEpJaWdVdkNncDNZYk5RMkl3ZjFEcHlEVG1NWEpiTnpBSHBwOWV2SXpwSjI2M00?oc=5"
+    },
+    {
+      "symbol": "ICICIBANK",
+      "company": "ICICI Bank Ltd.",
+      "title": "ICICI Bank services restored after technical glitch; cyberattack concerns emerge",
+      "source": "Business Today",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-01 16:31 IST",
+      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNREY5Z1k4MGoxM3hIQkVveVFaM3M5WUZSSXh0Rldmb1RtY1BZbVpITTY1VnJOcnZaT3N3bmo1RTVPbm55ektObzQ0ajRWRG9mNUt4akpGTHZlcVdjem0tTU5uX1dibWRkQzdUMnlUYkZ0SXBDTVdDMmgzdU5jOTJBaU5SVWtEdEdyT2tXV1UxZ0t2WGQ5dElUWjk5aE90VExtdnlqZHcycl9PelhOMlpOWnNpenRKNjBQWTEtRVo1T1BNczhJY2lsc09pekp0Wk14bEMzS9IB2gFBVV95cUxNdHljZFRBSDJoTF82a1lSZ2RGdnlxQzd3WVBxN3ltQ0dGTHZ1TE5YMFF5d0RJTGwwdXllSHVQamkxcVRsd0JYVVRJaWJOWTViZjdEdnVRalg1cFYtRzFCbzNBOTh4U2xiSWVVXzVSeXlSUTVhdEJMdVpYUF9wcGxfNFo3Y05oV2stMjNuejNOZnZ6WFVIYkV1UXJIeFpQMUlvbVgzNDF5cGU2Z0o5aEJZM2w4OUVmaHZ2bmNVQm5DbFRQOVM4THhVUFhDd0F0RE50dHk5WUVidjJxZw?oc=5"
+    },
+    {
+      "symbol": "TMCV",
+      "company": "Tata Motors Ltd.",
+      "title": "Indonesia order cushions Tata Motors as domestic CV sales growth moderates",
+      "source": "BusinessLine",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-01 16:22 IST",
+      "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPMHJjSUNRdDlzZjZTd29uSWlxSmg0Zldpd051dXVVMFNySzduTjJUc2F2bG5zRXFnWmV4a1JNWmxGMUJfbmczR1ExWDJGNU9FWGVOODNpZmFWbm4zakJ3bGFYMHk3eHllbjRDTE1DanprUnhVc3ZBeklzWklrOF9ralRYQU5VdXUyMVh0aVk5YlJvSU8xb2FCQnlVQzN2Y1ZGd2hCTklHTUk5clMtVm82czdlaDJnNGJqeENoS2g4c2RLYnZxQlR5X1J4Ym9tQ3NsWEc1QjdrLTPSAd8BQVVfeXFMTU9NeG9UVXEyNHE4V0Q5X3hvQkJUN1dUd20xMnpRekwwRTN6RkpPeTRqN0dSalFubXQwYTZTSmVxX01HVWNrSmczaUw4MGFKSUltREFJeXJzS2JoWk1uUFRiNXZGTGZicUpqak1Mc294RGc0QUFKclRZUXMweE0ycnRwV2x2SWpJaUZvcUxabkZUNTZXVmtXM1VMRm5TZGtuQjVrZDZEZHVLVVRmclMtaEx2dTU5TTNlRU5UQVlaX0d5a3Q4VlZ6MGNJVFR2VVRzbDhBTjZ4UVQ3RGVJWk1ERQ?oc=5"
+    },
+    {
+      "symbol": "ITC",
+      "company": "ITC Ltd.",
+      "title": "ITC Hotels, Indian Hotels, Leela Palaces, Lemon Tree: Elara Capital sets target prices for hospitality stocks - Details",
+      "source": "Livemint",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-01 16:14 IST",
+      "link": "https://news.google.com/rss/articles/CBMikAJBVV95cUxPSUxBSElUWnZZb1R1T2swb2NpcTFEem5hZlpGLVBiREZLZ0c4OE92OVpxdjU5OGt3VnJPVjMtb0N0VWF1MFUwUXlnTExWOTE4MkR0OU9tdk5NLS1tTng2MFFWWWEtLWlXUjlfRmszamFmNzN0NWVTQmhoRllxMS1nYXlrUk9YLWRGUkRVblNOb1FXM3hXTnFQR0tObGxiRU9GNmVzRm9pdzBCVnlNaVJCVWhaTHpEVXppVEt5RWFScS1ueGg2cU53U3k0enRtcEVUSEZWUjZ2ekNRbUloNG1LUUdJSVdHS081dTM3czRsUEE4clpQd2pabDNOVzZ4aXpOZjdHdUE1aEl3OUxteDFJN9IBlgJBVV95cUxQYXQzU3B1VHhac0VxNTBfVjBUQk1aNUkxMFR0dV9ad3pJcnlOSWxzX3JYVmtqRVpUTDgxQ2psZXNrbWZRQW1RbVd0Tk54UEg5QVNsYVFFWm13TnA0RjhDOEk5MUh4aXMxZlhzM05zeEtHVEZKU3lyQzNyWW1nRW1NVG45aWF1UzMyRFFYVDM3WGJ3X0oyU29ybE5tZ0prZGQ1OFVLZDVMZ0cydmFqcU9WbWNVcUFITUJ3MDVVLTAxWTY3ckw0eGF3VnhCV19FSkdLMkRqV2xaOFduM0hCajM0ZGFMUWU0ZTQ0b3E3RWI3VHh5SnFaX3hQV1lNWUVvemVtekdZUW4yQXludDF3NmNobEpGaHIydw?oc=5"
+    },
+    {
+      "symbol": "NTPC",
+      "company": "NTPC Ltd.",
+      "title": "KPI Green jumps 8% on order win from NTPC, BCCL; still 45% below 52-wk high",
+      "source": "Business Standard",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-01 14:51 IST",
+      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNWi15bHE0aXFGYzNxdDk5ODVKdnRYbFBZTDlFbVJ1SEdoWXVtMHRjeUZRbUlfNktqbThNRlRwbGk3RHAyVnZSOXJNV1FQRFNRcUw4MGJuYmRrdzVqMVdSSUlmSUVZaU9PQ3FlMEpqaDFwdFVDcElUVUxzZWF3Wng2VWptNGJFZlVkN0w5V2F5V2QyOTRGUE5razczZ0R1N2lGSld6ajI0NmcxZmh0RGVpUFE0QkstMTBWQ0pBR1pVQ1JyUExFcFRNdV9sWlgydEdGclF0Y9IB2gFBVV95cUxNQlFCRnUyU1FqSlZhaktyYlVXcUVJeThhUlNudXFnUHkwelFQcDNOR1M0OFBjaVd6a0xZYVdUUkx3S3hEa251VWg3dU5CRU9jS21qSWxEeHJHT2xqekR2MldSLTFROGR2WGloZXZGYWhNSml5SmxZTU5DSGpjcV8wOXhxdVRyQjFqaWlITVdrNFpnbHNOc1FzSGpEek1JRUJIZ3gwUjVydzBCU1dNOHBfN19Pa2FfQm1NTFYzV3FKbkxaZzc2RWZMaGRfTWNOc0pqQlZKQkZoTFpHQQ?oc=5"
+    },
+    {
+      "symbol": "INFY",
+      "company": "Infosys Ltd.",
+      "title": "TCS vs Infosys at multi-year lows: Is it time to Buy, Hold or Sell?",
+      "source": "The Financial Express",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-01 14:43 IST",
+      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOOXZiQXFKOHFlUFhmYUhJaUJicDd5RmFhNWFaMHVIVkdHNGh0NTNZUUJMT3BxcVNtd1NHVUFfYjJnS3ljdlRzMWhWY3NONktoMElKSWJTd0pNUkc1cng5ZWJMZlVvSXJjM09oRGpabGk0eUZ0bk10YVZkNGpjME1kdXBUVnRpU0pkSGQ5RWQ3RFFFX0kwbVVsMjlaM3YzeHJXcENsUmZsVDlsaHhscWFqMnVnNNIBugFBVV95cUxOZkVYQkR0VEx2c2MxQlMyWVJRbFNHQS1LNUFnY0Fib3ZkSWtMU1dueGJvb1BqR0JDaDJkNndKY3dYc05oeEZabi1aY3V0Z1FJYV9JWWJMYlVjeF8zdkhIVU85dTd4eXlyZV9iRTV1WVNib1M0cWhILTVLN0FVUk9HeUFfeFpsYWZuX3o3MWQ3YUN2b0dPNkUzRDNOemhKV05rUGI5RWx2UGc2N01VOUJqOXpCNHNjQW9kT1E?oc=5"
+    },
+    {
+      "symbol": "HDFCBANK",
+      "company": "HDFC Bank Ltd.",
+      "title": "HDFC Bank to HUL: Axis Direct’s 9 stock picks for 2027, sees up to 54% upside",
+      "source": "The Financial Express",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-01 11:47 IST",
+      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOYjJuZ0EzS295QU9FTFZHaWlGR20tVmlmTVR1OVZaOXhiRXJnTjEweTBVVjhRMjBfUF9QcDJvYVpIWHBRTWloLUNHOXhUTGlpMVpSYll5ckVhTWVEMEk0elBVT1NMLVFIeFI2cUJRREM0U0ExOGVydS1iOUNqbFNHZkswYjJOak9hU1N5blZjcXNGZmVEMXVqRzZmWThtOEVYRUFOaGVZVlp3cEQ1Tmc5d0FzMmdsM1YyRWNrZnJhNNIBxgFBVV95cUxPWG1IRTFpVE1rQzVnSzRveEpNYVlwTHRlWTM3ME9Pc2Nyb3BVQUQ3WDJDcklRbVhJVXQ0THR4OUdTWnMyM3hHZDBjZ3BFMWthT3dhMkJvcF9SNGphcE9GVkhMRDBUNzI5dmxya09WWlotU083S3h5SVBraEVRZGdqcWRxOFh2QXh3c0R3TzQxLWlYWTBkRUVTX2FzSXRGOHVpTXNKazZGRVFoRzFmT0dramJ5YjJ5VmFsWHc5cjNtaFN3Wk44a3c?oc=5"
+    },
+    {
+      "symbol": "INFY",
+      "company": "Infosys Ltd.",
+      "title": "IT Q3 earnings preview: Nomura expects Infosys to cut FY27 guidance, sees midcaps outperforming largecaps",
+      "source": "Moneycontrol.com",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-01 10:48 IST",
+      "link": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxOOFpoUUppb3c2N0t2d1piUkY3SW9iZ3lfQ2lfeExSX0Nja1h0MjQyQjA3SHNaTWRmeXdBV3ZBYXdWVzlaSEhGaGdUTUoxYWZMTDhOZFFaRXRsaXlialRRTmtFN3pub0kybGxXT3hnYkdBUEVISVM0eVkxbkNWQTdDSXFJNlFhS3NpaDhjYzVrdmlydEhJYjhhSG1uZjJ0R3N3VFNuNC1NNTY2NEltQ2FxWTB1eXp2R3h1T2tVWHlub2d3UXdpVUlvR25QWWJ6MnRBNjIwOF9jbEpNWVhUdUlNRG5DbzBWd3dsQXp4TThmVVdFOERBYVA3eFBJONIBgAJBVV95cUxQSDB3MnkyelFBMzRwS0FuVnZ3bGVJUk1tNzFqWlRfaUFnVlhtNVFvWEtrNU1ncWFuLXRNX3M0WU5JR1ZISVdtb1V3TFJlQTgtUWRrZVhHdXR3Qk5NdzZkLVpmTzFFS3Ntb1dxVHVlM0JOVTVBNUNJNEtBWXZvaWg3T3Ztc3FTNzVfUXkwTE8wcE4zZU1aSlc4Y3Y4M3RfckdoQ2JVU0ZFcXExdEdQMWZZRUlaNUtoQ3ZkUVl1c25uaWpacHZXVUtlUnNBOF90YllWRHhpaU1VWkVGRTRDVzlIM2lmUGV4U3ZhdGpsVHhpeHE4RzdjbjUtMVZZMlVobk1q?oc=5"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "Yes Bank shares gain nearly 3% as Nomura sees growth potential in SMBC's proposed acquisition",
+      "source": "Moneycontrol.com",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-01 10:19 IST",
+      "link": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxPTVZuVUhiSGtuV3JrczFWeDVOcGJkRVdnUUxSSFJEX0trM0Q3bGdFU2VnUnN3YkVXZ3lpOUJOX0prYjNNTkFmUXQ5RGNQbzVkZXhPTlFHWjlldEt1OXk3SzdobkpIS3lYdlZZelZydVhuMzh5dFE3NmVLS2UxLTkzdk05anlSSFJkdXJXbWo2aWNzby1VaG5YQkRVN19vc2Z1dzhocmIxcnpWcEZMR0ZBaFFZY0ZjbW85cE1PVnZhdUttOXZULUZ4Y20zVUxWX2xYS0VzRE1OdDNNd20xN3FLOGEtc2xNaUI5eS1SbtIB8gFBVV95cUxPMkZYWkk3cGNSZnI5S1FVNlh5bVVLbnhGWW1wNnl3MjhRXzkxeUN5b1p4NGhEZU5mczFtcXVaZC1rSUVzblVHU282QzI0UkFNQW1qQU5RSS1xcXFvWXhhaW9ZT3ZKd0RySUNnSjBZWlEybEVyeUtzdFJiMFlSeERmeGpwSkhKV294X1BnRVZKd3E2aHJYN3BvbldnLWEyRkxQZGhMUEVCQ1ZjVExtSHNvSEw5T05fYUNjRmZZQXhJQ1h4UDVnMlpHZXdhRTZZQXNOMjc2X2VkUWFaSWxPeHNpY0g2amdQRnlGeDJSd1FxOGs2UQ?oc=5"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "From 'Sell' To 'Hold': Yes Bank Gets Investec Upgrade As SMBC Deal May Double Net Worth; Target Price Raised 67%",
+      "source": "NDTV Profit",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-01 07:38 IST",
+      "link": "https://news.google.com/rss/articles/CBMinwJBVV95cUxQZWhCMXdmVXk2TWM4eE41VTJIOHpUSklPZTJUU0NkYTBNRXdwR3RsYXZFQnZQUmlxT3BNVWRTVG13VnFGSkFQMFRNWWk2cHV1TjJ5LXJaVXRaVEtCNnNQLW1FRHZad0V4RU9hNGpxcVc0bm54QklLcDZXQTVpbFUzNzBfVVc4RGFybmZJNWZNbkRPMW1LUnRKcWNIdTcwYUJKb3AzZnBuQVhMb0x2bW04OHNxMElWSGtIRHdqeV9ubkxSamlZMkRyWW9IM1QzSUdqdU5sOFNPaUwwU05JcTRMZFEyWnpNd2pHU2FGclFjNXRIYkpmanZvdDNVU2NvNkpLT2hxZGVNcXpzTjVtbXVvb19ZUFVNM3Y3OG1zYlNqQdIBpwJBVV95cUxQeHU4ZnMzampiSkhmT29vQkpWMmpqbzA4elVodHp6aG5ESGNQMENYbEVVTlJlRkNOalB4Nkt1T3Q5OHQ2TTJ2U3JJZ0xzaG1EQWJKSzhuX0JueVVhV3pkTElGYXV0RFVWRWlkV19MdEFJOEx5MVNBOUxPaUxPQUg2cXdtckQtRE1pQmtRSHNJX1BWQXM5RW9ldUYwdGhVMElDSmxCMllUN05qWVBudVZHUzJJa2hVRG5jam1yMzk3WWdHS2tvb0dndng3Tk03V1lEVEUzVDItdjJKd09sNl9ya01XNWRDWjFxWmRlRjlLRjZfdUNJWGJCbkhYc1dSRmVFLU15eTJiYlJPdnBnZHJGT3B5YkZHNzk5emZYRFRMT2xOXzJaVmlr?oc=5"
+    },
+    {
+      "symbol": "BEL",
+      "company": "Bharat Electronics Ltd.",
+      "title": "Beyond HAL & BEL: 2 defence stocks with Rs 4,211 cr in orders. One’s Q2 profit jumped 59.6%",
+      "source": "The Financial Express",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2027-01-01 05:15 IST",
+      "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNRVVFbGppbXZSUTlnMXVPTWd3Ym5Obkg0dTJ3b0xzOEFZZWVfTHJrLW94MWhWRWtOTENzd1g2dFZGM1kxSjg2MUw5ZnFOY29uelRDT3BMMmdnVElVSWRVSDdlR2dhSGJCU0Y3Z1B1cEtkN0tqRHA4RzRHOF91R3AyOVVzSDF5ZURjdGdjeEtwQVUwV2RIMmtnSzhmMUlURWFrZE1ZMDZxamMydS1QZEgtMXBXNHNQQ0tWVFFtckJJam0tSUtHUkx4YXNYang4US1GcWdueWNnbkhqTFNBZ3FyYmZwakw3UdIB7AFBVV95cUxORXFESXBWZHJSdDF5Zzg5VGs3c2hwZEVGUW5ZOGVPX0dXZDdIQlFwVERjbE5IS182MmltQnBkOVk3SnBFZmFFR25LdzV2NG0xbVBLZUxtbDhrLXpsQlhFc2cyMElTSGpzQWpNOU1lS1NwUjBjSGN2UjZSMHZCTG9zX1hyb0trVXhXQWtDbmotRG13dW1ZVTVxSFRvU3RvbmxIWWI2UHNyS3RKWlA0UGxNa1ZCLWhpSnpfeGdHLVRjM3FJRlktR0hyLUh0UEFTWERaWjlETEtuQ1RESl9UR3dYc0YxbEViMkVvYlNxNg?oc=5"
+    },
+    {
+      "symbol": "BPCL",
+      "company": "Bharat Petroleum Corporation Ltd.",
+      "title": "Petronet LNG declares force majeure for supplies to IOCL, BPCL and GAIL",
+      "source": "Pulse by Zerodha",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 19:55 IST",
+      "link": "https://www.thehindu.com/business/Economy/petronet-lng-declares-force-majeure-for-supplies-to-iocl-bpcl-and-gail/article71876467.ece"
+    },
+    {
+      "symbol": "HDFCLIFE",
+      "company": "HDFC Life Insurance Company Ltd.",
+      "title": "HDFC Life Insurance Q3 Results: Date, Time, Dividend News, Earnings Call Schedule And More",
+      "source": "NDTV Profit",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 19:44 IST",
+      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNSDFfcE9KVDd5eGZsZ282Zm9yNDFTVGtUNkNoTFJZbHVxMG9rSVNqUTJKYXgwcGJ5dktRaXlqZ3Z0SDMtQkFTZnBtc0Z0VnNKVDhOeWg0d0VBbzlOamVPak5sX0hsQTZMQmUtakR5dXNDMFBMTmdyVVZobE1naGRKQUtQWUN3Qy1TYWY4NlFGd2RGQWZQckx0T1AxY3REdnJjMzRNZGJzNGYtZks2RmRhdVd5NWo1SWdKRjZadGpOeFFFbGZYaEV3Y0tqWdIB0wFBVV95cUxOT1cxc0EwRVRtd0U1TG5wU0JscFVab2FFbXJYV1BKdFQzbUVYb2hsUlkwZ21GQlFEUXllelNGUlY4d3ZfNl9ZTXBudVdJQ1Q3RzZDTVJ5OTJncGJvTFdzTU9QaC1jY2JrYVZPVUwxWFhPb1l0dmVqYmZHdWhrYWhTcEtSMjlaSHBFUTBtUVNCNm1sX1lfVXVYREdaSko5bk9PTGRkeHRxVGkxSkNYUnVJVzhKRkV6Z2pJYy1hVEJ2RXl4YTVmUkdNWk50TmFLZVMxT3ln?oc=5"
+    },
+    {
+      "symbol": "ICICIBANK",
+      "company": "ICICI Bank Ltd.",
+      "title": "ICICI Bank latest to face digital outage; disruption affects bank’s mobile app, internet banking services",
+      "source": "Pulse by Zerodha",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 19:37 IST",
+      "link": "https://www.thehindu.com/business/Industry/icici-bank-latest-to-face-digital-outage-disruption-affects-banks-mobile-app-internet-banking-services/article71876959.ece"
+    },
+    {
+      "symbol": "ITC",
+      "company": "ITC Ltd.",
+      "title": "ITC's M&A Strategy: Why Sanjiv Puri Is Betting On Acquisitions For Growth",
+      "source": "Business Today",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 17:56 IST",
+      "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNMEtvMGphUWJvb2xvMGpYcmtkai1ENFYxVEtCbHdTS0Nzc3RMRXRnZUdBNUIyYThTYlVKY2xRZDRwbTlFZ091ek5DalNLWTBqdGNDVjNxaXRmX0xoTnI4YkFCSkdBQ1lhd29XbGRieHA0aEY5elEtWWh4ZURHNTM0b3JWRkRNYXZmWkNWVndGSkdmRXRzSlFJZ2k5RUJfdDJGQkdvR0F6dnZrNHRWRjJPN084WE9GemZ4cDhzUWxuVnpyNk1TT0VXYUtOX25FMmY5aEVQZHh30gHbAUFVX3lxTE44V2ZDTDFiZ1ltMmZWT29oalhna055T0RSMmJjd01NMGR5OVlNTjlvS2RtZUZrOTBqSGc5azBTVy1hekp1WFNVd3A1TS11NTBHdUdiOVpZSnVSVWhicFhDR3p3QVloYXlBUTlmTjlSSkZQMVNjbUhJVC1qa1JKWW9DLWhZd1FYMGE3ckF3eWNJX0hndS1yRHVhTGJjTHZFVTJKTEg3TUFEVll3SXlPMzdOSEFDUXF1ZVZ5OVpyWUpXT3B2UlBDZTJzUC1IRy1yX0lfSTRmZnRmdUVCUQ?oc=5"
+    },
+    {
+      "symbol": "ITC",
+      "company": "ITC Ltd.",
+      "title": "ITC's Next Growth Phase: Sanjiv Puri On FMCG, Hotels, Paperboards & IT Business",
+      "source": "Business Today",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 17:53 IST",
+      "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPeEQxZFM0ZC0zdWpBa3VPNHlvZUVCZU9leVVpY0txdXVxdmJ5cHZFZnlCdkUtaS1CVVUwaHB4NUJxNmJjelVURXVXV0w1QW1YQV9oYWtPNmVTdWtBWDBUYV9DZk9PUm9vYjNVWTBmVFJKMWxOV3l1UDRNYVJtUjVtcmVVbEE0X0UxbkxEYzEyT2ZyaVJXZTU0dmw3ZWJHUlNFU0Z1aUI3czJKRlhVZVZrcVdKYTFiZTNSak5RdzBtY3VrY1dOd2s4bTV0MkIzLXQ1NFlfZlcxOVRCZ9IB3wFBVV95cUxOdDYwcHFfcGU0TnBnWWxoVlFiam1FY2FHbFMyVlh1R2pKa24zRUs5bGIzVXdhdk5zeWdBM0NUN3lzclZ0UXROdV85TlZpd2Z2NExLZTVDZncxcWR0ZUd5VWNLWHdYSDRNZEZtMG54YXBsZHh1MlpmNmc3X3F3Vnh0MnIzUExtOGtRaG9GMkhsc2hORDVYeHlaZHBCZ1lERU9VNlI2WmRieTRQNzk5V21ZMzkxelo4ZkttTm1IY0daVy1BalA3UnExUEI1d2NSTzJ4Z3k1MV9lMWVCWTlHNkww?oc=5"
+    },
+    {
+      "symbol": "ICICIBANK",
+      "company": "ICICI Bank Ltd.",
+      "title": "ICICI Bank Users Flag Digital Banking Disruption | Customers Report iMobile App & Login Issues",
+      "source": "Business Today",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 17:48 IST",
+      "link": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxNV1dRcHNMczZxTnRvRzZ3dVNaakhPbThzYXZOcFNrZ2hsSm9nV00wUmFRcG1UdHFBc0pMUmlzdkpEVTBYbktqdk9zcFFJaHMwbGJZWHh3NWxSWUk2V05MbGQtNENiMGtrQ0VzTjB0UWtoTXFINTBPemNmWmJYUFBNZkIwQ2w2d2ZBdTRrM1RiTVczWDRaajBtRDZFck5JLWR4eWdBOU9JTXRiWVVNYkJJSGdSN19idXkweC1ZQjBlVWQ0REktN2I0S1NfaW5aaGVBZzRYNkxvdFZCZ0txSzJQNllxOTJGdzNqdmpTLXYzczM1VV850gH6AUFVX3lxTE91OWVFUzVpaWZRMzlLbHBnZV8yNVI4VE5pVDZGNWgwUmRVem1lWGZNZ0RfaWt1Wld5ejFnN0c3TTBKekhndDY4dExLME82dFBBNlVRZFh1VG1BeXZSY1ZoREFUWUFzZ3NWRUR4QV9Ed09NclJXVTZNdFQ5eTNoVDlBVnhTRFFQb2JTVm1neGE0YkFJRHVZSW4xMm5yckFjb1pXU05hYmZZUFJqWk82bS1GendwU1BMOFNOQTJFb1Q2V1RqWFlBaW9qeGc1UFFsNmtuWnZNWWJacnhKTXF4M0RoZFBjQzVtd1VtdjNlUjRPX3ZDc0Nqd2IyS2c?oc=5"
+    },
+    {
+      "symbol": "HDFCBANK",
+      "company": "HDFC Bank Ltd.",
+      "title": "HDFC Bank Share: इस साल 15% गिरा स्टॉक, 2008 के बाद सबसे खराब साल; 12 साल का रिकॉर्ड भी टूटा",
+      "source": "Moneycontrol Hindi",
+      "lang": "HI",
+      "desk_type": "Hindi Desk",
+      "published": "2026-12-31 15:39 IST",
+      "link": "https://news.google.com/rss/articles/CBMirAJBVV95cUxPSkNJM2VLOGhFMk9pRzNkYVhVVDJNWG9LcGEyWGtoNk10b3N6TmVFSHFrT1FHT1BaNmJRWlByZTVRaThEX3BRclJLZFRFNlNaR0ZxU3pUMFc5T0VtR19RRlQxRE9WRGJGdTE2Z3VGWFZLVnJ2UGRobl9NS25MUklFbFVKWElhUmFaSkdsYlFOQnBHQjVmTUM1Z1Z3S3BmcGdqcXRfQmpfb1ItRWJvTjBBQjhuYW1CdHFwY0V4M3BFc1U2VnZ3aldwN1dxNnM2ZWFEWnF0NGZnOVFtYXhQNjRnek5QQ0V4U2NSUmp3UUJRRVRZblZWUFJGSy1ySjdDbzNfQ2tERVpGVl96NmllUFFlUFViZm9oR0h1eDgwcHJpd1BUTkowS1RTYXZvSEvSAbICQVVfeXFMTVlBVnJRY3ZNNWZSRGpCSGZZSmxjSDNaYTVJdXNnbHdhMDVQVlVfVGs2eW1LT2dSejFNTUE4VjJjNlEwR1BqUFZ3c05ERmk4dUVLdFVZdnJIektaR1ZjUl9GY2R1QXJ2cXZKSXRKLUpqRDlVTlNzOGVDeVdmRkNINHpqaUY1ZFNvV2JsWWtXekQ0YzY4YjZHU2tVa2w1QUJva2hYV2J2Qm5ZLWRQTFViSUYyaTBFSzdyYktYV01RMG4zY2dvdk9iV3VCcV9hNnk3YnlGMkFUSXVsY29FREVlZTdOY2ZvQ2tPYWlaSmJHbWl2QmhOa05iWVRGb2hsNTZBMWhSWEl0OGwwSlplYW16YU1xdnU1SDkyRjR6aFNtZWxDWWZOT0l2bDMtbGtQV3VYYjhR?oc=5"
+    },
+    {
+      "symbol": "TCS",
+      "company": "Tata Consultancy Services Ltd.",
+      "title": "TCS shares gain 3% ahead of Jan 12 results",
+      "source": "BusinessLine",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 13:55 IST",
+      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNckpuSHZOZFNsVEhvYnRKTEt3TmdZSklQdGFDMGJhOHZCcnl0UXNFT1ozMXRqRjNibHZOYmdJV3REdV9xMXBxYlVRRmNvQnN1d1ZkdDJ6OUZHaURIZ3FqVm9VVk1hQVFYQW1TZkZvVXFDbE81RE1Sdm1LSzFkcGw3ZGVoRW9ZVi03ak5MZi1LbG13RDY0elVNODA3dVl0dlBiS1RBSGcxQi13M0tTeEU5NUV0NXd6TlRrUDZNdDFNLUNCQdIByAFBVV95cUxQNmxSTGJtNVg5LVdXVkhidGtnakJFUW1RZjZ4SjdITW1DaEtUcDV3RmlWa2lXb041N2lVdzBVMXdIRlN2dUZKYUZCQUFMOTZwaWc3MU51MHlNYTY0TjBIQlhndDlOZDU5VEFBNWxhYURuc2tHNkdIZDE0R2ozc3VvdW5wNW9HNTFBRUxfcm01QTdmWDdzYnE0ajdxN3dOd2dpbDBrVnp4aEkwTi1JTVhUV2VacHgwa3ZZVG5xOEFidG5HZ3NTWm11NQ?oc=5"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "YES Bank is set for Japanese control: what it means for depositors and small shareholders",
+      "source": "Business Today",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 13:15 IST",
+      "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNUkR0UlZsSTJQQnB3ZWQ3OGVyTmZHLXc3cENkYXRISmtXTjlsNVFMUTcyNG1jcURpRGk1RnhGSzBIVWljVEF3MUNJMGstbUpnUzhPd2VmbkZTQlBxWDRBVm5DZU1ld3h1NDNhRHRSX2NZT1dmOFNBR19xU3R2VlYxOEpEcml3ekpNUnk0QktJV1BBMk5ZLWxMUU1wUC00TmJ6ckEtNW1mSVZBYnRyVVNhMXU3SXpDX1VGd0JVNHJ0UUpGdXVQbFdId1lIYVhEaHdGRmVYcE9NcFY0Y3VjLTZvbEFiZV9IUV9EUHFUM0dvNNIB9AFBVV95cUxOZmtjVlE2ZUk2M0NfbFZ3Yks4SWFBLS0tVWY3TndQcHFlMDk1VHJOTTgyT0dNQzEyczNEZXJ3NjZyVkJYTnM1TTNZTkI4LWJiQzVJMFlERG1ybEFGeHhtRVpQRlRUa09abkUtSlp1M01FSTlYSWJzMG9oUHUtQUdtVXhuREpucGtpbklrV0pZa3k0ZHYyTDBrSTd6UFlfcDhjNnFROGU4aTkyOU51c3VKVTZodTFNaEJMdEhjS2xzNzZzZTljdXRUa3RodkFCOGwxTUI5YlJ2dFRzYjJKTHpRR3VjTEFiRUlidjRwRFdfUWk0TTFT?oc=5"
+    },
+    {
+      "symbol": "RAYMOND",
+      "company": "RAYMOND",
+      "title": "Raymond की जर्मन कंपनी से मेगा डील! खुला Airbus के ₹3,500 करोड़ के टेंडर्स का जैकपॉट",
+      "source": "Moneycontrol Hindi",
+      "lang": "HI",
+      "desk_type": "Hindi Desk",
+      "published": "2026-12-31 13:05 IST",
+      "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPMVgteTNMNWJ5Zlkwa01KcTJ0Q3dJaE41VEUzRkJ0Mm5TcXFnQURjYXV0c0ZxTFJUd0lCY3JVOTVSSnlSQzVNU3hTV0h6ZHdoLXE2U3ppRXJDZjUyN21EZHRUT2o3YzJ4ekhJRWFsT1lGUjE5dnlHYTdBakQ4UnBhSHlzV2YzUkdaQXpqNG90aTBaakgwWV9aWlZqQjRJbm5hbFVub3B2blEzZVg5TDZxaGNpMGtPTkV6RkxaUFdienBZZ1dIdE9hVnFjSHExOFdnaHZNMjM5M1RGd9IB2gFBVV95cUxPMVgteTNMNWJ5Zlkwa01KcTJ0Q3dJaE41VEUzRkJ0Mm5TcXFnQURjYXV0c0ZxTFJUd0lCY3JVOTVSSnlSQzVNU3hTV0h6ZHdoLXE2U3ppRXJDZjUyN21EZHRUT2o3YzJ4ekhJRWFsT1lGUjE5dnlHYTdBakQ4UnBhSHlzV2YzUkdaQXpqNG90aTBaakgwWV9aWlZqQjRJbm5hbFVub3B2blEzZVg5TDZxaGNpMGtPTkV6RkxaUFdienBZZ1dIdE9hVnFjSHExOFdnaHZNMjM5M1RGdw?oc=5"
+    },
+    {
+      "symbol": "RAYMOND",
+      "company": "RAYMOND",
+      "title": "Raymond shares rally 3.5% on acquiring German aerospace firm; eyes access to EUR 350 million Airbus tender...",
+      "source": "Moneycontrol.com",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 13:00 IST",
+      "link": "https://news.google.com/rss/articles/CBMihwJBVV95cUxPeXlHOHVicHRBNU5WWmhvQ2c2SmhxUEpxN1Q3bnFibE5zZWo4Sl94OWY5WWhZYzhEeU9VcE9ua1g3MG1WREdtY2IyVzk5WGZPYkZFWDhmZFNud0NHSXVjZXBKOExCNmw1WTd0bUNwT0NfNkZWRXFzT1E2SjNmSXhOUVA2YWtfTWZzcmhPN3hpUE5DYzE0LXVfZk1QdFVFM3hQTVhXa1dOWmwyUTJsRzdNVUZWWmlFeW9RcGNEV1QxRjh0aEJ3SzBYYUhsT0UwU2k1SWNmX01xTjN6VlJhQnRkZElmWExNaXdkZ0pNanNqTVN6Qm5heE4wQ1F3SUUyd0p1dnZ5UlJrZ9IBjAJBVV95cUxQSHd0YTkzaTFDLUxpYXl1c2Z5VW1fRlVSSXVMRW13RXBfOXNtWjVBRG9qRElMcF9kQzllZXVrd0dDV0lFZ0Z3WlZick1xVkhOa3lOQThsdFBVaG54ZmN0QUxTMUQ4aWNwNk9SeDd1WEdkcXBxdXVPRU1UR2FfdGl6R2lkR1kzUTVEeEZIREVzWXJILWVFdEl5RWRodTBXQUhEVGliWWl2THhhYklndXJESHE2VTBpclNWamRUTDhyZE1sc0lhM09wWWQtRlh5aGVfRHlnTWRNZm94emhrYkhtLWlhSkJGNnI3bGJqV0FXVFBPMjZmeDV6T09aaEFXSW5kZUk1WWlNYWlxS2Ji?oc=5"
+    },
+    {
+      "symbol": "ITC",
+      "company": "ITC Ltd.",
+      "title": "Building The ITC Of Tomorrow: Sanjiv Puri On FMCG, Acquisitions And Growth Beyond Cigarettes",
+      "source": "Business Today",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 12:52 IST",
+      "link": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxOcl9KNmVyQ3lPUXk5ZGlVZ2RWVnNlQ3BpSDdJTkNKUDhaeUtUR2djVGpKcmZkVEhjaDhJQ2JaUkw3ODZPSHZHR1Q0NkplZk0yWWVPUjNkUU0zai1HYXZ1a1VXdXAtN0RUSFlRQTJ3TC1KUE9hLW1PQkpkWTRfMGdJczR1eW5McHc3QkE4ajFNSnJUMGhpTU1iREd6MHJZZzVacGNhSEt5LTIwNTZEWmZGTkZfaEtuVWluVUlFcWNoemtxMmh6MVdSQ24tZUpWNVFkelRjcFJIR0c2NTZHMmJzQ09Mc3lwX2VzcHRnLVprV2NHRzFw0gH6AUFVX3lxTE9fOGZ0RU1vXy02Z3NHSVhvTURkS2UtLThGVDlyVWlvTENwbnN0dUlEZVZIRzRfNGZyVEF6QWloSlBhcFlZbDh6Qzd4Y2ZlS0t0SnE5VkNUQ1R3VllObUNSNjFVb2hzbWtTTC1PQlhfMDF5bjVYdFhVRDZfa0xvRktlaGFrRXBRTUh0M1ZRT05ISHpzcTJ0NGxoeEhhYVY2Z0V4UXFtOWZTTllYVnczbjB2QjRBQjNvRG5LMTVLbHN1QTJCSHFZLUJ2QUI4Z096Y2Z1anZiSVhxelYxOWlWbnMyWjRRLXV4YmtXLUUwUDREMVFkREI1cDBtcFE?oc=5"
+    },
+    {
+      "symbol": "RAYMOND",
+      "company": "RAYMOND",
+      "title": "Raymond buys 100% stake in German aerospace firm Deharde, a Tier-1 Airbus supplier",
+      "source": "BusinessLine",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 12:27 IST",
+      "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQbHgyWlp5ZnpiWDd5QndtajlqT2RER19DRG5fLVdPM0pFaXJkRUtpSGx0b0hyZ1A3ejlibGstZWcxNEJHNkZEWlFyRFk1OFoweURveF9abGNTVTlhYVE1UXk3UkdKUWhWQ0sxbjI5Z1l0b19Va2hSLXFmV3BpTk9lUWU2SWhzakQxVjBtaHVfdllPakc5ZUk1UVVpWEFoQU04c0xmZld4RUpmYzV4ZjhidUotZ09tMzlxMTl2dUI0TU92a2lWVFN1bVpySVpWcGlReWxZRkVkWWNqaUxpemlTNXV30gHoAUFVX3lxTFBSU3pvSEJ4Z0g0Q3BRZkctLVRGdjZ3dHRvd004ZC1wb25MXzdmQ0liWm9rTGhXdlJFYnExaFFGN1hwcVpfUVpmWDhUY0tOZkFNV19hR0JTLXpvSjMxSS03QTNDOW9fb01kQTlzekRQSk9UMGFDa1dqWGFfOTJ2MW03eE1jRUdVZktpOVJYUnd3ZDlWYlRCQ2tyR3k1Qi0yR3dra0VXbGowNmxmRS1IaDg2cm5ydGp6Yk1yNUVxSWlkbnlVM1FleThVV2VnRjViSk1HcnZPdGltcEFPam5TS0lLalMzVm40MVU?oc=5"
+    },
+    {
+      "symbol": "NTPC",
+      "company": "NTPC Ltd.",
+      "title": "IRFC Share Price: NTPC के साथ ₹8000 करोड़ का लोन एग्रीमेंट्स, दो दिन में दूसरा बड़ा सपोर्ट भी नहीं संभाल पाया शेयर",
+      "source": "Moneycontrol Hindi",
+      "lang": "HI",
+      "desk_type": "Hindi Desk",
+      "published": "2026-12-31 11:58 IST",
+      "link": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxPdFRnYmhzS1JrcjhaYmhiemt3ZEllOS0xMW40a2k1d1VNU1dCeWd6TU5JQm5rMzJFdFNnWGdMRExYeTk3NTR4MkhqOGw1cWF3dzVrVDlvRjhULTFMYWt2UHVuMnZFR1hkWHRvQnZ0bDVDZTNMXzVSVnlxTVJZUjVpeW01UkZqbzVEdEpHQnJfTEtGTXYtdVJZQkNFdHowSFdjWk94MnB1TGplR1pBY0xkaks3cFV2NkZ1SmNrWnRDWHRDLWR0NjFBUGxvc0RDbndZQzRGQjJxSExFbTE1VkVPeXU1ODk3RzJxSFpOTC1wT3Bsd2hqZXNRRtIB_gFBVV95cUxPRmdDemt4eTBTeVJybUFueHBESEh0ZzZKLV9QX3djY3pzRDhlUm54X2twTDRtTkxaUW40OFdjajliQ2JEcENfTl9NcExjT0FTYXRWczh5WEdvMGY5WUg1WXlzNW0xNUlMQ2p6MHhwZGpHRzBOR3VSVVZyOEZyMENGTlJqWnVQUlJZSFNvT2NfSldrTUJSYmNzTS1WMTNhbjlBMlF5UXpRbUdlLWlGczhnSlpwLV9uSE1yOE5TMEpaS0NjVnllZ1RjTHVfQnVXc1YyNTZqWEZxMmNMdGJUcHQ0M3JrUy1qVlBTOFlvUURyOXlhUG9oQm0tdEVlZVViZw?oc=5"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "Yes Bank Share Price: बाजार खुलते ही फिसला यस बैंक का शेयर, जानिए शेयर पर एनालिस्ट्स की राय",
+      "source": "Moneycontrol Hindi",
+      "lang": "HI",
+      "desk_type": "Hindi Desk",
+      "published": "2026-12-31 11:12 IST",
+      "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPbjZrZWFxNjhIWTl2empOaGJIc2xTeEZDNEY0QUpQVGw4N1lTWmtyTWRxUVdrdzZPc3dXRzNROEhpd19KQWxjdUN2Vndma0wwcjJ4S2F6N3F4bnVob2V0aHlOX1ZUNEV0XzRUYkpjSVB5QURjVE1HdnNOd0pwTXhTTXNPRnItaHdsMlpkZmtmTktyVm9YWGJieW1ES0haM1BiWjNWNlp1YTFZeGhMRWZnZTcwUHBCaGtHZWhleEx0d0RIRWhKVXU4Yi00cS1taXlwWllfSFdFT0RQbU3SAeABQVVfeXFMTUkyNWNoUEFNNXV0Y3V5c2JkMWp4NS1uOGJNOGdYdHlxR01yUlcxMHBWY0hMODVUaHh6eGg1b3ZkYk1RVnF1aVZaTW8wS1dTSkZZb0FubG9TeldyMDZzMWN2dkh6ei1FZWF5em9pdE5RYTIwdXV6WG1MdzVnUTlMaXZtbk5WNFNQd19zYzh6ZnBlamRTYkVxWHhfNUFfSkk1T3NIckdidzR5SmlFbkhsOXoxbVZ4c05Rd3I0aWlqbTdCQzJvUGNyTERDRFhfeFdkZS11ZURVQTdJOFFsd1V6d0g?oc=5"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "India's Yes Bank shares drop after $7.5 billion SMBC deal sparks dilution concerns",
+      "source": "Reuters",
+      "lang": "EN",
+      "desk_type": "Global Wire",
+      "published": "2026-12-31 10:40 IST",
+      "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQQV9OTmQ5UFdPRm90TDIycHlWalNISnBUVC1ORFRBNWdwNDRWZl9DbDU5aHE0R2t6MGtZRjhiWG1LczNQRkt4QmRDVktLS0pBMldCbVdIZC15bkFLbDc1RktWcGhEMnVuNkRwUjBxVVZORUFKU0R5blZrb2otVlAtbTdpR0FXQy0zYXllWEg4VUhwUDVLZ3hUNE4xajhOREpuTGt1b3ZkaW1GdFpoSV9fd0M0eFZiOEFRNFZJRk8yeGJZQTlMMnc?oc=5"
+    },
+    {
+      "symbol": "RAYMOND",
+      "company": "RAYMOND",
+      "title": "Raymond expands aerospace footprint with €2 million Deharde acquisition",
+      "source": "Business Standard",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 10:34 IST",
+      "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOODU0bVRDb2dneklkY25DdWRwRk50aWdnNlF6WEp4NWpoNEFRTWpkdzZINlVheWF6a1lJaTlHSWo5YVJBOFZzNFBUdzVwNi1tYTI1b0E4dHlKdUo3cHhEc2VrWm9XM3dkSWlTYlZ0WFctLUV5M1JHLXBMR3ZkMm1vRmhBcFVBRjljTmxXN3RVd1U2UmpPWnBla3hIZWZLc0EwbjhESFhlZThNMGlDS2tZYmE2VzgyeEUzWHhJaGtNQnVneWV4TnV5enRrNzMwNk5qV0V6VlpB0gHbAUFVX3lxTFBOa3JmNGZkYmJBcDhTYl81aml6TUZXcHVIM1VLLXJDZ3JMRGpnWk15OWw0YWpXSjRtc0tLNVdUdlA4b3ZUYVFhY2FxWG1TeGVadnZ0dmh4X3V2S0E4a3UwU0lPUkFkbGdTRHc1OHFxeTV6UDhSbTk0a2hubDF6QmVqdWlxenUtM2xwbno2Y2RYdVl5bURlbGd6QjRsWUE4RXplZnllbzZySWg3UFFxTWVjZWd3OVVkZ29Od3o4WWljLTVUaWVFTHp0dEwtVUJmMmd0WHc5UUxKM3FnQQ?oc=5"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "YES Bank Board Approves SMBC Deal; Japanese Lender To Become Promoter With 62% Stake",
+      "source": "Business Today",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 10:13 IST",
+      "link": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQSW5lT2hOTERXSExpLTJSQU5oQmFQallaRFZDdl9rSG54eUtXMU5YcnlsOVhSMjBrLWJHRmQ2MmpOSFIyaWJFN3BxNklVclFfYmNCOVB4U0lST3lQYmJGVWlkZ2VhWGVxVUVYeTlNVk9HMkpsMEhTNF9xNl9IbThjOXg5RlExbjdIYXE2Tno0V1ZZTW9CMFA3OXgwbWtkUFlMYnNoNUgwR0N6MzJ1N0ZabjFwZlFOVUttU2t4bEUzQ2Q3N2VwRXBxeFFmSHdiLXd3bUVIRE5raEdidGtTaUNkaEgya2Q4bXdKUkHSAe8BQVVfeXFMTzB5TDMzeFFpcDEzOWhhNVA1Wktnb0E3SVg5c3dJU3IyNkhhbkZ4X1hyOVNSbUFleWUtcDYzUnJhb3VCVnVyeEZTSm51VnhSSWdZWE93akhtejRWT3BVNVFOajNmS2EyVVBKcXVDRktDMjhEZzZlazRWY1pacjFUbWItMWk4YkNJMEJrZTlVdi1KN1NrMzh4OHRfeG5yVWpPbnppeHB5bElvU1ZDSGMwZ1R6dVJVallzQzBUUzAxeFRVcGlna2FDVHBuRWZ3T0h1ZFgzOUZSbVU1ZVRYc2JScDRPZlpvTEE0UFlGQ1EtSnM?oc=5"
+    },
+    {
+      "symbol": "JIOFIN",
+      "company": "Jio Financial Services Ltd.",
+      "title": "Jio Payments Bank Reports Cyber Incident, Jio Financial Says No Material Impact",
+      "source": "Business Today",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 10:11 IST",
+      "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxORENLblhRRzhYUUZJUURJQXZwSXkxYm03Nmk4b183QWEtSTNjVkJKSnQ5d0cxaVRyWC1WeHI4V3c5QU9nTDAySkpEOGlHR1Z2T3lVMWRvTUZRX3dSTkhYTlRlQVRpUnhtU3ZKU01sUDhNUEJyMzhEbVNKYnBvWWJWdW1CTU55dWZ4cXktTDk1SUVtX1RsMlZxUzAyblpHTWZyd0NHaVd0VG5UV1FZaTBrV1VndHkzNUFSOVBsTHUyQThqaFllTUdINkY1QUpyMW4wNGF5a0RrOHI3bWNqbnNjYmxsU3nSAeoBQVVfeXFMTXpTWWVreDNpSU1vU0dlRzVvRGhna1J1eEx6OVZzSnllR1N2QzdOS0lqVXlsNkVZMUxIWmd4MDJ0eTgteWI4Wl9Pc2J3XzVhdUNLaGc1cXYxTEFabHhJUHUxenFNamdOSjBIaUZxRTdnWEZMbnpMM01PZldNdk1HTnBoTEZ6YjJlYUdOWHFSZEZIU0lXRUVxYnNSUVpnbGpGVmhBRVQ0LURROGh1ZkNYZDQ3NGFNNXc1dHVJYWJFbG5lUFVVT2lDVHk5X0hDVEJMeENndFJ6ZEQ5bVFoYWdwUjRjSm1paVlFUmxR?oc=5"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "Yes Bank shares fall 6% after SMBC's Rs 53,180-crore investment proposal; Nomura flags earnings...",
+      "source": "Moneycontrol.com",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 09:27 IST",
+      "link": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxNRDN3RzVtcXE5MHZqTm9VdUdIUTlMU0xyVUJ6WEpCWEczUlF3b0lWLWhNREpkUmFXN0NFTjZKSzdmMHdqdG9pZ1lSOXBSd3FVaU1mY2dGcWkxNXZleEZianRDbUlOUXptVEczQXM3YU94eU56dmZtajllNk41bGJUYlNZQnpjSUVOQU5kZzJ6eW5YQXotZnRfZjRlLXBMVjdrRjJGSUNVU2hlYkpBalhzNWkweFhWMW9JZjBvdUdJeTREUXlMc0o4U2hGZEY0SXY3eGJsYTJEbE42dk9SdEF1bDhmalM4a01FaHlGVXV6ZWNUMHZ6M0h4d2RDMNIBgAJBVV95cUxQTUxKVE9MeHBmMnBfaW1Fc0dBeGYxN3NnclZCVDVOSkdNb3ZtQUFtODJGUlpnUzhHWjl1X3d6MkFyU1BNRkZXNjZvMzFsNk8xbTBueUpjdS1fekVGOFoyb1JmeU5pT2VWcmZBZF9RQmlIZzROdDduckIyZE5Ma0dqV0Y2VEJPSW10eS1FTFBPczIwNTd0Q0ZhRWZra0o1RWdRTlFWekJUZmNrd2QyUGVzc3RGU0VWdDMyUDgxRGNEa0ZwZFFNckZUYzQxX2VsMXFxY3VYQlVNWXR3N3RoTFd4ZThrUE1reDdJZDd6MV90aEJLbC1uQTZMZjhrcExEeUN6?oc=5"
+    },
+    {
+      "symbol": "INFY",
+      "company": "Infosys Ltd.",
+      "title": "TCS, Infosys, Wipro, HCLTech: Citi Stays Bearish On IT Stocks, Sees Muted Earnings Growth Through FY29",
+      "source": "NDTV Profit",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 07:44 IST",
+      "link": "https://news.google.com/rss/articles/CBMinwJBVV95cUxOWHduc3NhcHdLTzEzdV94aHVfRU9RVHRGcmdkczlCUkM1YXAtWnFvSTdLaC1JZnpCQXFtVlpwa3ZETmVhQzVoQWs3NUNDVEoxOFpxdk85eDVlVGJLbUJfVEh4a2cyYmN3bDhzU3JnRmVRdEJJZW1aLTFqTWV0UzZPdVNXNVVyOHFwTy1CbWVaN1JScTV0WTI1TWFoS0YwX1hRcHBxTFp4YmJ0Y1U1N0VVQ2ZCVXVvaWt2RXY5NHdQN1JNRkx0dzZVUlhSZUZudUg5ekNrU0dqdUlVUmd1VlFzWHVnZHpmdDBxaC1qM2RJTWFpcm9CMF9sdFNCOVh1ZFUxellDcG4yeVdsUlJldGRHWm0tcjFOOElsdnFuTHFGWdIBpwJBVV95cUxPbE9sMVNXUm9xY3Jja0lSSTh6MXE1WHJGa1BEOWdaVXhfZUV3eTJpazZWeUVLUlBoQjd4c19lYlJNSHBxZk5GcDUtWV8yNmxUUU1lQ2xvR1F3SXJiQ3JOcGdRaXpCVmlRTVdOemFUQkxhSXJmODJMcWYwRnhOUUpZU3dtbWEwZW5rMVkwZ1NrN3E5MUsyZ0N6REtzYjlwc0kzN0RHYVBPOUZ1TlpGRXNrVi1yUUYzVlRnTWhhQU9xXzBjdFlYQktULWRNVld0WmdZcGV3LTdlQjc0MGZqUWFrS09BQlZaN2Q1aVU4aXE1MHNxR3dPVExaTzdTZ1Z6LUYyTl9iSTZQQ01hOGttMG8zek96NkI5OWtkZ0dxWGZOYlRQWDRINmxV?oc=5"
+    },
+    {
+      "symbol": "INFY",
+      "company": "Infosys Ltd.",
+      "title": "Stock Picks Today, December 31: TCS, Infosys, Lenskart, Dixon Tech, Tech Mahindra, And More On Brokerages' Radar",
+      "source": "NDTV Profit",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-31 07:08 IST",
+      "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxNRElxWWstWl9ZU3FibUVGdnEwaFlPTGVJT1dNbEdJTmRtYU1jMUk5enBRcmpuWkd1LXFvMkx0WmZVWi02UHlUbDM4ME1PZEpqNk9WWTFCbDlSRm5Nek0xbkViVDRxdlJiT0p4UlRsN1J4YUpKUmpvRGM3bi1mV2VtWmFSdm9fSzZzRGxKVnlZU1JJaEU3ZWpYcmF3Q3g5UTVhLVA3NDY4MHZTTUtWVjNBeEMxTFUyb3c2NUlKeV9nOUhhM3lvbzBVdTlMR2RxeDZvQWFoWXA5WWZNOWMyTjZWVjhPdHdTSHdhal9wdEl3Z1E2bmphUFZz0gH_AUFVX3lxTFBKd3FFNHRGS3J4Z1pUY2l4bnFCcU16Vkk2NnBCdUlUNUFJdGlZUEF1eU1KU3d0LVFhVW1uZ2gxUU9HdG1FLUZmSW9vWThvcHM1RTlNQ2lCaHZJWHExQ01jbG93dGtpbE9UTk8xRy0wQlF2N3RCQ21mQ3pkYWZoRFdNU0FydVM1bXMwdTFGNHFYY3hVaUd1MWtrSFhGTnNGc3VBSjZTUDZYWk5nSTA5eFgwM2xHNTZfWmVlS0dVS3FzcmFKaXJDVmhEaUQ4TVZJS2V0MzVZU0xZNGllcE00QkdVYmZfZ3NGUUxFUWlEYWQzR1h6QjhnZVhCLUdyVWwwUQ?oc=5"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "Japan's SMBC set to invest up to $5.7 billion in India's Yes Bank in record cross-border deal",
+      "source": "Reuters",
+      "lang": "EN",
+      "desk_type": "Global Wire",
+      "published": "2026-12-30 23:16 IST",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQZ1hsZVlWUlJFWUtRZEhVZEYydmxhMDFZQ1JOd0VodUViZDRvOWlYbHpxT05RUlpQTG5qbldTUjJIMGRxZGppZHNkanREU2RPMFdJZmF6a2Rod1N6MlhqdXQtUjd5ODhkbVd2MGhFOXB6RWQ1WnRZcTlTa2IwNU1lSERHTHZtWXRMYmRrUG5Zb3JRQVNjVHZSSnhvNzQ3Ry1ZcjRLM1JlZG1CRzdxM3c?oc=5"
+    },
+    {
+      "symbol": "TATASTEEL",
+      "company": "Tata Steel Ltd.",
+      "title": "Vedanta Aluminium, Vedanta, Tata Steel, SAIL, Jindal Steel: Best metal socks to buy for long term; check targets",
+      "source": "Livemint",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-30 19:50 IST",
+      "link": "https://news.google.com/rss/articles/CBMihwJBVV95cUxNVHczbGFWMUNjT3VEVnVxSXJNRnBwNFF4Njh6NWVRV21DNEZzdnlPXzg5NTBUV3Y4a3l4Tnc5QnZndTF0ZGRjbXlmdmtmV1MxUDZGeE9QWHZqa3ZHU2szbmlZSlBZNmpaWGVaQ2VJMmZOUjNVQ1VCYU1idGN4M2NJOE1NZGhESUNkOVg2UVN1aWx4cnhPS0JfMTAtVHNRYmNzeUd2VE5pdTNRN0o4RVlVNzFmcVFMZUc2aGZpLTVfbkdPRHl2Y3REX3NoTFdOMi1EZEd0bThsT1pvb0V6SExSckV4c3FjSzVMTzRENHNRaFFJNUhjbGpINFhQaFZNVjJKOFNhUDVxY9IBjAJBVV95cUxOSWRZNFJ3Zk1XNkhNYW54aVM3ZXRNVTZfU1pxd0xTZUYxamZnWW5pRVpFZ1Jud2ItMEd5ejJ4Vm1uWjdDbFhJbWtaNXhWYjB1OVNvVDN0cy16WlkxNmhreWRPV0VGbEplSF9PdFlBaHdRN3N4Yk9ndWg4bmRXTzFjUk1fMVY4VTBMM0lwZEJxX01hNVZYdXU5UFJrQi0ybHhlcGR0dXJjLXYzak1rZ0I2aFJTdWo5YTkzOHBRZjEzSjRZanNUbHc3b1FrcTdqZkFaVC1rWncySERQbWpybXVSREZPZUMwQkl3YzZhRHN6RDlJeVc0REJZZk43dzgxa3FjbTNaQTlfSnVVYnZm?oc=5"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "क्या चढ़ने वाला है YES BANK का शेयर?",
+      "source": "Moneycontrol Hindi",
+      "lang": "HI",
+      "desk_type": "Hindi Desk",
+      "published": "2026-12-30 18:49 IST",
+      "link": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQVU96cTlta0xrcmo1QkVJckhZdkxta09UOGRBTEVobC0tQ2tSM1gwOUNvSVcxVThrQTB1amJrMjFrU0ppbHVibWdjY1FtT2JkaEV5UkNPOW1JQXBWcUhZb0xHUGI2OHZaMThGb2pxX3lzVV9nVzJtWUY2QUFKeFQycktIaTJJeHZHckpnMGxCSGlxMXhCNDRZN19ySGJ3NmxWVU9QN1pYcHhvUDNYdm05d0hqNGJSekFFOEk0S3F0aVhrRzdSNU5FQWo5RVdSZzlDYTBXZUFEUUREVi1QTFo4NlBaQWdOM0NETkHSAe8BQVVfeXFMTnY1TzNEMFg4bHZYV3dtaTNObjBucnFrSHFsNnlLLTNGUk5MMG5RNnBYUTBsQlBPNnVWekNGM3h1RDEzLW1jTE0xM1RxSzVfcHl3WlVfVUZDNDFOVlVSSE02WVRzSnBWeHJmaGt5eUJXcHpLSWRHZ1pOM0lheHRFX3VablhEdjhjaXFCSVNfeUZ0N3BDUVltT1V1azVSc01EdzFCeFVlcTJtN2xvSXNtSUNlbzh5Y29tY0hXUnpTblNPcGRHT2F5cHo0U1pZMU04a1NJUUFkVE1VbEszUG1UdjlWS0p3V2hSZEc0dUxCWEE?oc=5"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "Japan’s SMFG to Get Control of Yes Bank in $5.7 Billion Deal",
+      "source": "Bloomberg",
+      "lang": "EN",
+      "desk_type": "Global Wire",
+      "published": "2026-12-30 17:19 IST",
+      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQRXF2UWowSzhabm5Xbk9GcllhSjZoSG9nNTRnYTNSOFE1SGtvUENnRUdLTWFubHlYLWswYkxoTzVhQ2p0aG95N2tacWFqRkptWngycFIzUmJTWFM5MXVteVJsdnFKcmN2Unl6U0FDNDMwVndzcmlKMTJLQmhlTzN3R2gxS1Y1NVgzZDFHZnkySGZDZFpMa1N5X0hlZVFpT3lPXzFhVHk4VWpRSWo1R21SR1pQU2g?oc=5"
+    },
+    {
+      "symbol": "HDFCBANK",
+      "company": "HDFC Bank Ltd.",
+      "title": "Banking Stocks to Buy: Nuvama prefers banks over NBFCs, bets on ICICI Bank, HDFC Bank and Kotak Bank | Here's why",
+      "source": "Livemint",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-30 16:33 IST",
+      "link": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxNRThwSjdGSDBRMHczTTJjaGlLSm4wbTBsM29xelE3Y1hsVG8taUFQcTNQYkZTZ05uNmJvMERpLWU2Q1o1bjJaTFp0ekhtMEhtVVRvUFpnRUFqSm1QOWJLS1VVWVNWdVNJMnBjRjQ0M3JIQTNvaUxhUmpHVkhhZFlFVEdUWFBCMVhkT0VWQlA0MVRDc3kzQXJMX0ZiZ1lHTU9BTFpXMnZIWm4zUzFreE1HbEZtWVRJNndCcXJrRXJ6Y0Y4SUE2Tmx6Sjk0aUFzYVJzUldZVlN3dXBIZkdYbGxQOWI4T3BUVFBWVVFBVmN0a29pZHVKRnlVZ1ZaUEo0VHk3aFhCalVtY2jSAY4CQVVfeXFMT2RUT0VZMHRoWDJSTzYxR1FnTjRyX3BVckk4NjFXVXJRMnN4Z01DRTVSOGg1ZXhlVDE3MmJBSUxjUnpSSXNLWXlpY0M2c1R1QUVTVFo2UXMtaFF0cVVPdWhKcld2M0w4RnY0YWMtNnNxX0JrMnlDZWMzZUdfNjB4RzZuTUNQbWEtSmJpNjRSZWY1VG9tUS1HdE9qUG5YQ09YNlNqTlZPTWtUb3h6Z3lKd0lqMXpHanphMHo3RE9zSmYzZGgtb0UzSHJDNHNQY0gzT2pVcl9xX2pvNVRhNzl3SEtYVy1Na2poN2xaOVhDMEpZa0NqeVRHaUt3QXpEX2IyZUZqMEExeFFKWXFmOHBn?oc=5"
+    },
+    {
+      "symbol": "YESBANK",
+      "company": "Yes Bank Ltd.",
+      "title": "SMBC to get controlling stake in Yes Bank with record ₹53.2K cr infusion",
+      "source": "Business Standard",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-30 15:42 IST",
+      "link": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxQT3hVT0ViYndqbjlUVDVYQ05PNjFza2xoVDFmc1dWS0MwU09PMFNtVVNIb0hyd0x6cE5pRzJDUGJuMjhCMG55dzJIVU5vSjJJRHhuRFczWVJsUU5JRjh0T3o4dWNtSnkyYXlFc0lJbTNwQW1iR0xfTUZFTVhpWklqemtHanpMbGR0TTdwRURHeF8xdmdQV2Y2NGQ2eU1IZXZYM0MzUERxQkVULVFjMmRKMVZfWHhUQ2dhQnNEcDZlUHNPQ1hUNktxaERZY0ZUdnhNdzZSQjVRWVdqaUxFNTBNTVlFMWQ5RTgxUVFDR2FwZFlYZ9IB9wFBVV95cUxPNjQ5MG4yRGZZNldTY0RwamZVbVBUa01zem1ya3VOd29NM093RVVYRmEwdkFDdE5PZUVzY2dROG1HMGpwcUhiTDE4Y1pfUl9rSEQ5Ylk5Ri1NVHR4cjloOVItcEoteHhvZ2ppUkJ4RWxnbkdpbHdLZkFnQTJkTWI2OW42akJseEJBeFVMdmsyOHFOc01JZzRSSXdCR3BhMFpHSFY5WDhCdHlPT2MzUE5FMVNQQjdNS2gtMUQzd0RZSDRIR3FGc2Q3RkpfWDlRaS1QeGdWdkpObEJ2RWs2Nm1oNGdQNnl2UEIzSEUxMUdOYWM1ZHNYZzNJ?oc=5"
+    },
+    {
+      "symbol": "APOLLOTYRE",
+      "company": "Apollo Tyres Ltd.",
+      "title": "Can price hikes lift Apollo Tyres back to 15% margins? Emkay sees 42% upside",
+      "source": "The Financial Express",
+      "lang": "EN",
+      "desk_type": "Business Desk",
+      "published": "2026-12-30 14:43 IST",
+      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOYW1qUE8zemtPV1lwaFVpSG04Y2xXQTAxMlFKYWZjd2tvZnFKcjZHMzhXZzZXNGtERnhqV1ozTkRyZnp6S3ZMdUdzci1zckhCNTlmemlKd2hUcVJuellGRHdORkxWcVgzMklsTFdIbUNvSnBTVkFTQ3oxRWM1bnlhMTRBZTJEbnVGdE5USkNVMnZhcC0xQk1RbVhYaVNRZExfbVlFUGJEdHZoR1B5VHFacVpPQkMyZ1VZV3BQdjQxMNIBxgFBVV95cUxQQXhJdFk5d0gxcDhzcnNIaWs0OUpueFFOakRzR01VMkZXVFhUNHNLVFI0NEw1d2FCcDlBUUZKT1JUQk9NY2FMaS1xdFJDcUhlSGlUZHdVV2ZHRGxSZW91Mm92SV9tS3UyN1NVZjdGVTFldmIwbklOWmNfekIxNnBxY21Udi1EazNNU2xIQzFobTg5WUhxdm9rY0dwYzJOdzI2dGhLQkpqSmczcUtGa1RlbEJKeXFJNWp6MzZ2ZWlfNWxBQUtLVWc?oc=5"
+    },
+    {
+      "symbol": "JIOFIN",
+      "company": "Jio Financial Services Ltd.",
+      "title": "India's Jio Financial Services reports cyber incident at payments bank unit",
+      "source": "Reuters",
+      "lang": "EN",
+      "desk_type": "Global Wire",
+      "published": "2026-12-30 12:20 IST",
+      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPV3JXdkJHcmhXTlRzM0RBMGxtNzlEYU00czA5SkhQa3Q4bmZHRzFfTVlCaGl6WjMzbmNXSWtnUnFrLXp0TWhxR3owQl9lTDh3YnQ0cm9jR1M2TnB1MGFudE81VkNtQmwxbTc1MlE2Nk5aa2JGSFl1S2NkY2UwM0VaLXFMTDdQYjZxYmtIWWtvZ1Q3Q1ZORXJDeVRmUEVrMzlvWXNuTmJ6eG5BQmJEaThfeUJVQ2V0QVFod3lKQkh5azVnQQ?oc=5"
+    }
+  ],
   "youtube_videos": [
     {
       "channel": "ET Now Swadesh",
@@ -202,6 +1190,226 @@
       "matched_symbols": [
         "YESBANK"
       ]
+    },
+    {
+      "channel": "CNBC-TV18",
+      "category": "Business Desk",
+      "lang": "EN",
+      "signal_tag": "Market Desk",
+      "title": "Rubio Full Speech | Trump ‘Deserves Great Credit’ | Marco Rubio Backs Fresh Iran Strikes | N18G",
+      "published": "2027-01-02 15:09",
+      "link": "https://www.youtube.com/watch?v=LKziq1950qQ",
+      "thumb": "https://i.ytimg.com/vi/LKziq1950qQ/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "CNBC-TV18",
+      "category": "Business Desk",
+      "lang": "EN",
+      "signal_tag": "Market Desk",
+      "title": "Full Speech: President Trump’s First Presser Since New Iran Attack: ‘On My Orders’ | Iran War | N18G",
+      "published": "2027-01-02 15:07",
+      "link": "https://www.youtube.com/watch?v=CgrdX1lUisM",
+      "thumb": "https://i.ytimg.com/vi/CgrdX1lUisM/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Zee Business",
+      "category": "Hindi Business",
+      "lang": "HI",
+      "signal_tag": "Global / Macro",
+      "title": "Samrat Choudhary Vegfed Schemes: किसानों को सौगात, ₹150 करोड़ से अधिक की योजनाएं शुरू",
+      "published": "2027-01-02 15:07",
+      "link": "https://www.youtube.com/watch?v=sygP4oAoaec",
+      "thumb": "https://i.ytimg.com/vi/sygP4oAoaec/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Moneycontrol",
+      "category": "Business Desk",
+      "lang": "EN",
+      "signal_tag": "Market Desk",
+      "title": "'BLANK CHECK FOR WAR?!' Hegseth Pressed Over Trump's Iran War Funding | N18G",
+      "published": "2027-01-02 15:00",
+      "link": "https://www.youtube.com/watch?v=WaxFogz1QkI",
+      "thumb": "https://i.ytimg.com/vi/WaxFogz1QkI/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "ET Now Swadesh",
+      "category": "Hindi Business",
+      "lang": "HI",
+      "signal_tag": "Global / Macro",
+      "title": "Gold-Silver का 2027 का भविष्य क्या? रिकॉर्ड कीमतों, बड़े जोखिम और कमाई के मौकों पर मेगा चर्चा | ETNS",
+      "published": "2027-01-02 15:00",
+      "link": "https://www.youtube.com/watch?v=dhVvQp3GzRo",
+      "thumb": "https://i.ytimg.com/vi/dhVvQp3GzRo/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Television",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "Iran’s Nuclear Ambitions Persist Despite Strikes",
+      "published": "2027-01-02 14:52",
+      "link": "https://www.youtube.com/watch?v=DJ7xhRR81sg",
+      "thumb": "https://i.ytimg.com/vi/DJ7xhRR81sg/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Podcasts",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "Despite Strikes Iran’s Nuclear Ambitions Persist",
+      "published": "2027-01-02 14:52",
+      "link": "https://www.youtube.com/watch?v=z1nhLNYGyNw",
+      "thumb": "https://i.ytimg.com/vi/z1nhLNYGyNw/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "NDTV Profit",
+      "category": "Business Desk",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "Trump Speaks On Iran War: 'We Have More Than 50% Of The Oil Of The World' | #shorts",
+      "published": "2027-01-02 14:49",
+      "link": "https://www.youtube.com/shorts/9pE4xjoymb4",
+      "thumb": "https://i.ytimg.com/vi/9pE4xjoymb4/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Television",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "Hacker steals Gemini AI code, alarming security experts",
+      "published": "2027-01-02 14:39",
+      "link": "https://www.youtube.com/shorts/GbBNJZK5Zgc",
+      "thumb": "https://i.ytimg.com/vi/GbBNJZK5Zgc/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Television",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "India Deploys Rescue Helicopters in Kashmir Avalanche",
+      "published": "2027-01-02 14:38",
+      "link": "https://www.youtube.com/shorts/7Rr3NkyFFqU",
+      "thumb": "https://i.ytimg.com/vi/7Rr3NkyFFqU/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Moneycontrol",
+      "category": "Business Desk",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "'A BILLION-DOLLAR BOONDOGGLE!' Sen. Jeff Merkley Slams Trump's Gold-Plated Ballroom | N18G",
+      "published": "2027-01-02 14:35",
+      "link": "https://www.youtube.com/watch?v=thbfRsHojf0",
+      "thumb": "https://i.ytimg.com/vi/thbfRsHojf0/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "ET Now Swadesh",
+      "category": "Hindi Business",
+      "lang": "HI",
+      "signal_tag": "Sector / Capex",
+      "title": "Lemon Tree Hotels, ACC और Vedanta के बिजनेस Outlook का शेयरों पर क्या होगा असर? | ET Now Swadesh",
+      "published": "2027-01-02 14:30",
+      "link": "https://www.youtube.com/watch?v=L1AdDG7bx4U",
+      "thumb": "https://i.ytimg.com/vi/L1AdDG7bx4U/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Television",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "Barak: Iran Strikes Unlikely to End Nuclear Program",
+      "published": "2027-01-02 14:26",
+      "link": "https://www.youtube.com/watch?v=rBx0QXHWOOs",
+      "thumb": "https://i.ytimg.com/vi/rBx0QXHWOOs/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Podcasts",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "Barak: Iran Strikes Unlikely to End Nuclear Program",
+      "published": "2027-01-02 14:26",
+      "link": "https://www.youtube.com/watch?v=bYMN11aDlhw",
+      "thumb": "https://i.ytimg.com/vi/bYMN11aDlhw/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "ET Now",
+      "category": "Business Desk",
+      "lang": "EN",
+      "signal_tag": "Market Desk",
+      "title": "US Attacks Iran: Trump Drops 'Mother Of All Bombs' On Tehran, How Much Damage Did It Cost?",
+      "published": "2027-01-02 14:17",
+      "link": "https://www.youtube.com/watch?v=VeGyiyRrhIU",
+      "thumb": "https://i.ytimg.com/vi/VeGyiyRrhIU/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "ET Now Swadesh",
+      "category": "Hindi Business",
+      "lang": "HI",
+      "signal_tag": "Market Desk",
+      "title": "Iran US War Update : युद्ध का असर हवाई सफर पर! AI 159 और IndiGo 6E1478 समेत कई फ्लाइट्स पर संकट!",
+      "published": "2027-01-02 14:17",
+      "link": "https://www.youtube.com/watch?v=quySAap_OEk",
+      "thumb": "https://i.ytimg.com/vi/quySAap_OEk/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Podcasts",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "Cancian: No Clear Path to Ending Iran War",
+      "published": "2027-01-02 14:15",
+      "link": "https://www.youtube.com/watch?v=nhafH6WMKY8",
+      "thumb": "https://i.ytimg.com/vi/nhafH6WMKY8/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Podcasts",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "Escalation in Iran War Tests Incoming Democratic Congress",
+      "published": "2027-01-02 13:59",
+      "link": "https://www.youtube.com/watch?v=4NnKmh24cHY",
+      "thumb": "https://i.ytimg.com/vi/4NnKmh24cHY/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Zee Business",
+      "category": "Hindi Business",
+      "lang": "HI",
+      "signal_tag": "Market Desk",
+      "title": "Zee Business Live | Share Market Live Updates | Stock Market News | Zee Biz",
+      "published": "2027-01-02 13:58",
+      "link": "https://www.youtube.com/watch?v=1LV-g1HbOKo",
+      "thumb": "https://i.ytimg.com/vi/1LV-g1HbOKo/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "NDTV Profit",
+      "category": "Business Desk",
+      "lang": "EN",
+      "signal_tag": "Sector / Capex",
+      "title": "US-Iran War Impact On Sensex, Nifty: Sectors At Risk, RBI Rate Hikes & 2027 Market Outlook",
+      "published": "2027-01-02 13:53",
+      "link": "https://www.youtube.com/watch?v=jLw2VTVShrY",
+      "thumb": "https://i.ytimg.com/vi/jLw2VTVShrY/mqdefault.jpg",
+      "matched_symbols": []
     },
     {
       "channel": "MoneyControl Hindi",
@@ -281,50 +1489,6 @@
       "matched_symbols": []
     },
     {
-      "channel": "ET Now Swadesh",
-      "category": "Hindi Business",
-      "lang": "HI",
-      "signal_tag": "Market Desk",
-      "title": "Vedanta Power के निवेशकों के लिए बड़ी चर्चा, कहां तक जा सकता है शेयर और क्या हो अगला कदम? | ETNS",
-      "published": "2027-01-02 13:30",
-      "link": "https://www.youtube.com/watch?v=brDoECwjfuk",
-      "thumb": "https://i.ytimg.com/vi/brDoECwjfuk/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Zee Business",
-      "category": "Hindi Business",
-      "lang": "HI",
-      "signal_tag": "Market Desk",
-      "title": "अजमेर रोजगार मेले में 172 युवाओं को मिली सरकारी नौकरी, PM Viksit Bharat Rozgar Yojana से भी लाभ",
-      "published": "2027-01-02 13:30",
-      "link": "https://www.youtube.com/watch?v=JPXRAgLqX5A",
-      "thumb": "https://i.ytimg.com/vi/JPXRAgLqX5A/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Bloomberg Television",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "Israel and US Face Questions Over Iran War Objectives",
-      "published": "2027-01-02 13:27",
-      "link": "https://www.youtube.com/watch?v=pHeCWctkXDU",
-      "thumb": "https://i.ytimg.com/vi/pHeCWctkXDU/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Bloomberg Podcasts",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "US and Israel Face Questions Over Iran War Objectives",
-      "published": "2027-01-02 13:27",
-      "link": "https://www.youtube.com/watch?v=M5iXUl3YeNw",
-      "thumb": "https://i.ytimg.com/vi/M5iXUl3YeNw/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
       "channel": "NDTV Profit",
       "category": "Business Desk",
       "lang": "EN",
@@ -347,83 +1511,6 @@
       "matched_symbols": []
     },
     {
-      "channel": "Bloomberg Television",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "Escalation in Iran Puts 20% of Global Oil Supply at Risk",
-      "published": "2027-01-02 13:13",
-      "link": "https://www.youtube.com/watch?v=Ul5475C3bVk",
-      "thumb": "https://i.ytimg.com/vi/Ul5475C3bVk/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Bloomberg Podcasts",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "Iran War Escalation Puts 20% of Global Oil Supply at Risk",
-      "published": "2027-01-02 13:13",
-      "link": "https://www.youtube.com/watch?v=aItcsT1LWPU",
-      "thumb": "https://i.ytimg.com/vi/aItcsT1LWPU/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "CNBC-TV18",
-      "category": "Business Desk",
-      "lang": "EN",
-      "signal_tag": "Market Desk",
-      "title": "BIG BREAKING Israel Targets Mojtaba Khamenei In Mashhad Strike: Is Iran's Supreme Leader Dead? |N18G",
-      "published": "2027-01-02 13:09",
-      "link": "https://www.youtube.com/watch?v=r2NJhtt_VYE",
-      "thumb": "https://i.ytimg.com/vi/r2NJhtt_VYE/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Bloomberg Television",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "Iran’s Leadership Proves Resilient Amid US Strikes",
-      "published": "2027-01-02 13:06",
-      "link": "https://www.youtube.com/watch?v=ppSqdG9f6Zg",
-      "thumb": "https://i.ytimg.com/vi/ppSqdG9f6Zg/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Bloomberg Podcasts",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "Iran Leadership Proves Resilient Amid US Strikes",
-      "published": "2027-01-02 13:06",
-      "link": "https://www.youtube.com/watch?v=eeye6J8LiGA",
-      "thumb": "https://i.ytimg.com/vi/eeye6J8LiGA/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "CNBC-TV18",
-      "category": "Business Desk",
-      "lang": "EN",
-      "signal_tag": "Sector / Capex",
-      "title": "BREAKING: Indian Killed In Dubai, 2 Injured As Air Defence Debris Hits Building | US Strikes Iran",
-      "published": "2027-01-02 12:58",
-      "link": "https://www.youtube.com/watch?v=7M94wVSvESk",
-      "thumb": "https://i.ytimg.com/vi/7M94wVSvESk/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Bloomberg Podcasts",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "Escalation in Iran War Clouds Prospects for Diplomacy",
-      "published": "2027-01-02 12:47",
-      "link": "https://www.youtube.com/watch?v=ncgE-Y-fOnU",
-      "thumb": "https://i.ytimg.com/vi/ncgE-Y-fOnU/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
       "channel": "ET Now",
       "category": "Business Desk",
       "lang": "EN",
@@ -432,17 +1519,6 @@
       "published": "2027-01-02 12:46",
       "link": "https://www.youtube.com/watch?v=f4m1hu24uE0",
       "thumb": "https://i.ytimg.com/vi/f4m1hu24uE0/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Moneycontrol",
-      "category": "Business Desk",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "Iran Attacks US, Israeli Targets As Israel Hits Mashhad; India Monitors Oil Supply",
-      "published": "2027-01-02 12:45",
-      "link": "https://www.youtube.com/watch?v=-cG_RoJnK84",
-      "thumb": "https://i.ytimg.com/vi/-cG_RoJnK84/mqdefault.jpg",
       "matched_symbols": []
     },
     {
@@ -479,17 +1555,6 @@
       "matched_symbols": []
     },
     {
-      "channel": "ET Now",
-      "category": "Business Desk",
-      "lang": "EN",
-      "signal_tag": "Market Desk",
-      "title": "MOTHER OF ALL BOMBS: The Massive Destructive Power Behind America's Biggest Conventional Weapon",
-      "published": "2027-01-02 12:10",
-      "link": "https://www.youtube.com/watch?v=A4Hgh6MOZxI",
-      "thumb": "https://i.ytimg.com/vi/A4Hgh6MOZxI/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
       "channel": "Mint",
       "category": "Deep Dives",
       "lang": "EN",
@@ -512,47 +1577,14 @@
       "matched_symbols": []
     },
     {
-      "channel": "NDTV Profit",
-      "category": "Business Desk",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "LIVE: US-Iran War Shakes Up The Markets | Oil, Gold & Stocks In Focus | Markets React To War",
-      "published": "2027-01-02 11:01",
-      "link": "https://www.youtube.com/watch?v=KKyVAdO8hpA",
-      "thumb": "https://i.ytimg.com/vi/KKyVAdO8hpA/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
       "channel": "Mint",
       "category": "Deep Dives",
       "lang": "EN",
       "signal_tag": "Deep Research",
-      "title": "US Iran War LIVE | 'The Enemy Will Be ': Iran Sends Huge Warning To Trump, Israel After New Strikes",
-      "published": "2027-01-02 10:53",
-      "link": "https://www.youtube.com/watch?v=5_SXGMtam6w",
-      "thumb": "https://i.ytimg.com/vi/5_SXGMtam6w/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "NDTV Profit",
-      "category": "Business Desk",
-      "lang": "EN",
-      "signal_tag": "Market Desk",
-      "title": "What Is The Mother Of All Bombs & When Was It Last Used?",
-      "published": "2027-01-02 09:47",
-      "link": "https://www.youtube.com/watch?v=eGJO33NwwqM",
-      "thumb": "https://i.ytimg.com/vi/eGJO33NwwqM/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Moneycontrol",
-      "category": "Business Desk",
-      "lang": "EN",
-      "signal_tag": "Market Desk",
-      "title": "US Strikes Iran Live: Trump Says Khamenei & Irgc Chief Targeted In Mashhad Bunker Attack",
-      "published": "2027-01-02 06:54",
-      "link": "https://www.youtube.com/watch?v=M5a13MAUSQY",
-      "thumb": "https://i.ytimg.com/vi/M5a13MAUSQY/mqdefault.jpg",
+      "title": "Donald Trump Speaks On Iran War LIVE: Trump Addresses Media After Fresh US-Israel Strike On Iran",
+      "published": "2027-01-02 06:58",
+      "link": "https://www.youtube.com/watch?v=I_hqAj25fBo",
+      "thumb": "https://i.ytimg.com/vi/I_hqAj25fBo/mqdefault.jpg",
       "matched_symbols": []
     },
     {
@@ -564,17 +1596,6 @@
       "published": "2027-01-02 04:31",
       "link": "https://www.youtube.com/watch?v=5185TD5fJxQ",
       "thumb": "https://i.ytimg.com/vi/5185TD5fJxQ/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Bloomberg Television",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "New Attacks in Iran Reignite Conflict | Live Coverage from Bloomberg This Weekend: Jan 2, 2027",
-      "published": "2027-01-02 01:59",
-      "link": "https://www.youtube.com/watch?v=PoJqCjDVz9s",
-      "thumb": "https://i.ytimg.com/vi/PoJqCjDVz9s/mqdefault.jpg",
       "matched_symbols": []
     },
     {
@@ -652,17 +1673,6 @@
       "published": "2026-12-15 13:39",
       "link": "https://www.youtube.com/watch?v=pCKmDVNeeFQ",
       "thumb": "https://i.ytimg.com/vi/pCKmDVNeeFQ/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "SOIC",
-      "category": "Fundamental Research",
-      "lang": "EN",
-      "signal_tag": "Deep Research",
-      "title": "This Stock Went Nowhere for 3 Years. Now I’m Interested",
-      "published": "2026-12-13 05:30",
-      "link": "https://www.youtube.com/watch?v=a3i1aT6pzHc",
-      "thumb": "https://i.ytimg.com/vi/a3i1aT6pzHc/mqdefault.jpg",
       "matched_symbols": []
     }
   ],

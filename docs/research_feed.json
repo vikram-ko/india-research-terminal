@@ -1,30 +1,31 @@
 {
   "meta": {
-    "generated_at": "2027-01-02 21:11 IST",
+    "generated_at": "2027-01-02 22:01 IST",
     "mode": "evening",
     "watchlist_count": 80,
     "mapped_bse_count": 79,
     "nse_only_symbols": [
       "TOTAL"
     ],
-    "high_signal_count": 19,
+    "high_signal_count": 11,
     "health": {
       "status": "PARTIAL_CACHED",
-      "message": "Partial fallback on bse_actions, bse_announcements, bse_results (bse_actions=HTTP_403, bse_announcements=NSE_API(HTTP_403), bse_results=NSE_API(HTTP_403)) — Using NSE API + BSE/NSE/SEBI/RBI XML RSS + persistent calendar ledger (with Est. Yahoo gap-filler) while BSE API returns 403 from cloud IP.",
+      "nse_primary_healthy": true,
+      "message": "NSE Primary Active — Live filings (29), corporate actions (0), and results calendar (47) served via NSE API (BSE cloud API bypassed).",
       "sources": {
         "bse_announcements": "NSE_API(HTTP_403)",
-        "bse_actions": "HTTP_403",
+        "bse_actions": "NSE_API(HTTP_403)",
         "bse_results": "NSE_API(HTTP_403)",
         "bse_notices": "OK",
-        "bse_xml_cal": "OK(1/2)",
-        "nse_api": "OK(ann:478,ca:3,bm:233,deals:8)",
-        "nse_rss": "OK_NSE_RSS(5/5)",
-        "yf_calendar": "OK(33res,0act)",
+        "bse_xml_cal": "SKIPPED",
+        "nse_api": "OK(ann:482,ca:3,bm:233,deals:8)",
+        "nse_rss": "SKIPPED",
+        "yf_calendar": "CACHED",
         "regulator_rss": "OK(3/3)",
         "nse_only": "OK_NSE(1/1)",
         "global_macro": "OK",
-        "macro_news": "OK(101)",
-        "broker_news": "OK(48)",
+        "macro_news": "OK(79)",
+        "broker_news": "OK(43)",
         "youtube": "OK"
       }
     }
@@ -215,6 +216,21 @@
     },
     {
       "kind": "equity",
+      "region": "US",
+      "name": "Nasdaq Comp",
+      "ticker": "^IXIC",
+      "unit": "",
+      "headwind_up": false,
+      "last": 24493.17,
+      "chg_1d": -0.96,
+      "chg_5d": -2.14,
+      "chg_bps": null,
+      "chg_bps_5d": null,
+      "stress": null,
+      "date": "2026-12-31"
+    },
+    {
+      "kind": "equity",
       "region": "EU",
       "name": "Euro Stoxx 50",
       "ticker": "^STOXX50E",
@@ -349,11 +365,32 @@
   },
   "macro_news": [
     {
-      "title": "How Chinese Carmakers Are Avoiding Europe’s Tariffs: Building EVs in Spain",
-      "source": "WSJ",
-      "category": "Tariffs / Trade",
-      "published": "2027-01-02 21:01 IST",
-      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPUWk0TGFpT3VzeFVrTGZKQk5mb0puZGxhdDRkUGNjdXBDb0MwZHE2b21GbHhMOHNQazlaY0xJSzJ5LXpNcnVfQzlSaXZKa3k2aUdiOHBFUFh1VDNzVU1qSGRMVkVweVVMMWFkSFNjbEZXSHhZVWk1ZkJSN2xLOE84alVFUFhxcHd6dTVrR1ZYS0RVTVkxZ25rOElsU21sUm1KNmxzVHRHQTBUQ0xXRnZMbkdJcnc0OUU?oc=5"
+      "title": "Iran launches wave of counterstrikes as Trump vows to push ahead with renewed war",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 21:41 IST",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZV9BSjkwOG1SWG8zZVExRVg0U0N1Mk1TSGN5cGJGREFnWFBWQzlqclNOUFR0YXNQTUVIQWMtYnBSckJ3a2VqOHNaOEFDN0dEb2J6bFIyMUhWclk0NEl0V3p2bDVxNXhseTFqNTRWSkxRUndtaTg5VVlFVFRQc2VzSDlLN0ZPQjhoZHh0c0lTT0dWSVRVQkd4b0xJMmlYREMxZlpIR2d4OXJXNUE?oc=5"
+    },
+    {
+      "title": "Europe Is Buying EVs While America Slams the Brakes",
+      "source": "OilPrice.com",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 21:30 IST",
+      "link": "https://oilprice.com/Energy/Energy-General/Europe-Is-Buying-EVs-While-America-Slams-the-Brakes.html"
+    },
+    {
+      "title": "Airlines cancel flights after US-Israeli strikes on Iran",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 20:51 IST",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZ1htOWtST0FNTUgwaUVLZ0FiazRPTV9xQkxwQkZwUjg0YXlYMXhVaG5RTDh1QVgtZmhRbDRSZUtjV2JWM3NOZUFxSnRDRmd5cF9FUC1pQXpfLVNIWk1pZ0FlLVptMFRZWTVFNGR1R294U1JvSENxUkQtay1lbmoxWjNaaTlmMzJnZ3RwckdLN1FiZDBUTVZid2FveV9uSG54NGNQZFRlM0toVjQ?oc=5"
+    },
+    {
+      "title": "Iran threatens Gulf oil terminal attacks, Saudi Arabia says largest refinery hit",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 20:47 IST",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQcmNMM2RZSkg3dlVHRExkZUlFRkdIbWNCclhwMnc5V0s5TnIwR1ZCa2RsNDFEQkhXNnQtSl9FWmhwOWU1UDdQLWhHSTFZSi1zLWpjek5wcFdPa3N1TWdVOTJJRHdLdmZmSU5XdEsyU3hzQjJOZ3E0M1gyS3QwYmdMdmdlejY2TXFaREJGbmU5YjNrclZ6V2R6ZG9YSDlIc0w0MC1EUzFNa2RJcXIxM3hF?oc=5"
     },
     {
       "title": "From petrol prices to food costs: How a Strait of Hormuz crisis could affect everyday life worldwide",
@@ -370,11 +407,18 @@
       "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNbDliX2tYYnZ1MEF5c25Tc0hFWjBlVW41VExDWnBfWUlweTVGb0gtMnJodHdrdmFNcC0wdFlPdXlrd0NvczRjQldGSFNNdmUyQkU5eWM2V1pyc1k2Q0hlOXplRjJVMG5hZzk4M1dmcFpjYWg4NGhsemxNMC1yUmhIbEY2bmRpUXFuaVNXSmpycGlDU3VINHRVeENEY2h3bWhBZU9yTWQ5SWpfNmdneTl1TVI2RmdySG1LdVVCLUp5bUV3Y1lEZ0huR3kxVUMwR1ZYV2fSAdcBQVVfeXFMUFVHVVdXREhieXpXQkxjSGpfeHN1bWNveUhNS0RkVlVNZnBONkdLQmxaNklzSS1SLWxqNkpQanp4RVNubUp4MWl6SXh6aE1lQjVzRUhUTzVQVmtnU3AyZ0VSRXkwZGtTbzZHeHR5OE5abEN4UWkwdlllSjZrS2JpVW5HNFB5cGdMNjlCUlFha2dLMWU2RWZBdUJRMDA5QjVzTFVpX0RrelZtclBOYzNZTFRZZUpBMHVUeEZnOS03NTQyRngwVHBnWG82T2tlc0J2OEkzT0VONUk?oc=5"
     },
     {
-      "title": "UAE Partially Closes Airspace After Iran Conflict Flares Up",
+      "title": "Saudi Arabia’s Ras Tanura Refinery Targeted in Iran Attack",
       "source": "Bloomberg",
       "category": "Geopolitics / Energy",
-      "published": "2027-01-02 20:35 IST",
-      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNaFBYY1RYVjZPYXFpdHFHM2FQcExTRkt5ZFFUYnBVQ1lhSkQ5S3A4M3daY1Zma2xWdE45cnpFYkljaGdlT045RW81bWdlQnJtbVRjZ0FwZkU1Mkx6QmlBbmlHQ1IyNnhQNm5qUlNtOFFEYUhra25Tb1pTcEdER3Mwd0hNTWlnVGFRaGtCZGowV3dxbWJyejA2YnJQY2lCTEdTWWxJdWlXMzRFdG1NSEplYW9GVlk?oc=5"
+      "published": "2027-01-02 20:43 IST",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOeWdDQk1vS3hwN1Jjd29QU2FkMHFIa0stcXhuMjBJc1hhNHRuR0hCOU9PN3FaaDRfSjdIV0drQWVPbUtKWGloZ0tQYTNFSW1oSEY5Q0RubTY1S3VHRFZMS0psMUphaC1PVWZYOGhuWjQtTDRFTDc5SWtjWFdmZG9MbHZQUm05S1JISWZDalowbGVIcnVZUmNBd3ZiQXJUdzk0emdVREV6QklWT2MzYnc?oc=5"
+    },
+    {
+      "title": "Air travel chaos deepens in Middle East after renewed US-Iran hostilities",
+      "source": "Reuters",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 20:39 IST",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNR1VEVXhYQ0pFa1E2aDVfa3FCVHVobUZzZl9LMjRYLXYzcXFvcHJtV2RpakZDYW9CR1ZtWUl5X0xaelAwY084UndGMktQQjZ0U3hONm84amI3bGI2Q1ZmXy1tQUxTSExYSDktUmJEdFRHWE1ZczRSaFhMdXBwMjI4OFVUSUZkN01BWlJaaDlhRUpBb2tJRUtNQlZLNlBHNjZRNzliYkdEV0FtdExTMHk0?oc=5"
     },
     {
       "title": "Trump Defends Fresh Iran Strikes While Lashing Out at Democrats",
@@ -384,11 +428,11 @@
       "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNU2NVbER1dEZFV2l6OXhiWDdvZEpsUnJkTnJYcTdXcDdaNUdkeDU4Q1lKdWstdVJ1Zi1VcWJpVFBGYTc3NnJvT0lXTU82c2c4ZXl4bzJGd0pTZmtVRFk4UGVrcWRySThJeVJDT3JTenhEVEVXNXY0U25Bb002MXJOLUdTUk5FSEUwMkFROTJaSEdLY0hOWHFzT0VhcGZhVUxWdkVrNXlGUzZ5eDRHS1FLaERZbFI?oc=5"
     },
     {
-      "title": "Trump restarts Iran war with massive strikes, says leader may have been killed",
+      "title": "How many people have been killed in the renewed Iran war?",
       "source": "Reuters",
       "category": "Geopolitics / Energy",
-      "published": "2027-01-02 20:14 IST",
-      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZV9BSjkwOG1SWG8zZVExRVg0U0N1Mk1TSGN5cGJGREFnWFBWQzlqclNOUFR0YXNQTUVIQWMtYnBSckJ3a2VqOHNaOEFDN0dEb2J6bFIyMUhWclk0NEl0V3p2bDVxNXhseTFqNTRWSkxRUndtaTg5VVlFVFRQc2VzSDlLN0ZPQjhoZHh0c0lTT0dWSVRVQkd4b0xJMmlYREMxZlpIR2d4OXJXNUE?oc=5"
+      "published": "2027-01-02 20:11 IST",
+      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPRmpFa3g2d0FXTGx5dlBfSFExcnZfdFgyU0VRTThxc21iZ1ltU2MxU2xCNUk4MENUbEpqMlU2eDk4cmFqWXlnVkR3VnZjcnVkU1R2ek44bkxETGI0U0RLeHM1c29MX1FlSENFdjY5WlN3bHdyNlUxUElBTVdsbFJtWTRZdmZ1VFc3ZFRHQzM2SHRjbW4zQ3daSTRQRWVNNUY3TG5ya1NB?oc=5"
     },
     {
       "title": "Strait of Hormuz shipping grinds to a halt as US-Israel strikes hit Iran",
@@ -398,7 +442,7 @@
       "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPTEE0QUoyNXNUYzZJVURtdWZidVVLUnozSll4NktRRi1lT01oakdfeDZqTnhWNTZBSE43ZjQyMXBxZk03SkhuVGZTZVN2TnZBdDhCbEU3eVViWlRkaHhzMUthTTcyUnI4dDBsdGNxOGRoYjNtcjJHblgzVjlCMVlWeTlkXzV4MmNCLXU5d2drc0RScWVQSm1Pdl82UnlBamlvWHc4WklPTzEyQ0ZtcEkyb1dpS0s1cHRaTDFXVDRsNlVqQlpzQWg1RVJTZ3pPSmRKRF9v0gHYAUFVX3lxTFBkYnJHaGRneGp5S2pXdXVzS1d1RjkwWHZIbGt0OFZHNENCZVY1Ny1ZN1o2eFRVOEVHTVFEa2N2MkhaNU5fNzhKbG5mR19tVW96MWZBTXFQbWRSUUMyYmR2elVqTEtKVmQzbHFWenZKWTZ6T004bTFhck5sN1dXTkUyMU1TTFB5SEJvTjJmMTBIYXNqZDZWVC1GY2VLb3hWMUVHNGJwYkZFdEhvVHZSdy1ZN3JRTjlKZE1NV2wxZkZtaUdlMGFFZFRqMXZZNU9ZR3pKVGtVNjMyeA?oc=5"
     },
     {
-      "title": "US Suspends Hormuz Transit Support as Iran Conflict Reignites",
+      "title": "Hormuz Shipping Halts Again as Iran Threatens Attacks on Energy",
       "source": "Bloomberg",
       "category": "Geopolitics / Energy",
       "published": "2027-01-02 19:40 IST",
@@ -419,25 +463,11 @@
       "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQMk1XYnZWQ3hxVDBRVktKYlRZUTRqT0llZVZMaHo2NGs2R3hOSVlPb25Od2pzUkJqVmlabC1COFpkY1V2YjQxMWRCUVJMdlBwckRvRFJsa3h4QXVmQmpjWjZqbFZ3dTFYcFJHODJKLS1vQ3BwenEyTWRpQUQ1UFpzRlN2VFU4LWZOQ3pMSEpzMnd5ODVvT3BONWotdHpMUDlOSXJqV2xYS0ttOUxw?oc=5"
     },
     {
-      "title": "Middle East ports order vessels to leave after Iran threats",
-      "source": "Reuters",
-      "category": "Geopolitics / Energy",
-      "published": "2027-01-02 19:14 IST",
-      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQcmNMM2RZSkg3dlVHRExkZUlFRkdIbWNCclhwMnc5V0s5TnIwR1ZCa2RsNDFEQkhXNnQtSl9FWmhwOWU1UDdQLWhHSTFZSi1zLWpjek5wcFdPa3N1TWdVOTJJRHdLdmZmSU5XdEsyU3hzQjJOZ3E0M1gyS3QwYmdMdmdlejY2TXFaREJGbmU5YjNrclZ6V2R6ZG9YSDlIc0w0MC1EUzFNa2RJcXIxM3hF?oc=5"
-    },
-    {
-      "title": "Air travel chaos deepens in Middle East after renewed US-Iran hostilities",
-      "source": "Reuters",
-      "category": "Geopolitics / Energy",
-      "published": "2027-01-02 19:11 IST",
-      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNR1VEVXhYQ0pFa1E2aDVfa3FCVHVobUZzZl9LMjRYLXYzcXFvcHJtV2RpakZDYW9CR1ZtWUl5X0xaelAwY084UndGMktQQjZ0U3hONm84amI3bGI2Q1ZmXy1tQUxTSExYSDktUmJEdFRHWE1ZczRSaFhMdXBwMjI4OFVUSUZkN01BWlJaaDlhRUpBb2tJRUtNQlZLNlBHNjZRNzliYkdEV0FtdExTMHk0?oc=5"
-    },
-    {
-      "title": "Iran Retaliates Across Gulf After New Wave of US-Israel Attacks",
+      "title": "Middle East Finance Hubs Face Fresh Shock as Iran War Resumes",
       "source": "Bloomberg",
       "category": "Geopolitics / Energy",
-      "published": "2027-01-02 18:15 IST",
-      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOVnNVNC1JV1h1d0QyZ0pGd2lKQXJCcGRkbHdQZmR6bzdzWmhqZU9kNEQxcExsMGV2aTYwQzg2Q2V6NWRFX3F2WUtydXdWR2tJdXBYYWxtQjkxaHlDdEVNdS01dTZ0WEp2U2N5VkpycU5jeTJjeFowbWpwMFVqNUJHNm1ZbFJsSDFfbXRFUDBCX1VHX2hXYmtfb05WWUlMQ2hzMUNEZFJWeDQ0Q2psOW1UTUZLTEk?oc=5"
+      "published": "2027-01-02 18:47 IST",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQaG52TnlYSy1WbVBsUk9kaFVUdU5ZcXJ5d2NWejB0NjE4SUtYRGF2UHJvQ3huSVM4TWsxaFB2SHpRWGM2MzJIX3EyMTdfWXVEMzBicjR4SHo1SzAzckhHWld5YWZhczZjSDFQeUJiUWtaYWhHVjJwUGV5TElodG14c0QxSWtxeXJLa005ZDNYSGtTdFRHTmY1NjNjTmltdjBWRERxQnBsaUR6N0FhSEJKMVFCcFFSV3dKSEgtWVJ3?oc=5"
     },
     {
       "title": "Oil price seen surging towards $100 after US attacks on Iran",
@@ -445,13 +475,6 @@
       "category": "Geopolitics / Energy",
       "published": "2027-01-02 17:52 IST",
       "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPaGpXZmlheEV0VWFmZjBKR25fSTAxYTlmRmVpZFZnX3VxN1pQUTRMWjMzcV90ckRnZnY2djNjM1AzVG5uTVNOdVpoUVpUekpWT0dZdXd5UC05VHN6SFVWN2s4OG9TRjcxaU11UzFXNzduaVVQT1ZaTlNCdUlybVZCZHctbmcwWjc2LUJXX0dsR2ZLaWxnbHNDcnBwUHYzeGc2YmFtRERtcmRJUERUMlE?oc=5"
-    },
-    {
-      "title": "Airlines cancel flights after US-Israeli strikes on Iran",
-      "source": "Reuters",
-      "category": "Geopolitics / Energy",
-      "published": "2027-01-02 17:46 IST",
-      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZ1htOWtST0FNTUgwaUVLZ0FiazRPTV9xQkxwQkZwUjg0YXlYMXhVaG5RTDh1QVgtZmhRbDRSZUtjV2JWM3NOZUFxSnRDRmd5cF9FUC1pQXpfLVNIWk1pZ0FlLVptMFRZWTVFNGR1R294U1JvSENxUkQtay1lbmoxWjNaaTlmMzJnZ3RwckdLN1FiZDBUTVZid2FveV9uSG54NGNQZFRlM0toVjQ?oc=5"
     },
     {
       "title": "IAEA says Iran's Isfahan nuclear complex was hit in attacks",
@@ -480,6 +503,13 @@
       "category": "Geopolitics / Energy",
       "published": "2027-01-02 15:48 IST",
       "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNa3dSM3ZjQnZ1TV9pZFZtNW9sV3pBYzFIZ1BjUkJubWxGWnpiVy05N1NMSEFwWnZzbUhnVFB4YWVtUFloSGpvTEF5OFZUUlI2Q0lfZ0RrZ2EtWmU4d2FGeU8wMkZ4a0dpSTZrZEM3Z3FSMnRub3NlX01Rbkk4VHRvVk9yRHRiVzBHX2tmbndEbGJvUTNqTnVsQW0wdGFoQ0Z3UEE?oc=5"
+    },
+    {
+      "title": "US suspends transit support for Strait of Hormuz as Iran strikes resume",
+      "source": "Business Standard",
+      "category": "Geopolitics / Energy",
+      "published": "2027-01-02 15:25 IST",
+      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPYXEzdkVlS0w1ZS0tUnVLeFlqcHNFeWhzVzVTSHF0WnV6VjlMQnp4YWFoaHBqM1g4dkJTUkpqRVU0YTZQMDBRWGkzVDdSdFZEYm9OZERkVnhNRzZlckh5RFdEZkt4SjZCY04tcmxMeWVBSm8teUJFRDRfMVdENnhxd3dGaVlvcnllODBPUmxGWlZYMTE5QWtyQjE3cFJMZHdpWFpfeXRtOUkxN0QzbHRRbDJYckh1cUVqbGU0WnVvSkFacTNITEp1U2RtUFc1UFRhX0HSAdcBQVVfeXFMTUhhNkpINjkzQW9iYUZfWFdRUmkzYk0yMTRveXlaOEt3X0RJcW4zM2ZNMEhzaktRQ2dhcFR4U0piMFYyV28xd1BnVEtsNGhlcFljRWxhazB1a0NUdE8xelZUNnE5NHlvRWxyc2k1bEJjOHlBbmE1QldJYUl1Z3Q5aUtDRlJFU0E3bHRjMGZudVljbGJBWHJfQ29PdFVPUnhzQXdXMUZsQ3UtUkNmYmtua0FvYWo2R3BWWDBMaUsxWUs2VENfZjVCWTdJVjlXVGoxQUN2R2RpMTQ?oc=5"
     },
     {
       "title": "Deadly Airstrikes Sweep Iraq as U.S. Embassy Comes Under Attack",
@@ -543,57 +573,9 @@
       "category": "Geopolitics / Energy",
       "published": "2027-01-02 11:46 IST",
       "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPRlNQSWt6clZrMFlFSl9yQUZsRmU3VGtrRV9TNDljcUlQT0pxZS1ZczV0UFJ1LVV6UVVXeUFWUGZ0OGxmQWJBdzEtWHgwZjhvQ29uaHdmV2RmVmZ5Q2dqMklOQk1qVHAxQ09SNnY4SzRWWkFqYlRWa09VRzlsLVg5THVKQ3NST19VRk44Qks2Y1E1Y1EwX3Z5WHI5WjRqTkd5QWg2N2wxcDc2d01jcnNnRVF1M2tlVldPRW9jQTRYaVpFTER1eEtv?oc=5"
-    },
-    {
-      "title": "RBI imposes Rs 66 lakh penalty on The Karnataka Bank for contravention of KYC norms",
-      "source": "bfsi.economictimes.indiatimes.com",
-      "category": "Fed / Yields / FX",
-      "published": "2027-01-02 10:56 IST",
-      "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxNX0FVbkl1aFhfZXVhcng1Q1k0VFZqTWJIRURlckljNE40RldPZjdFbGs1WUpVNS1EZFcwRzNFWjFodnhtZDN2RE5IOHU0MjhWTTVnOVNiekJhQ09NMlppa19fQTJ1d2puTGtTbGFXTF9LRE93RjFPM1p2TnF4c0xDOEdBWEdlSEwtZndrRm1uRXFTa1NnNngzNTBXak4yMkx0QTVwM1A0S3JqRnVGWHNHWDRoNVQ1MmlqNHRFM2tXTEJZSUd4a3JYeGUxTVphcFEyVzBOMVZrODFXaFpw0gHiAUFVX3lxTE90REVIM3luSE1oU0Fad2lkYk1Idzd2S0YyTnczdFphNGc1eHQ2blB6cjVjdHdUcFM4M01pekNGbW56bWQxZVFkb2RHNUNHakxsUEQ4SUhBUDBpTEJXQmhTaDhmYlJOWGh0bFRJbmUxTXZ5OVhtWlk4SDF1LVYyV3VYQkxnT2loTXh0TTY5TVNRS1dXLWhFMGU0MWxNRlRROGMtdlVMdXIxRGxFYS1LQ3VWckNja0FmVlhuOUJ0alpoQy1iS2xuNXBuR253RkNXT09jM3dmZXNNX0pWZ2RSa0ZUMEE?oc=5"
-    },
-    {
-      "title": "Iran's effort to weaponize fentanyl started after February US-Israeli attacks, sources say",
-      "source": "Reuters",
-      "category": "Geopolitics / Energy",
-      "published": "2027-01-02 10:29 IST",
-      "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQTTVsZVlKbzlUVFkwRWJNOVlEU0xDOFVJblp3MG9yRldnRThvZTRlbnZCd3hZQVhCVFh4aUpBTWJuaVUyM3VLdXUycU1sM3lhdVVPR3gwQkp6RVhGbnd0MWtjalJKMFdZZ0F0N3BuRnBrWjZaSUpYY3lVY1RQYW1NUWU2UHlCTUg4Um4zeHFnQ1FhYXBDZ0J4VWQ1VVhpZkJoQ1JiaFBfbWJvNlBSS29QTzNXQlRpUFhYTk8zMFByNmNHd0hXYmc?oc=5"
     }
   ],
   "filings": [
-    {
-      "news_id": "NSERSSXML_ann_M&M_MahindraMahindraFinancialServi_2027-01-02",
-      "symbol": "M&M",
-      "company": "Mahindra & Mahindra Ltd.",
-      "group": "Core",
-      "bse_code": "500520",
-      "category": "NSE RSS",
-      "tag": "Press / Pres",
-      "high_signal": true,
-      "headline": "M MFIN 02012027204626 Q3FY27quarterlyupdatesigned — Mahindra & Mahindra Financial Services Limited has informed the Exchange about Quarterly Business Updates- Q3 FY 2027. |SUBJECT: General Updates",
-      "timestamp": "2027-01-02 20:47 IST",
-      "pdf_url": "https://nsearchives.nseindia.in/corporate/M_MFIN_02012027204626_Q3FY27quarterlyupdatesigned.pdf",
-      "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=M%26M&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/M%26M/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AM%26M"
-    },
-    {
-      "news_id": "BSERSS_M&M_QuarterlyBusinessUpdatesQ3FY2027",
-      "symbol": "M&M",
-      "company": "Mahindra & Mahindra Ltd.",
-      "group": "Core",
-      "bse_code": "500520",
-      "category": "BSE RSS Backup",
-      "tag": "Press / Pres",
-      "high_signal": true,
-      "headline": "Quarterly Business Updates - Q3 FY2027",
-      "timestamp": "2027-01-02 20:44 IST",
-      "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/3236d809-7920-4ec6-8444-c30414d74fd0.pdf",
-      "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/3236d809-7920-4ec6-8444-c30414d74fd0.pdf",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=M%26M&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/M%26M/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AM%26M"
-    },
     {
       "news_id": "NSEAPI_BAJAJHFL_02-Jan-2027 16:01:18_BajajHousingFinanceLimitedha",
       "symbol": "BAJAJHFL",
@@ -607,40 +589,6 @@
       "timestamp": "2027-01-02 16:01 IST",
       "pdf_url": "https://nsearchives.nseindia.in/corporate/BHFL_02012027155759_Pre_Results_December_2026_Signed.pdf",
       "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=BAJAJHFL&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/BAJAJHFL/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ABAJAJHFL"
-    },
-    {
-      "news_id": "NSERSSXML_ann_BAJAJHFL_BajajHousingFinanceLimitedhasi_2027-01-02",
-      "symbol": "BAJAJHFL",
-      "company": "Bajaj Housing Finance Ltd.",
-      "group": "Core",
-      "bse_code": "544252",
-      "category": "NSE RSS",
-      "tag": "Press / Pres",
-      "high_signal": true,
-      "headline": "Pre Results December 2026 — Bajaj Housing Finance Limited has informed the Exchange about Information under Reg. 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 r/w Schedule A of Reg. 8 of SEBI (Prohibition of Insider Trading) Regulations, 2015 |SUBJECT: General Updates",
-      "timestamp": "2027-01-02 16:01 IST",
-      "pdf_url": "https://nsearchives.nseindia.in/corporate/BHFL_02012027155759_Pre_Results_December_2026_Signed.pdf",
-      "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=BAJAJHFL&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/BAJAJHFL/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ABAJAJHFL"
-    },
-    {
-      "news_id": "BSERSS_BAJAJHFL_IntimationunderRegulation30ofSEB",
-      "symbol": "BAJAJHFL",
-      "company": "Bajaj Housing Finance Ltd.",
-      "group": "Core",
-      "bse_code": "544252",
-      "category": "BSE RSS Backup",
-      "tag": "Insider / PIT",
-      "high_signal": true,
-      "headline": "Intimation under Regulation 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 read with Schedule A of Regulation 8 of SEBI (Prohibition of Insider Trading) Regulations, 2015",
-      "timestamp": "2027-01-02 15:59 IST",
-      "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/fc92c542-07f0-498a-937c-6a8c152f82e2.pdf",
-      "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/fc92c542-07f0-498a-937c-6a8c152f82e2.pdf",
       "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=BAJAJHFL&tabIndex=equity",
       "screener_url": "https://www.screener.in/company/BAJAJHFL/consolidated/",
       "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ABAJAJHFL"
@@ -671,7 +619,7 @@
       "category": "NSE API • Press Release",
       "tag": "Press / Pres",
       "high_signal": true,
-      "headline": "Please find attached a copy of the Press Release being issued by the Company.",
+      "headline": "StxintimationPR01012027 — Please find attached a copy of the Press Release being issued by the Company.",
       "timestamp": "2027-01-01 14:59 IST",
       "pdf_url": "https://nsearchives.nseindia.in/corporate/HEROMOTO_01012027145829_StxintimationPR01012027.pdf",
       "pdf_alt_url": "",
@@ -688,7 +636,7 @@
       "category": "NSE API • Press Release",
       "tag": "Press / Pres",
       "high_signal": true,
-      "headline": "Tata Motors Passenger Vehicles Limited has informed the Exchange regarding a press release dated January 01, 2027, titled \"Tata Motors Passenger Vehicles Limited (formerly Tata Motors Limited) total sales for CY26, Q3 FY27 and December 2026\".",
+      "headline": "NSEBSESalesRelease — Tata Motors Passenger Vehicles Limited has informed the Exchange regarding a press release dated January 01, 2027, titled \"Tata Motors Passenger Vehicles Limited (formerly Tata Motors Limited) total sales for CY26, Q3 FY27 and December 2026\".",
       "timestamp": "2027-01-01 14:48 IST",
       "pdf_url": "https://nsearchives.nseindia.in/corporate/TATAMOTORSSJS_01012027144732_NSEBSESalesRelease.pdf",
       "pdf_alt_url": "",
@@ -705,7 +653,7 @@
       "category": "NSE API • Press Release",
       "tag": "Press / Pres",
       "high_signal": true,
-      "headline": "Maruti Suzuki India Limited has informed the Exchange regarding a press release dated January 01, 2027, titled \"Maruti Suzuki sales in December 2026\".",
+      "headline": "STxIntimation Sales Dec 2026 — Maruti Suzuki India Limited has informed the Exchange regarding a press release dated January 01, 2027, titled \"Maruti Suzuki sales in December 2026\".",
       "timestamp": "2027-01-01 13:34 IST",
       "pdf_url": "https://nsearchives.nseindia.in/corporate/MARUTIASHISH_01012027132528_STxIntimation_Sales_Dec_2026.pdf",
       "pdf_alt_url": "",
@@ -722,7 +670,7 @@
       "category": "NSE API • Press Release",
       "tag": "Press / Pres",
       "high_signal": true,
-      "headline": "Tata Motors Limited has informed the Exchange regarding a press release dated January 01, 2027, titled \"Tata Motors Limited (formerly TML Commercial Vehicles Limited) total sales in Q3FY27\".",
+      "headline": "NSEBSESALES — Tata Motors Limited has informed the Exchange regarding a press release dated January 01, 2027, titled \"Tata Motors Limited (formerly TML Commercial Vehicles Limited) total sales in Q3FY27\".",
       "timestamp": "2027-01-01 12:48 IST",
       "pdf_url": "https://nsearchives.nseindia.in/corporate/TMLCOMMERCIAL_01012027124706_NSEBSESALES.pdf",
       "pdf_alt_url": "",
@@ -739,64 +687,13 @@
       "category": "NSE API • Monthly Business Updates",
       "tag": "Press / Pres",
       "high_signal": true,
-      "headline": "ferozebaria 01012027102022 SEIntimationJanuary2027PR — Mahindra & Mahindra Limited has informed the Exchange regarding Monthly Business Updates for the month of December 2026",
+      "headline": "SEIntimationJanuary2027PR — Mahindra & Mahindra Limited has informed the Exchange regarding Monthly Business Updates for the month of December 2026",
       "timestamp": "2027-01-01 10:21 IST",
       "pdf_url": "https://nsearchives.nseindia.in/corporate/ferozebaria_01012027102022_SEIntimationJanuary2027PR.pdf",
       "pdf_alt_url": "",
       "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=M%26M&tabIndex=equity",
       "screener_url": "https://www.screener.in/company/M%26M/consolidated/",
       "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AM%26M"
-    },
-    {
-      "news_id": "NSEDEAL_Bul_BLUESTONE_01-Jan-2027_MIHINVESTMENTSONEB_SELL",
-      "symbol": "BLUESTONE",
-      "company": "BlueStone Jewellery and Lifestyle Ltd.",
-      "group": "Core",
-      "bse_code": "544484",
-      "category": "NSE Bulk Deal",
-      "tag": "Insider / PIT",
-      "high_signal": true,
-      "headline": "[Bulk Deal] SELL 6080438 shares @ ₹760 by MIH INVESTMENTS ONE B.V.",
-      "timestamp": "01-Jan-2027",
-      "pdf_url": "",
-      "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=BLUESTONE&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/BLUESTONE/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ABLUESTONE"
-    },
-    {
-      "news_id": "NSEDEAL_Bul_BLUESTONE_01-Jan-2027_FRANKLINTEMPLETONM_BUY",
-      "symbol": "BLUESTONE",
-      "company": "BlueStone Jewellery and Lifestyle Ltd.",
-      "group": "Core",
-      "bse_code": "544484",
-      "category": "NSE Bulk Deal",
-      "tag": "Insider / PIT",
-      "high_signal": true,
-      "headline": "[Bulk Deal] BUY 1300000 shares @ ₹760 by FRANKLIN TEMPLETON MUTUAL FUND",
-      "timestamp": "01-Jan-2027",
-      "pdf_url": "",
-      "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=BLUESTONE&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/BLUESTONE/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ABLUESTONE"
-    },
-    {
-      "news_id": "NSEDEAL_Blo_BLUESTONE_01-Jan-2027_FRANKLINTEMPLETONM_BUY",
-      "symbol": "BLUESTONE",
-      "company": "BlueStone Jewellery and Lifestyle Ltd.",
-      "group": "Core",
-      "bse_code": "544484",
-      "category": "NSE Block Deal",
-      "tag": "Insider / PIT",
-      "high_signal": true,
-      "headline": "[Block Deal] BUY 254500 shares @ ₹760 by FRANKLIN TEMPLETON MUTUAL FUND",
-      "timestamp": "01-Jan-2027",
-      "pdf_url": "",
-      "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=BLUESTONE&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/BLUESTONE/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ABLUESTONE"
     },
     {
       "news_id": "NSEDEAL_Blo_BLUESTONE_01-Jan-2027_MOTILALOSWALSELECT_BUY",
@@ -833,32 +730,15 @@
       "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ABLUESTONE"
     },
     {
-      "news_id": "NSEDEAL_Blo_BLUESTONE_01-Jan-2027_MOTILALOSWALFOUNDE_BUY",
+      "news_id": "NSEDEAL_Bul_BLUESTONE_01-Jan-2027_FRANKLINTEMPLETONM_BUY",
       "symbol": "BLUESTONE",
       "company": "BlueStone Jewellery and Lifestyle Ltd.",
       "group": "Core",
       "bse_code": "544484",
-      "category": "NSE Block Deal",
+      "category": "NSE Bulk Deal",
       "tag": "Insider / PIT",
       "high_signal": true,
-      "headline": "[Block Deal] BUY 329000 shares @ ₹760 by MOTILAL OSWAL FOUNDERS FUND",
-      "timestamp": "01-Jan-2027",
-      "pdf_url": "",
-      "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=BLUESTONE&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/BLUESTONE/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ABLUESTONE"
-    },
-    {
-      "news_id": "NSEDEAL_Blo_BLUESTONE_01-Jan-2027_MOTILALOSWALMUTUAL_BUY",
-      "symbol": "BLUESTONE",
-      "company": "BlueStone Jewellery and Lifestyle Ltd.",
-      "group": "Core",
-      "bse_code": "544484",
-      "category": "NSE Block Deal",
-      "tag": "Insider / PIT",
-      "high_signal": true,
-      "headline": "[Block Deal] BUY 70000 shares @ ₹760 by MOTILAL OSWAL MUTUAL FUND",
+      "headline": "[Bulk Deal] BUY 1300000 shares @ ₹760 by FRANKLIN TEMPLETON MUTUAL FUND",
       "timestamp": "01-Jan-2027",
       "pdf_url": "",
       "pdf_alt_url": "",
@@ -900,37 +780,38 @@
       "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ATOTAL"
     },
     {
-      "news_id": "NSE_TOTAL_31-Dec-2026 16:12:46_Total Transport Systems Limite",
-      "symbol": "TOTAL",
-      "company": "TOTAL",
+      "news_id": "NSEAPI_RELINFRA_02-Jan-2027 21:19:06_RelianceInfrastructureLimite",
+      "symbol": "RELINFRA",
+      "company": "Reliance Infrastructure Limited",
       "group": "Core",
-      "bse_code": "",
-      "category": "NSE • Shareholders meeting",
-      "tag": "Shareholders meeting",
+      "bse_code": "500390",
+      "category": "NSE API • Action(s) taken or orders passed",
+      "tag": "Action(s) taken or orders passed",
       "high_signal": false,
-      "headline": "Total Transport Systems Limited has informed the Exchange regarding Proceedings of Postal Ballot",
-      "timestamp": "31-Dec-2026 16:12:46",
-      "pdf_url": "https://nsearchives.nseindia.in/corporate/TOTAL_31122026161148_Outcome_PB.pdf",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=TOTAL&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/TOTAL/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ATOTAL"
+      "headline": "Reliance Infrastructure Limited has informed the Exchange about Action(s) taken or orders passed",
+      "timestamp": "2027-01-02 21:19 IST",
+      "pdf_url": "https://nsearchives.nseindia.in/corporate/RELINFRA_02012027211125_RInfraSEDisPAO332026STF172012026Rinfra.pdf",
+      "pdf_alt_url": "",
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=RELINFRA&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/RELINFRA/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ARELINFRA"
     },
     {
-      "news_id": "NSERSSXML_ann_SBIN_STATEBANKOFINDIAhasinformedthe_2027-01-02",
-      "symbol": "SBIN",
-      "company": "State Bank of India",
+      "news_id": "NSEAPI_RPOWER_02-Jan-2027 21:18:54_ReliancePowerLimitedhasinfor",
+      "symbol": "RPOWER",
+      "company": "Reliance Power Ltd.",
       "group": "Core",
-      "bse_code": "500112",
-      "category": "NSE RSS",
-      "tag": "NSE RSS",
+      "bse_code": "532939",
+      "category": "NSE API • Action(s) taken or orders passed",
+      "tag": "Action(s) taken or orders passed",
       "high_signal": false,
-      "headline": "STATE BANK OF INDIA has informed the Exchange about Action(s) taken or orders passed (sub-para 20) |SUBJECT: Actions initiated/taken or orders passed-XBRL",
-      "timestamp": "2027-01-02 18:20 IST",
-      "pdf_url": "https://nsearchives.nseindia.in/corporate/xbrl/AIATOP_238_WebXMLFile_20270102_182041552.xml",
+      "headline": "Reliance Power Limited has informed the Exchange about Action(s) taken or orders passed",
+      "timestamp": "2027-01-02 21:18 IST",
+      "pdf_url": "https://nsearchives.nseindia.in/corporate/RPOWER_02012027211453_Reg_30_Reliance_Power_Attachment_Order_Signed.pdf",
       "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=SBIN&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/SBIN/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ASBIN"
+      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=RPOWER&tabIndex=equity",
+      "screener_url": "https://www.screener.in/company/RPOWER/consolidated/",
+      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ARPOWER"
     },
     {
       "news_id": "NSEAPI_YESBANK_02-Jan-2027 17:32:14_YesBankLimitedhasinformedthe",
@@ -945,40 +826,6 @@
       "timestamp": "2027-01-02 17:32 IST",
       "pdf_url": "https://nsearchives.nseindia.in/corporate/YESBANK_02012027173155_StockExchangeIntimation_Reg74_5__31122026.pdf",
       "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=YESBANK&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/YESBANK/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AYESBANK"
-    },
-    {
-      "news_id": "NSERSSXML_ann_YESBANK_YesBankLimitedhasinformedtheEx_2027-01-02",
-      "symbol": "YESBANK",
-      "company": "Yes Bank Ltd.",
-      "group": "Core",
-      "bse_code": "532648",
-      "category": "NSE RSS",
-      "tag": "Routine",
-      "high_signal": false,
-      "headline": "Yes Bank Limited has informed the Exchange about Certificate in terms of Regulation 74(5) of Securities and Exchange Board of India (Depositories and Participants) Regulations, 2018 |SUBJECT: Certificate under SEBI (Depositories and Participants) Regulations, 2018",
-      "timestamp": "2027-01-02 17:32 IST",
-      "pdf_url": "https://nsearchives.nseindia.in/corporate/YESBANK_02012027173155_StockExchangeIntimation_Reg74_5__31122026.pdf",
-      "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=YESBANK&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/YESBANK/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AYESBANK"
-    },
-    {
-      "news_id": "BSERSS_YESBANK_CertificateintermsofRegulation74",
-      "symbol": "YESBANK",
-      "company": "Yes Bank Ltd.",
-      "group": "Core",
-      "bse_code": "532648",
-      "category": "BSE RSS Backup",
-      "tag": "Routine",
-      "high_signal": false,
-      "headline": "Certificate in terms of Regulation 74(5) of Securities and Exchange Board of India (Depositories and Participants) Regulations, 2018",
-      "timestamp": "2027-01-02 17:28 IST",
-      "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/20a81d10-2528-4e8d-814a-1a1622c6a9f2.pdf",
-      "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/20a81d10-2528-4e8d-814a-1a1622c6a9f2.pdf",
       "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=YESBANK&tabIndex=equity",
       "screener_url": "https://www.screener.in/company/YESBANK/consolidated/",
       "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AYESBANK"
@@ -1001,57 +848,6 @@
       "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AYESBANK"
     },
     {
-      "news_id": "BSERSS_YESBANK_NewspaperAdvertisementregardingd",
-      "symbol": "YESBANK",
-      "company": "Yes Bank Ltd.",
-      "group": "Core",
-      "bse_code": "532648",
-      "category": "BSE RSS Backup",
-      "tag": "Routine",
-      "high_signal": false,
-      "headline": "Newspaper Advertisement regarding dispatch of Notice & voting information - Extraordinary General Meeting of the Shareholders of the YES Bank Limited.",
-      "timestamp": "2027-01-02 17:15 IST",
-      "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/b429d4d0-951e-4720-8919-263b4030d8f9.pdf",
-      "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/b429d4d0-951e-4720-8919-263b4030d8f9.pdf",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=YESBANK&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/YESBANK/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AYESBANK"
-    },
-    {
-      "news_id": "NSERSSXML_ann_LT_LarsenToubroLimitedhasinformed_2027-01-02",
-      "symbol": "LT",
-      "company": "Larsen & Toubro Ltd.",
-      "group": "Core",
-      "bse_code": "500510",
-      "category": "NSE RSS",
-      "tag": "NSE RSS",
-      "high_signal": false,
-      "headline": "Larsen & Toubro Limited has informed the Exchange about Change in Directors/KMP/SMP/Auditor/RTA |SUBJECT: Change in Directors/KMP/SMP/Auditor/RTA",
-      "timestamp": "2027-01-02 15:37 IST",
-      "pdf_url": "https://nsearchives.nseindia.in/corporate/xbrl/CIM_2203_WebXMLFile_20270102_153756239.xml",
-      "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=LT&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/LT/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ALT"
-    },
-    {
-      "news_id": "BSERSS_POWERGRID_CopyofNewspaperPublication",
-      "symbol": "POWERGRID",
-      "company": "Power Grid Corporation of India Ltd.",
-      "group": "Core",
-      "bse_code": "532898",
-      "category": "BSE RSS Backup",
-      "tag": "Routine",
-      "high_signal": false,
-      "headline": "Copy of Newspaper Publication.",
-      "timestamp": "2027-01-02 15:05 IST",
-      "pdf_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/9c992f87-8791-441c-95b0-e44a1210f2d8.pdf",
-      "pdf_alt_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/9c992f87-8791-441c-95b0-e44a1210f2d8.pdf",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=POWERGRID&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/POWERGRID/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3APOWERGRID"
-    },
-    {
       "news_id": "NSEAPI_POWERGRID_02-Jan-2027 15:00:04_PowerGridCorporationofIndiaL",
       "symbol": "POWERGRID",
       "company": "Power Grid Corporation of India Ltd.",
@@ -1061,23 +857,6 @@
       "tag": "Routine",
       "high_signal": false,
       "headline": "Power Grid Corporation of India Limited has informed the Exchange about Copy of Newspaper Publication",
-      "timestamp": "2027-01-02 15:00 IST",
-      "pdf_url": "https://nsearchives.nseindia.in/corporate/POWERGRID1_02012027145919_BSENSEReg30NP02012026.pdf",
-      "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=POWERGRID&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/POWERGRID/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3APOWERGRID"
-    },
-    {
-      "news_id": "NSERSSXML_ann_POWERGRID_PowerGridCorporationofIndiaLim_2027-01-02",
-      "symbol": "POWERGRID",
-      "company": "Power Grid Corporation of India Ltd.",
-      "group": "Core",
-      "bse_code": "532898",
-      "category": "NSE RSS",
-      "tag": "Routine",
-      "high_signal": false,
-      "headline": "Power Grid Corporation of India Limited has informed the Exchange about Copy of Newspaper Publication |SUBJECT: Copy of Newspaper Publication",
       "timestamp": "2027-01-02 15:00 IST",
       "pdf_url": "https://nsearchives.nseindia.in/corporate/POWERGRID1_02012027145919_BSENSEReg30NP02012026.pdf",
       "pdf_alt_url": "",
@@ -1288,23 +1067,6 @@
       "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=IOC&tabIndex=equity",
       "screener_url": "https://www.screener.in/company/IOC/consolidated/",
       "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3AIOC"
-    },
-    {
-      "news_id": "NSEAPI_BPCL_01-Jan-2027 10:46:15_BharatPetroleumCorporationLi",
-      "symbol": "BPCL",
-      "company": "Bharat Petroleum Corporation Ltd.",
-      "group": "Core",
-      "bse_code": "500547",
-      "category": "NSE API • Change in Management",
-      "tag": "Change in Management",
-      "high_signal": false,
-      "headline": "Bharat Petroleum Corporation Limited has informed the Exchange about change in Management",
-      "timestamp": "2027-01-01 10:46 IST",
-      "pdf_url": "https://nsearchives.nseindia.in/corporate/BPCL26_01012027104516_Changeinseniormgmt_31122026sd.pdf",
-      "pdf_alt_url": "",
-      "nse_url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=BPCL&tabIndex=equity",
-      "screener_url": "https://www.screener.in/company/BPCL/consolidated/",
-      "tv_url": "https://www.tradingview.com/chart/?symbol=NSE%3ABPCL"
     }
   ],
   "corporate_actions": [],
@@ -2070,16 +1832,6 @@
       "link": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxNV1dRcHNMczZxTnRvRzZ3dVNaakhPbThzYXZOcFNrZ2hsSm9nV00wUmFRcG1UdHFBc0pMUmlzdkpEVTBYbktqdk9zcFFJaHMwbGJZWHh3NWxSWUk2V05MbGQtNENiMGtrQ0VzTjB0UWtoTXFINTBPemNmWmJYUFBNZkIwQ2w2d2ZBdTRrM1RiTVczWDRaajBtRDZFck5JLWR4eWdBOU9JTXRiWVVNYkJJSGdSN19idXkweC1ZQjBlVWQ0REktN2I0S1NfaW5aaGVBZzRYNkxvdFZCZ0txSzJQNllxOTJGdzNqdmpTLXYzczM1VV850gH6AUFVX3lxTE91OWVFUzVpaWZRMzlLbHBnZV8yNVI4VE5pVDZGNWgwUmRVem1lWGZNZ0RfaWt1Wld5ejFnN0c3TTBKekhndDY4dExLME82dFBBNlVRZFh1VG1BeXZSY1ZoREFUWUFzZ3NWRUR4QV9Ed09NclJXVTZNdFQ5eTNoVDlBVnhTRFFQb2JTVm1neGE0YkFJRHVZSW4xMm5yckFjb1pXU05hYmZZUFJqWk82bS1GendwU1BMOFNOQTJFb1Q2V1RqWFlBaW9qeGc1UFFsNmtuWnZNWWJacnhKTXF4M0RoZFBjQzVtd1VtdjNlUjRPX3ZDc0Nqd2IyS2c?oc=5"
     },
     {
-      "symbol": "HDFCBANK",
-      "company": "HDFC Bank Ltd.",
-      "title": "HDFC Bank Share: इस साल 15% गिरा स्टॉक, 2008 के बाद सबसे खराब साल; 12 साल का रिकॉर्ड भी टूटा",
-      "source": "Moneycontrol Hindi",
-      "lang": "HI",
-      "desk_type": "Hindi Desk",
-      "published": "2026-12-31 15:39 IST",
-      "link": "https://news.google.com/rss/articles/CBMirAJBVV95cUxPSkNJM2VLOGhFMk9pRzNkYVhVVDJNWG9LcGEyWGtoNk10b3N6TmVFSHFrT1FHT1BaNmJRWlByZTVRaThEX3BRclJLZFRFNlNaR0ZxU3pUMFc5T0VtR19RRlQxRE9WRGJGdTE2Z3VGWFZLVnJ2UGRobl9NS25MUklFbFVKWElhUmFaSkdsYlFOQnBHQjVmTUM1Z1Z3S3BmcGdqcXRfQmpfb1ItRWJvTjBBQjhuYW1CdHFwY0V4M3BFc1U2VnZ3aldwN1dxNnM2ZWFEWnF0NGZnOVFtYXhQNjRnek5QQ0V4U2NSUmp3UUJRRVRZblZWUFJGSy1ySjdDbzNfQ2tERVpGVl96NmllUFFlUFViZm9oR0h1eDgwcHJpd1BUTkowS1RTYXZvSEvSAbICQVVfeXFMTVlBVnJRY3ZNNWZSRGpCSGZZSmxjSDNaYTVJdXNnbHdhMDVQVlVfVGs2eW1LT2dSejFNTUE4VjJjNlEwR1BqUFZ3c05ERmk4dUVLdFVZdnJIektaR1ZjUl9GY2R1QXJ2cXZKSXRKLUpqRDlVTlNzOGVDeVdmRkNINHpqaUY1ZFNvV2JsWWtXekQ0YzY4YjZHU2tVa2w1QUJva2hYV2J2Qm5ZLWRQTFViSUYyaTBFSzdyYktYV01RMG4zY2dvdk9iV3VCcV9hNnk3YnlGMkFUSXVsY29FREVlZTdOY2ZvQ2tPYWlaSmJHbWl2QmhOa05iWVRGb2hsNTZBMWhSWEl0OGwwSlplYW16YU1xdnU1SDkyRjR6aFNtZWxDWWZOT0l2bDMtbGtQV3VYYjhR?oc=5"
-    },
-    {
       "symbol": "TCS",
       "company": "Tata Consultancy Services Ltd.",
       "title": "TCS shares gain 3% ahead of Jan 12 results",
@@ -2098,16 +1850,6 @@
       "desk_type": "Business Desk",
       "published": "2026-12-31 13:15 IST",
       "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNUkR0UlZsSTJQQnB3ZWQ3OGVyTmZHLXc3cENkYXRISmtXTjlsNVFMUTcyNG1jcURpRGk1RnhGSzBIVWljVEF3MUNJMGstbUpnUzhPd2VmbkZTQlBxWDRBVm5DZU1ld3h1NDNhRHRSX2NZT1dmOFNBR19xU3R2VlYxOEpEcml3ekpNUnk0QktJV1BBMk5ZLWxMUU1wUC00TmJ6ckEtNW1mSVZBYnRyVVNhMXU3SXpDX1VGd0JVNHJ0UUpGdXVQbFdId1lIYVhEaHdGRmVYcE9NcFY0Y3VjLTZvbEFiZV9IUV9EUHFUM0dvNNIB9AFBVV95cUxOZmtjVlE2ZUk2M0NfbFZ3Yks4SWFBLS0tVWY3TndQcHFlMDk1VHJOTTgyT0dNQzEyczNEZXJ3NjZyVkJYTnM1TTNZTkI4LWJiQzVJMFlERG1ybEFGeHhtRVpQRlRUa09abkUtSlp1M01FSTlYSWJzMG9oUHUtQUdtVXhuREpucGtpbklrV0pZa3k0ZHYyTDBrSTd6UFlfcDhjNnFROGU4aTkyOU51c3VKVTZodTFNaEJMdEhjS2xzNzZzZTljdXRUa3RodkFCOGwxTUI5YlJ2dFRzYjJKTHpRR3VjTEFiRUlidjRwRFdfUWk0TTFT?oc=5"
-    },
-    {
-      "symbol": "RAYMOND",
-      "company": "RAYMOND",
-      "title": "Raymond की जर्मन कंपनी से मेगा डील! खुला Airbus के ₹3,500 करोड़ के टेंडर्स का जैकपॉट",
-      "source": "Moneycontrol Hindi",
-      "lang": "HI",
-      "desk_type": "Hindi Desk",
-      "published": "2026-12-31 13:05 IST",
-      "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPMVgteTNMNWJ5Zlkwa01KcTJ0Q3dJaE41VEUzRkJ0Mm5TcXFnQURjYXV0c0ZxTFJUd0lCY3JVOTVSSnlSQzVNU3hTV0h6ZHdoLXE2U3ppRXJDZjUyN21EZHRUT2o3YzJ4ekhJRWFsT1lGUjE5dnlHYTdBakQ4UnBhSHlzV2YzUkdaQXpqNG90aTBaakgwWV9aWlZqQjRJbm5hbFVub3B2blEzZVg5TDZxaGNpMGtPTkV6RkxaUFdienBZZ1dIdE9hVnFjSHExOFdnaHZNMjM5M1RGd9IB2gFBVV95cUxPMVgteTNMNWJ5Zlkwa01KcTJ0Q3dJaE41VEUzRkJ0Mm5TcXFnQURjYXV0c0ZxTFJUd0lCY3JVOTVSSnlSQzVNU3hTV0h6ZHdoLXE2U3ppRXJDZjUyN21EZHRUT2o3YzJ4ekhJRWFsT1lGUjE5dnlHYTdBakQ4UnBhSHlzV2YzUkdaQXpqNG90aTBaakgwWV9aWlZqQjRJbm5hbFVub3B2blEzZVg5TDZxaGNpMGtPTkV6RkxaUFdienBZZ1dIdE9hVnFjSHExOFdnaHZNMjM5M1RGdw?oc=5"
     },
     {
       "symbol": "RAYMOND",
@@ -2140,24 +1882,14 @@
       "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQbHgyWlp5ZnpiWDd5QndtajlqT2RER19DRG5fLVdPM0pFaXJkRUtpSGx0b0hyZ1A3ejlibGstZWcxNEJHNkZEWlFyRFk1OFoweURveF9abGNTVTlhYVE1UXk3UkdKUWhWQ0sxbjI5Z1l0b19Va2hSLXFmV3BpTk9lUWU2SWhzakQxVjBtaHVfdllPakc5ZUk1UVVpWEFoQU04c0xmZld4RUpmYzV4ZjhidUotZ09tMzlxMTl2dUI0TU92a2lWVFN1bVpySVpWcGlReWxZRkVkWWNqaUxpemlTNXV30gHoAUFVX3lxTFBSU3pvSEJ4Z0g0Q3BRZkctLVRGdjZ3dHRvd004ZC1wb25MXzdmQ0liWm9rTGhXdlJFYnExaFFGN1hwcVpfUVpmWDhUY0tOZkFNV19hR0JTLXpvSjMxSS03QTNDOW9fb01kQTlzekRQSk9UMGFDa1dqWGFfOTJ2MW03eE1jRUdVZktpOVJYUnd3ZDlWYlRCQ2tyR3k1Qi0yR3dra0VXbGowNmxmRS1IaDg2cm5ydGp6Yk1yNUVxSWlkbnlVM1FleThVV2VnRjViSk1HcnZPdGltcEFPam5TS0lLalMzVm40MVU?oc=5"
     },
     {
-      "symbol": "NTPC",
-      "company": "NTPC Ltd.",
-      "title": "IRFC Share Price: NTPC के साथ ₹8000 करोड़ का लोन एग्रीमेंट्स, दो दिन में दूसरा बड़ा सपोर्ट भी नहीं संभाल पाया शेयर",
-      "source": "Moneycontrol Hindi",
-      "lang": "HI",
-      "desk_type": "Hindi Desk",
-      "published": "2026-12-31 11:58 IST",
-      "link": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxPdFRnYmhzS1JrcjhaYmhiemt3ZEllOS0xMW40a2k1d1VNU1dCeWd6TU5JQm5rMzJFdFNnWGdMRExYeTk3NTR4MkhqOGw1cWF3dzVrVDlvRjhULTFMYWt2UHVuMnZFR1hkWHRvQnZ0bDVDZTNMXzVSVnlxTVJZUjVpeW01UkZqbzVEdEpHQnJfTEtGTXYtdVJZQkNFdHowSFdjWk94MnB1TGplR1pBY0xkaks3cFV2NkZ1SmNrWnRDWHRDLWR0NjFBUGxvc0RDbndZQzRGQjJxSExFbTE1VkVPeXU1ODk3RzJxSFpOTC1wT3Bsd2hqZXNRRtIB_gFBVV95cUxPRmdDemt4eTBTeVJybUFueHBESEh0ZzZKLV9QX3djY3pzRDhlUm54X2twTDRtTkxaUW40OFdjajliQ2JEcENfTl9NcExjT0FTYXRWczh5WEdvMGY5WUg1WXlzNW0xNUlMQ2p6MHhwZGpHRzBOR3VSVVZyOEZyMENGTlJqWnVQUlJZSFNvT2NfSldrTUJSYmNzTS1WMTNhbjlBMlF5UXpRbUdlLWlGczhnSlpwLV9uSE1yOE5TMEpaS0NjVnllZ1RjTHVfQnVXc1YyNTZqWEZxMmNMdGJUcHQ0M3JrUy1qVlBTOFlvUURyOXlhUG9oQm0tdEVlZVViZw?oc=5"
-    },
-    {
       "symbol": "YESBANK",
       "company": "Yes Bank Ltd.",
-      "title": "Yes Bank Share Price: बाजार खुलते ही फिसला यस बैंक का शेयर, जानिए शेयर पर एनालिस्ट्स की राय",
-      "source": "Moneycontrol Hindi",
-      "lang": "HI",
-      "desk_type": "Hindi Desk",
-      "published": "2026-12-31 11:12 IST",
-      "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPbjZrZWFxNjhIWTl2empOaGJIc2xTeEZDNEY0QUpQVGw4N1lTWmtyTWRxUVdrdzZPc3dXRzNROEhpd19KQWxjdUN2Vndma0wwcjJ4S2F6N3F4bnVob2V0aHlOX1ZUNEV0XzRUYkpjSVB5QURjVE1HdnNOd0pwTXhTTXNPRnItaHdsMlpkZmtmTktyVm9YWGJieW1ES0haM1BiWjNWNlp1YTFZeGhMRWZnZTcwUHBCaGtHZWhleEx0d0RIRWhKVXU4Yi00cS1taXlwWllfSFdFT0RQbU3SAeABQVVfeXFMTUkyNWNoUEFNNXV0Y3V5c2JkMWp4NS1uOGJNOGdYdHlxR01yUlcxMHBWY0hMODVUaHh6eGg1b3ZkYk1RVnF1aVZaTW8wS1dTSkZZb0FubG9TeldyMDZzMWN2dkh6ei1FZWF5em9pdE5RYTIwdXV6WG1MdzVnUTlMaXZtbk5WNFNQd19zYzh6ZnBlamRTYkVxWHhfNUFfSkk1T3NIckdidzR5SmlFbkhsOXoxbVZ4c05Rd3I0aWlqbTdCQzJvUGNyTERDRFhfeFdkZS11ZURVQTdJOFFsd1V6d0g?oc=5"
+      "title": "Japan’s SMFG to Get Control of Yes Bank in $5.7 Billion Deal",
+      "source": "Bloomberg",
+      "lang": "EN",
+      "desk_type": "Global Wire",
+      "published": "2026-12-31 11:55 IST",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPZEdYakdkcVd1Z3hDRC1yNWxQajdKTmdTR2ZDQ25kZGQycl9rN3BqWnFreG5GRTZhcE1iaER0ak9wOEtaWDR5cmpoVmVVQjVKS2NwdC1lQmtZWGFJSUFXYTgzSVJwS1V0TXRWRDFpM2pzNVB0MVdiZGtHdmdqSXFRdlhpeWxzVWZjRVJJY1RYXzRBZXM3TE9IQmhvNk5zRWI4M3NIclBObUUtV2VJdXBF?oc=5"
     },
     {
       "symbol": "YESBANK",
@@ -2250,26 +1982,6 @@
       "link": "https://news.google.com/rss/articles/CBMihwJBVV95cUxNVHczbGFWMUNjT3VEVnVxSXJNRnBwNFF4Njh6NWVRV21DNEZzdnlPXzg5NTBUV3Y4a3l4Tnc5QnZndTF0ZGRjbXlmdmtmV1MxUDZGeE9QWHZqa3ZHU2szbmlZSlBZNmpaWGVaQ2VJMmZOUjNVQ1VCYU1idGN4M2NJOE1NZGhESUNkOVg2UVN1aWx4cnhPS0JfMTAtVHNRYmNzeUd2VE5pdTNRN0o4RVlVNzFmcVFMZUc2aGZpLTVfbkdPRHl2Y3REX3NoTFdOMi1EZEd0bThsT1pvb0V6SExSckV4c3FjSzVMTzRENHNRaFFJNUhjbGpINFhQaFZNVjJKOFNhUDVxY9IBjAJBVV95cUxOSWRZNFJ3Zk1XNkhNYW54aVM3ZXRNVTZfU1pxd0xTZUYxamZnWW5pRVpFZ1Jud2ItMEd5ejJ4Vm1uWjdDbFhJbWtaNXhWYjB1OVNvVDN0cy16WlkxNmhreWRPV0VGbEplSF9PdFlBaHdRN3N4Yk9ndWg4bmRXTzFjUk1fMVY4VTBMM0lwZEJxX01hNVZYdXU5UFJrQi0ybHhlcGR0dXJjLXYzak1rZ0I2aFJTdWo5YTkzOHBRZjEzSjRZanNUbHc3b1FrcTdqZkFaVC1rWncySERQbWpybXVSREZPZUMwQkl3YzZhRHN6RDlJeVc0REJZZk43dzgxa3FjbTNaQTlfSnVVYnZm?oc=5"
     },
     {
-      "symbol": "YESBANK",
-      "company": "Yes Bank Ltd.",
-      "title": "क्या चढ़ने वाला है YES BANK का शेयर?",
-      "source": "Moneycontrol Hindi",
-      "lang": "HI",
-      "desk_type": "Hindi Desk",
-      "published": "2026-12-30 18:49 IST",
-      "link": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQVU96cTlta0xrcmo1QkVJckhZdkxta09UOGRBTEVobC0tQ2tSM1gwOUNvSVcxVThrQTB1amJrMjFrU0ppbHVibWdjY1FtT2JkaEV5UkNPOW1JQXBWcUhZb0xHUGI2OHZaMThGb2pxX3lzVV9nVzJtWUY2QUFKeFQycktIaTJJeHZHckpnMGxCSGlxMXhCNDRZN19ySGJ3NmxWVU9QN1pYcHhvUDNYdm05d0hqNGJSekFFOEk0S3F0aVhrRzdSNU5FQWo5RVdSZzlDYTBXZUFEUUREVi1QTFo4NlBaQWdOM0NETkHSAe8BQVVfeXFMTnY1TzNEMFg4bHZYV3dtaTNObjBucnFrSHFsNnlLLTNGUk5MMG5RNnBYUTBsQlBPNnVWekNGM3h1RDEzLW1jTE0xM1RxSzVfcHl3WlVfVUZDNDFOVlVSSE02WVRzSnBWeHJmaGt5eUJXcHpLSWRHZ1pOM0lheHRFX3VablhEdjhjaXFCSVNfeUZ0N3BDUVltT1V1azVSc01EdzFCeFVlcTJtN2xvSXNtSUNlbzh5Y29tY0hXUnpTblNPcGRHT2F5cHo0U1pZMU04a1NJUUFkVE1VbEszUG1UdjlWS0p3V2hSZEc0dUxCWEE?oc=5"
-    },
-    {
-      "symbol": "YESBANK",
-      "company": "Yes Bank Ltd.",
-      "title": "Japan’s SMFG to Get Control of Yes Bank in $5.7 Billion Deal",
-      "source": "Bloomberg",
-      "lang": "EN",
-      "desk_type": "Global Wire",
-      "published": "2026-12-30 17:19 IST",
-      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQRXF2UWowSzhabm5Xbk9GcllhSjZoSG9nNTRnYTNSOFE1SGtvUENnRUdLTWFubHlYLWswYkxoTzVhQ2p0aG95N2tacWFqRkptWngycFIzUmJTWFM5MXVteVJsdnFKcmN2Unl6U0FDNDMwVndzcmlKMTJLQmhlTzN3R2gxS1Y1NVgzZDFHZnkySGZDZFpMa1N5X0hlZVFpT3lPXzFhVHk4VWpRSWo1R21SR1pQU2g?oc=5"
-    },
-    {
       "symbol": "HDFCBANK",
       "company": "HDFC Bank Ltd.",
       "title": "Banking Stocks to Buy: Nuvama prefers banks over NBFCs, bets on ICICI Bank, HDFC Bank and Kotak Bank | Here's why",
@@ -2316,6 +2028,105 @@
       "category": "Business Desk",
       "lang": "EN",
       "signal_tag": "Market Desk",
+      "title": "Trump Slams Democrats Over Military Funding Criticism, Says US Will Not Drop Iran War",
+      "published": "2027-01-02 16:20",
+      "link": "https://www.youtube.com/shorts/Z1zAS5Xm7SA",
+      "thumb": "https://i.ytimg.com/vi/Z1zAS5Xm7SA/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Moneycontrol",
+      "category": "Business Desk",
+      "lang": "EN",
+      "signal_tag": "Concall / Mgmt",
+      "title": "'ON MY ORDERS!'TRUMP'S FIRST IRAN WAR BRIEFING! Reveals Why He Ordered Fresh Strikes | N18G",
+      "published": "2027-01-02 16:17",
+      "link": "https://www.youtube.com/watch?v=hdlTpKQsqcs",
+      "thumb": "https://i.ytimg.com/vi/hdlTpKQsqcs/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "NDTV Profit",
+      "category": "Business Desk",
+      "lang": "EN",
+      "signal_tag": "Market Desk",
+      "title": "Iran War Could Trigger A Massive Market Reaction | What Investors Must Watch",
+      "published": "2027-01-02 16:15",
+      "link": "https://www.youtube.com/watch?v=HwJSHn6IJoQ",
+      "thumb": "https://i.ytimg.com/vi/HwJSHn6IJoQ/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Television",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Sector / Capex",
+      "title": "US Targets Iranian Defense Systems, Infrastructure In New Attacks",
+      "published": "2027-01-02 16:12",
+      "link": "https://www.youtube.com/watch?v=bPzIxwWB_go",
+      "thumb": "https://i.ytimg.com/vi/bPzIxwWB_go/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Mint",
+      "category": "Deep Dives",
+      "lang": "EN",
+      "signal_tag": "Deep Research",
+      "title": "Iran Warns of ‘Father Of Missiles’ After US Unleashes ‘Mother Of All Bombs’ | WATCH",
+      "published": "2027-01-02 16:00",
+      "link": "https://www.youtube.com/watch?v=cTVP9ZVXfGQ",
+      "thumb": "https://i.ytimg.com/vi/cTVP9ZVXfGQ/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Television",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "Rubio Says Now Is the Time for US to ‘Finish the Job’ in Iran",
+      "published": "2027-01-02 15:40",
+      "link": "https://www.youtube.com/watch?v=1XkpYvBbvI8",
+      "thumb": "https://i.ytimg.com/vi/1XkpYvBbvI8/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Television",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "Hegseth Says This Is Not an Endless War With Iran",
+      "published": "2027-01-02 15:39",
+      "link": "https://www.youtube.com/watch?v=0JDtemi6HOY",
+      "thumb": "https://i.ytimg.com/vi/0JDtemi6HOY/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Television",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "Trump Vows to Continue Iran War Until Goals Are Met",
+      "published": "2027-01-02 15:36",
+      "link": "https://www.youtube.com/watch?v=vrObZtW2Kz8",
+      "thumb": "https://i.ytimg.com/vi/vrObZtW2Kz8/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Bloomberg Podcasts",
+      "category": "Global Macro",
+      "lang": "EN",
+      "signal_tag": "Global / Macro",
+      "title": "Trump Vows to Continue Iran War Until Goals Are Met",
+      "published": "2027-01-02 15:35",
+      "link": "https://www.youtube.com/watch?v=E7i9S63jy4U",
+      "thumb": "https://i.ytimg.com/vi/E7i9S63jy4U/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "Moneycontrol",
+      "category": "Business Desk",
+      "lang": "EN",
+      "signal_tag": "Market Desk",
       "title": "MARCO RUBIO DEFENDS TRUMP! Backs Fresh Iran Strikes in Powerful Full Speech | N18G",
       "published": "2027-01-02 15:34",
       "link": "https://www.youtube.com/watch?v=V0vpQKLycHA",
@@ -2356,39 +2167,6 @@
       "matched_symbols": []
     },
     {
-      "channel": "CNBC-TV18",
-      "category": "Business Desk",
-      "lang": "EN",
-      "signal_tag": "Market Desk",
-      "title": "LIVE | India Business Hour: Tracking The Latest Stock Market Headlines & Top Developments",
-      "published": "2027-01-02 15:16",
-      "link": "https://www.youtube.com/watch?v=_Qtw2r114tA",
-      "thumb": "https://i.ytimg.com/vi/_Qtw2r114tA/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "CNBC-TV18",
-      "category": "Business Desk",
-      "lang": "EN",
-      "signal_tag": "Market Desk",
-      "title": "Rubio Full Speech | Trump ‘Deserves Great Credit’ | Marco Rubio Backs Fresh Iran Strikes | N18G",
-      "published": "2027-01-02 15:09",
-      "link": "https://www.youtube.com/watch?v=LKziq1950qQ",
-      "thumb": "https://i.ytimg.com/vi/LKziq1950qQ/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "CNBC-TV18",
-      "category": "Business Desk",
-      "lang": "EN",
-      "signal_tag": "Market Desk",
-      "title": "Full Speech: President Trump’s First Presser Since New Iran Attack: ‘On My Orders’ | Iran War | N18G",
-      "published": "2027-01-02 15:07",
-      "link": "https://www.youtube.com/watch?v=CgrdX1lUisM",
-      "thumb": "https://i.ytimg.com/vi/CgrdX1lUisM/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
       "channel": "Zee Business",
       "category": "Hindi Business",
       "lang": "HI",
@@ -2397,17 +2175,6 @@
       "published": "2027-01-02 15:07",
       "link": "https://www.youtube.com/watch?v=sygP4oAoaec",
       "thumb": "https://i.ytimg.com/vi/sygP4oAoaec/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Bloomberg Television",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "Trump Says Iran Tried to Assassinate Him and Others",
-      "published": "2027-01-02 15:04",
-      "link": "https://www.youtube.com/watch?v=DAZh0-MXnBw",
-      "thumb": "https://i.ytimg.com/vi/DAZh0-MXnBw/mqdefault.jpg",
       "matched_symbols": []
     },
     {
@@ -2433,17 +2200,6 @@
       "matched_symbols": []
     },
     {
-      "channel": "Bloomberg Television",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "Trump Orders 'Massive and Devastating' Attacks on Iran",
-      "published": "2027-01-02 14:59",
-      "link": "https://www.youtube.com/watch?v=4KY_IZpjBX8",
-      "thumb": "https://i.ytimg.com/vi/4KY_IZpjBX8/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
       "channel": "NDTV Profit",
       "category": "Business Desk",
       "lang": "EN",
@@ -2452,17 +2208,6 @@
       "published": "2027-01-02 14:57",
       "link": "https://www.youtube.com/shorts/voMsBoR8tyg",
       "thumb": "https://i.ytimg.com/vi/voMsBoR8tyg/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Bloomberg Television",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "Iran’s Nuclear Ambitions Persist Despite Strikes",
-      "published": "2027-01-02 14:52",
-      "link": "https://www.youtube.com/watch?v=DJ7xhRR81sg",
-      "thumb": "https://i.ytimg.com/vi/DJ7xhRR81sg/mqdefault.jpg",
       "matched_symbols": []
     },
     {
@@ -2485,28 +2230,6 @@
       "published": "2027-01-02 14:49",
       "link": "https://www.youtube.com/shorts/9pE4xjoymb4",
       "thumb": "https://i.ytimg.com/vi/9pE4xjoymb4/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Bloomberg Television",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "Hacker steals Gemini AI code, alarming security experts",
-      "published": "2027-01-02 14:39",
-      "link": "https://www.youtube.com/shorts/GbBNJZK5Zgc",
-      "thumb": "https://i.ytimg.com/vi/GbBNJZK5Zgc/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Moneycontrol",
-      "category": "Business Desk",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "'A BILLION-DOLLAR BOONDOGGLE!' Sen. Jeff Merkley Slams Trump's Gold-Plated Ballroom | N18G",
-      "published": "2027-01-02 14:35",
-      "link": "https://www.youtube.com/watch?v=thbfRsHojf0",
-      "thumb": "https://i.ytimg.com/vi/thbfRsHojf0/mqdefault.jpg",
       "matched_symbols": []
     },
     {
@@ -2576,17 +2299,6 @@
       "matched_symbols": []
     },
     {
-      "channel": "Bloomberg Podcasts",
-      "category": "Global Macro",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "Escalation in Iran War Tests Incoming Democratic Congress",
-      "published": "2027-01-02 13:59",
-      "link": "https://www.youtube.com/watch?v=4NnKmh24cHY",
-      "thumb": "https://i.ytimg.com/vi/4NnKmh24cHY/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
       "channel": "Zee Business",
       "category": "Hindi Business",
       "lang": "HI",
@@ -2595,17 +2307,6 @@
       "published": "2027-01-02 13:58",
       "link": "https://www.youtube.com/watch?v=1LV-g1HbOKo",
       "thumb": "https://i.ytimg.com/vi/1LV-g1HbOKo/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "NDTV Profit",
-      "category": "Business Desk",
-      "lang": "EN",
-      "signal_tag": "Sector / Capex",
-      "title": "US-Iran War Impact On Sensex, Nifty: Sectors At Risk, RBI Rate Hikes & 2027 Market Outlook",
-      "published": "2027-01-02 13:53",
-      "link": "https://www.youtube.com/watch?v=jLw2VTVShrY",
-      "thumb": "https://i.ytimg.com/vi/jLw2VTVShrY/mqdefault.jpg",
       "matched_symbols": []
     },
     {
@@ -2667,33 +2368,22 @@
       "channel": "ET Now",
       "category": "Business Desk",
       "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "LIVE: US Strike On Iran Oil Sites? Tensions Explode As Trump Signals Huge Strike On iran Tonight!",
-      "published": "2027-01-02 12:46",
-      "link": "https://www.youtube.com/watch?v=f4m1hu24uE0",
-      "thumb": "https://i.ytimg.com/vi/f4m1hu24uE0/mqdefault.jpg",
-      "matched_symbols": []
-    },
-    {
-      "channel": "Mint",
-      "category": "Deep Dives",
-      "lang": "EN",
-      "signal_tag": "Global / Macro",
-      "title": "US Iran War: Iran Threatens Gulf Oil Terminals As IRGC Warns Of Retaliation After US-Israel Strikes",
-      "published": "2027-01-02 12:44",
-      "link": "https://www.youtube.com/watch?v=OVtIMRDVpfY",
-      "thumb": "https://i.ytimg.com/vi/OVtIMRDVpfY/mqdefault.jpg",
+      "signal_tag": "Market Desk",
+      "title": "US Attacks Iran: 200 Israeli Aircraft Hit 500 Targets In Massive Offensive | Top News | ET Now",
+      "published": "2027-01-02 13:16",
+      "link": "https://www.youtube.com/watch?v=_KC3vaygV2U",
+      "thumb": "https://i.ytimg.com/vi/_KC3vaygV2U/mqdefault.jpg",
       "matched_symbols": []
     },
     {
       "channel": "ET Now",
       "category": "Business Desk",
       "lang": "EN",
-      "signal_tag": "Market Desk",
-      "title": "DUBAI EXPLOSION LIVE: Massive Blast Reported | Emergency Crews Respond | Breaking News LIVE",
-      "published": "2027-01-02 12:36",
-      "link": "https://www.youtube.com/watch?v=NVbAYc8j1lU",
-      "thumb": "https://i.ytimg.com/vi/NVbAYc8j1lU/mqdefault.jpg",
+      "signal_tag": "Global / Macro",
+      "title": "LIVE: US Strike On Iran Oil Sites? Tensions Explode As Trump Signals Huge Strike On iran Tonight!",
+      "published": "2027-01-02 12:46",
+      "link": "https://www.youtube.com/watch?v=f4m1hu24uE0",
+      "thumb": "https://i.ytimg.com/vi/f4m1hu24uE0/mqdefault.jpg",
       "matched_symbols": []
     },
     {
@@ -2804,6 +2494,17 @@
       "published": "2026-12-15 13:39",
       "link": "https://www.youtube.com/watch?v=pCKmDVNeeFQ",
       "thumb": "https://i.ytimg.com/vi/pCKmDVNeeFQ/mqdefault.jpg",
+      "matched_symbols": []
+    },
+    {
+      "channel": "SOIC",
+      "category": "Fundamental Research",
+      "lang": "EN",
+      "signal_tag": "Deep Research",
+      "title": "This Stock Went Nowhere for 3 Years. Now I’m Interested",
+      "published": "2026-12-13 05:30",
+      "link": "https://www.youtube.com/watch?v=a3i1aT6pzHc",
+      "thumb": "https://i.ytimg.com/vi/a3i1aT6pzHc/mqdefault.jpg",
       "matched_symbols": []
     }
   ],

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-On-Demand Single-Stock 60-Day Cloud Dossier (v1.6 — Option 3)
+On-Demand Single-Stock 60-Day Cloud Dossier (v1.8 — Option 3)
 -------------------------------------------------------------
 Triggered via `.github/workflows/stock_lookup.yml` for any NSE/BSE ticker
 (even if NOT in `watchlist.csv`). Never alters `watchlist.csv` or sends
@@ -168,7 +168,10 @@ def fetch_stock_filings_60d(stock: dict, bse_client, http_sess, days: int = 60) 
                     "subcategory": "-1",
                 }
                 try:
-                    r = http_sess.get("https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w", params=params, timeout=25)
+                    r = rf.bse_api_get(http_sess, "https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w", params=params, timeout=25)
+                    if r is None:
+                        status = "DEGRADED"
+                        break
                     if r.status_code != 200:
                         status = f"HTTP_{r.status_code}"
                         break
@@ -283,6 +286,24 @@ def fetch_stock_filings_60d(stock: dict, bse_client, http_sess, days: int = 60) 
         except Exception as e:
             print(f"[WARN] NSE fallback for {sym} failed: {e}")
 
+    # Fallback Layer 2: Official cookie-free BSE/NSE XML RSS feeds if API was blocked from cloud IP
+    if not filings:
+        wl_one = [{
+            "symbol": sym,
+            "company": stock["company"],
+            "group": "Lookup",
+            "bse_code": code,
+            "isin": stock["isin"],
+        }]
+        bse_rss_f, _ = rf.fetch_bse_announcements_rss(http_sess, wl_one)
+        nse_rss_f, _, _, _ = rf.fetch_nse_rss_pack(wl_one)
+        for item in (bse_rss_f + nse_rss_f):
+            if item["news_id"] not in seen:
+                seen.add(item["news_id"])
+                filings.append(item)
+        if filings:
+            status = "OK_RSS_FALLBACK"
+
     filings.sort(key=lambda x: x["timestamp"], reverse=True)
     return filings[:80], status
 
@@ -314,55 +335,89 @@ def _clean_short_name(company: str, sym: str) -> str:
     return cleaned or sym
 
 
+_MEDIA_HIGH_REL_RE = re.compile(
+    r"(sebi|sat\s+order|nclt|nclat|cbi|enforcement\s+directorate|ed\s+raid|pmla|sfio|eow|dri|dggi|"
+    r"income\s+tax|it\s+raid|search\s+and\s+seizure|fraud|forensic|whistle-?blower|auditor|nfra|"
+    r"penalty|show\s+cause|downgrade|default|insolvency|cirp|warning\s+letter|import\s+alert|pledge|"
+    r"chargesheet|arrest|fir\b|siphoning|diversion)",
+    flags=re.I,
+)
+_MEDIA_CATALYST_RE = re.compile(
+    r"(q[1-4]|result|earning|profit|revenue|margin|dividend|bonus|split|buyback|order|contract|capex|"
+    r"expansion|acquisit|merger|demerger|target\s+price|upgrade|rating|crisil|icra|care|block\s+deal|bulk\s+deal|qip|guidance)",
+    flags=re.I,
+)
+
+
 def fetch_stock_media_30d(stock: dict, days: int = 30) -> list[dict]:
-    """Pull last 30 days of Trusted-Desk English, Global, Legal/Red-Flag, and Hindi news for one stock."""
+    """
+    Pull last 30 days of strictly HEADLINE-MATCHED Trusted-Desk news:
+      - Uses `intitle:` in Google News RSS (prevents footer/sidebar 'Latest Stories' leaks)
+      - Re-verifies every returned headline with rf._matches_stock_headline()
+      - Includes English desks, Global wires, Legal/Enforcement, Credit Ratings, & Hindi desks
+      - Deduplicates syndicated rewrites & ranks Red-Flag / Catalyst stories first
+    """
     sym = stock["symbol"]
     short_name = _clean_short_name(stock["company"], sym)
-    term = f'"{sym}"' if short_name.upper() == sym else f'("{sym}" OR "{short_name}")'
+    # Build concise intitle clause (handles short 2-3 char tickers safely by pairing with full name)
+    if short_name.upper() == sym:
+        term_title = f'intitle:"{sym}"'
+    else:
+        term_title = f'(intitle:"{sym}" OR intitle:"{short_name}")'
 
-    site_en_1 = "(site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com OR site:business-standard.com OR site:cnbctv18.com OR site:ndtvprofit.com OR site:thehindubusinessline.com OR site:financialexpress.com)"
-    site_en_2 = "(site:businesstoday.in OR site:etnownews.com OR site:zeebiz.com OR site:reuters.com OR site:bloomberg.com OR site:barandbench.com OR site:livelaw.in)"
-    site_hi = "(site:hindi.moneycontrol.com OR site:hindi.economictimes.com OR site:hindi.cnbctv18.com OR site:zeebiz.com/hindi)"
-
+    # Keep site: groups compact (3–4 domains each) so Google News RSS returns real matches
     specs = [
-        (f"{term} {site_en_1} when:{days}d", "en-IN", "IN:en", "EN"),
-        (f"{term} {site_en_2} when:{days}d", "en-IN", "IN:en", "EN"),
-        (f"{term} {site_hi} when:{days}d", "hi", "IN:hi", "HI"),
+        (f'{term_title} (site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com) when:{days}d', "en-IN", "IN:en", "EN"),
+        (f'{term_title} (site:business-standard.com OR site:cnbctv18.com OR site:ndtvprofit.com OR site:thehindubusinessline.com) when:{days}d', "en-IN", "IN:en", "EN"),
+        (f'{term_title} (site:financialexpress.com OR site:businesstoday.in OR site:etnownews.com OR site:zeebiz.com) when:{days}d', "en-IN", "IN:en", "EN"),
+        (f'{term_title} (site:reuters.com OR site:bloomberg.com OR site:informistmedia.com) when:{days}d', "en-IN", "IN:en", "EN"),
+        (f'{term_title} (site:barandbench.com OR site:livelaw.in OR site:sebi.gov.in) when:180d', "en-IN", "IN:en", "EN"),
+        (f'{term_title} (site:crisilratings.com OR site:icra.in OR site:careratings.com OR site:indiaratings.co.in) when:180d', "en-IN", "IN:en", "EN"),
+        (f'{term_title} (site:hindi.moneycontrol.com OR site:hindi.economictimes.com OR site:hindi.cnbctv18.com OR site:zeebiz.com/hindi) when:{days}d', "hi", "IN:hi", "HI"),
     ]
 
     now_dt = rf.now_ist()
-    cutoff_dt = now_dt - timedelta(days=days + 2)
     items = []
-    seen = set()
+    seen_links = set()
 
     for q, hl_p, ceid_p, lang_hint in specs:
+        max_days = 185 if "when:180d" in q else (days + 2)
+        cutoff_dt = now_dt - timedelta(days=max_days)
         try:
             url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl={hl_p}&gl=IN&ceid={ceid_p}"
             feed = feedparser.parse(url)
             for entry in feed.entries[:25]:
                 raw_t = str(entry.get("title", "")).strip()
                 link = str(entry.get("link", "")).strip()
-                if not raw_t:
+                if not raw_t or link in seen_links:
                     continue
                 clean_title, src_name, src_href = rf._extract_entry_source(entry, raw_t)
                 if not rf._is_trusted_news_source(src_name, src_href, link):
+                    continue
+                # STRICT HEADLINE GATE: rejects footer/sidebar 'Latest Stories' false positives!
+                if not rf._matches_stock_headline(clean_title, sym, stock["company"]):
                     continue
                 pub_dt = rf._parse_rss_dt(entry)
                 if pub_dt is not None and pub_dt < cutoff_dt:
                     continue
                 if rf._is_stale_quarter_result_headline(clean_title, now_dt):
                     continue
-                dedup = re.sub(r"[^a-z0-9\u0900-\u097f]", "", clean_title.lower())[:70]
-                if dedup in seen:
-                    continue
-                seen.add(dedup)
+                seen_links.add(link)
                 lang, desk_type = rf.classify_news_desk(src_name, src_href, link, clean_title, lang_hint=lang_hint)
+                # Relevance rank: 0 = Red Flag / Enforcement / Legal, 1 = Earnings/Rating/Order/Deal, 2 = General
+                if desk_type == "Legal / Red Flag" or _MEDIA_HIGH_REL_RE.search(clean_title):
+                    rel_tier = 0
+                elif desk_type == "Credit Rating" or _MEDIA_CATALYST_RE.search(clean_title):
+                    rel_tier = 1
+                else:
+                    rel_tier = 2
                 items.append({
                     "symbol": sym,
                     "title": clean_title,
                     "source": src_name or desk_type,
                     "lang": lang,
                     "desk_type": desk_type,
+                    "relevance": rel_tier,
                     "published": pub_dt.strftime("%Y-%m-%d %H:%M IST") if pub_dt else str(entry.get("published", "")).strip(),
                     "link": link,
                     "_ts": pub_dt.timestamp() if pub_dt else 0.0,
@@ -370,14 +425,16 @@ def fetch_stock_media_30d(stock: dict, days: int = 30) -> list[dict]:
         except Exception as e:
             print(f"[WARN] Stock media RSS error ({lang_hint}): {e}")
 
-    items.sort(key=lambda x: x["_ts"], reverse=True)
-    for m in items:
+    deduped = rf.dedupe_similar_articles(items, jaccard_threshold=0.68)
+    # Sort: Red Flags first, then Key Catalysts, then General — newest first within each tier
+    deduped.sort(key=lambda x: (x.get("relevance", 2), -(x.get("_ts") or 0.0)))
+    for m in deduped:
         m.pop("_ts", None)
-    return items[:30]
+    return deduped[:30]
 
 
 def main():
-    parser = argparse.ArgumentParser(description="On-Demand 60-Day Single-Stock Cloud Dossier (v1.6)")
+    parser = argparse.ArgumentParser(description="On-Demand 60-Day Single-Stock Cloud Dossier (v1.8)")
     parser.add_argument("--symbol", required=True, help="NSE/BSE stock ticker symbol")
     parser.add_argument("--days", type=int, default=60, help="Filing lookback days (default: 60)")
     args = parser.parse_args()
@@ -397,7 +454,7 @@ def main():
         except Exception as e:
             print(f"[WARN] BSE client init failed: {e}")
 
-    http_sess = rf.make_http_session(rf.BSE_HEADERS, warm_url="https://www.bseindia.com/")
+    http_sess = rf.make_http_session(rf.BSE_API_HEADERS, warm_url="https://www.bseindia.com/corporates/ann.html", impersonate="chrome")
 
     try:
         stock = resolve_single_stock(sym, bse_client, http_sess)
@@ -416,11 +473,21 @@ def main():
     media = fetch_stock_media_30d(stock, days=min(days, 35))
     price = fetch_price_context(sym)
 
-    red_flag_tags = {"Regulatory / Rating", "Insider / PIT", "Management", "Fund Raise"}
+    red_flag_tags = {"Enforcement / Fraud", "Regulatory / Rating", "Management", "Fund Raise"}
     red_flag_cnt = sum(1 for f in filings if f.get("tag") in red_flag_tags) + sum(
-        1 for m in media if m.get("desk_type") == "Legal / Red Flag"
+        1 for m in media if m.get("relevance") == 0 or m.get("desk_type") == "Legal / Red Flag"
     )
+    insider_cnt = sum(1 for f in filings if f.get("tag") == "Insider / PIT" or re.search(r"(bulk\s+deal|block\s+deal|sast|pledge)", f.get("headline", ""), re.I))
     high_cnt = sum(1 for f in filings if f.get("high_signal"))
+
+    upcoming_res_str = results[0]["meeting_date"] if results else ""
+    days_to_res = None
+    if upcoming_res_str:
+        rd = rf.parse_any_date(upcoming_res_str)
+        if rd is not None:
+            diff = (rd - rf.now_ist().date()).days
+            if diff >= 0:
+                days_to_res = diff
 
     dossier = {
         "symbol": stock["symbol"],
@@ -436,9 +503,11 @@ def main():
             "total_filings": len(filings),
             "high_signal_count": high_cnt,
             "red_flag_count": red_flag_cnt,
+            "insider_deal_count": insider_cnt,
             "media_count": len(media),
             "media_hi_count": sum(1 for m in media if m.get("lang") == "HI"),
-            "upcoming_results": results[0]["meeting_date"] if results else "",
+            "upcoming_results": upcoming_res_str,
+            "days_to_results": days_to_res,
             "upcoming_action": f"{actions[0]['purpose'][:48]} (Ex: {actions[0]['ex_date']})" if actions else "",
         },
         "filings": filings,

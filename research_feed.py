@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone Equity Research & Filings Terminal (v1.6 — ₹0/month)
+Standalone Equity Research & Filings Terminal (v1.8 — ₹0/month)
 ---------------------------------------------------------------
 Completely independent from any swing-trading scanner.
 Zero hardcoded stocks — reads dynamically from `watchlist.csv`.
@@ -17,6 +17,28 @@ Fixes in v1.3:
   - Classifier fix: CGST/SGST/GST/Tax/Commissioner/Tribunal orders are now
     checked BEFORE `Order / Capex` so regulatory orders are tagged accurately
     as `Regulatory / Rating` instead of contract wins.
+
+Upgrades in v1.7:
+  - Anti-403 Multi-Profile curl_cffi BSE session (no mismatched hardcoded UA).
+  - Official Exchange XML RSS Fallbacks (BSE announcements.xml + NSE public
+    Online_announcements.xml, Board_Meetings.xml, Insider_Trading.xml, Circulars.xml).
+  - Official Regulator RSS: SEBI (sebirss.xml) & RBI (pressreleases_rss.xml,
+    notifications_rss.xml) for enforcement/penalty/supervisory alerts.
+  - Smart Cache Retention: never wipes corporate_actions/results_calendar/filings
+    to 0 on transient HTTP_403 from cloud IPs; prunes only expired dates.
+  - Expanded Enforcement / Fraud / Forensic Red-Flag classifier (phrase-level
+    ED/IT safeguards — zero false positives on Executive Director or IT services).
+  - Strict headline-level ticker matcher (short 2–3 char tickers extra strict),
+    shorter Google News site: queries, weekend lookback, Mint & Pulse direct RSS,
+    and fuzzy syndicated-story deduplication.
+
+Upgrades in v1.8:
+  - Cross-Asset Macro Shock Gauges: US 10Y/5Y/3M Treasury Yields (with bps move),
+    US Dollar Index (DXY), WTI Crude, Silver, Brent, Gold, USD/INR & India VIX,
+    plus automated Macro Stress Badges & overall Risk-Off/Caution/Normal regime.
+  - Geopolitics & Central Bank Wire (`macro_news`): pulls OilPrice.com, FT Markets,
+    Reuters, Bloomberg, WSJ, CNBC, RBI, and Indian macro desks across Energy/Hormuz,
+    Fed/Yields/FX, Tariffs/China, and Bullion/Commodities with fuzzy deduplication.
 """
 
 import argparse
@@ -62,36 +84,65 @@ TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 DASHBOARD_URL = os.getenv("DASHBOARD_URL", "").strip()
 
-BSE_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+BSE_API_HEADERS = {
     "Accept": "application/json, text/plain, */*",
     "Accept-Language": "en-US,en;q=0.9",
-    "Referer": "https://www.bseindia.com/",
+    "Referer": "https://www.bseindia.com/corporates/ann.html",
     "Origin": "https://www.bseindia.com",
+    "Sec-Fetch-Dest": "empty",
+    "Sec-Fetch-Mode": "cors",
+    "Sec-Fetch-Site": "same-site",
 }
 
-NSE_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+BSE_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+    **BSE_API_HEADERS,
+}
+
+NSE_API_HEADERS = {
     "Accept": "application/json, text/plain, */*",
     "Accept-Language": "en-US,en;q=0.9",
     "Referer": "https://www.nseindia.com/companies-listing/corporate-filings-announcements",
 }
 
+NSE_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+    **NSE_API_HEADERS,
+}
+
+RSS_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+    "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+BSE_CFFI_PROFILES = ("chrome", "chrome131", "chrome124", "safari17_0")
+
+# Tuple: (kind, region, name, ticker, unit, headwind_up)
+# headwind_up=True means rising values are typically a headwind for Indian equities
 GLOBAL_MACRO_TICKERS = [
-    ("US", "S&P 500", "^GSPC"),
-    ("US", "Nasdaq Comp", "^IXIC"),
-    ("EU", "Euro Stoxx 50", "^STOXX50E"),
-    ("EU", "DAX (Germany)", "^GDAXI"),
-    ("China", "Shanghai Comp", "000001.SS"),
-    ("China", "Hang Seng (HK)", "^HSI"),
-    ("Japan", "Nikkei 225", "^N225"),
-    ("S. Korea", "KOSPI", "^KS11"),
-    ("UK", "FTSE 100", "^FTSE"),
-    ("India", "Nifty 50", "^NSEI"),
-    ("India", "India VIX", "^INDIAVIX"),
-    ("Macro", "USD / INR", "INR=X"),
-    ("Macro", "Brent Crude", "BZ=F"),
-    ("Macro", "Gold Futures", "GC=F"),
+    # --- Macro Shock Gauges (Yields · FX · Crude · Bullion · VIX) ---
+    ("shock", "Commodities", "Brent Crude", "BZ=F", "$", True),
+    ("shock", "Commodities", "WTI Crude", "CL=F", "$", True),
+    ("shock", "Commodities", "Gold Futures", "GC=F", "$", False),
+    ("shock", "Commodities", "Silver Futures", "SI=F", "$", False),
+    ("shock", "Rates", "US 10Y Yield", "^TNX", "%", True),
+    ("shock", "Rates", "US 5Y Yield", "^FVX", "%", True),
+    ("shock", "Rates", "US 3M T-Bill", "^IRX", "%", True),
+    ("shock", "FX", "US Dollar (DXY)", "DX-Y.NYB", "", True),
+    ("shock", "FX", "USD / INR", "INR=X", "₹", True),
+    ("shock", "India", "India VIX", "^INDIAVIX", "", True),
+    # --- Global Equity Benchmarks ---
+    ("equity", "US", "S&P 500", "^GSPC", "", False),
+    ("equity", "US", "Nasdaq Comp", "^IXIC", "", False),
+    ("equity", "EU", "Euro Stoxx 50", "^STOXX50E", "", False),
+    ("equity", "EU", "DAX (Germany)", "^GDAXI", "", False),
+    ("equity", "China", "Shanghai Comp", "000001.SS", "", False),
+    ("equity", "China", "Hang Seng (HK)", "^HSI", "", False),
+    ("equity", "Japan", "Nikkei 225", "^N225", "", False),
+    ("equity", "S. Korea", "KOSPI", "^KS11", "", False),
+    ("equity", "UK", "FTSE 100", "^FTSE", "", False),
+    ("equity", "India", "Nifty 50", "^NSEI", "", False),
 ]
 
 ROUTINE_PATTERNS = [
@@ -119,6 +170,27 @@ ROUTINE_PATTERNS = [
 # NOTE: Regulatory / Rating MUST come BEFORE Order / Capex so CGST/GST/Tax/SEBI orders
 # are never misclassified as commercial order wins.
 HIGH_SIGNAL_RULES = [
+    ("Enforcement / Fraud", [
+        r"\bcbi\b", r"enforcement\s+directorate",
+        r"\bed\s+(raid|raids|summons|attach|attaches|attached|probe|search|notice|arrest)",
+        r"\bpmla\b", r"\bsfio\b", r"serious\s+fraud", r"\beow\b",
+        r"economic\s+offences\s+wing", r"\bdri\b", r"\bdggi\b",
+        r"income\s+tax\s+(raid|raids|search|survey|notice|demand|action)",
+        r"\bit\s+(raid|raids|search|survey)\b",
+        r"search\s+and\s+seizure", r"provisional\s+attachment",
+        r"\bfir\b", r"chargesheet", r"charge-?sheet", r"\barrest(ed)?\b",
+        r"\bfraud\b", r"fraudulent", r"forensic\s+audit", r"whistle-?blower",
+        r"auditor\s+resign", r"resignation\s+of\s+(statutory\s+)?auditor",
+        r"\bnfra\b", r"qualified\s+opinion", r"restatement",
+        r"diversion\s+of\s+funds", r"siphoning", r"shell\s+compan",
+        r"fake\s+invoice", r"related\s+party\s+(transaction|dispute|violation)",
+        r"debarred", r"restrained\s+from\s+accessing", r"\bsat\s+order\b",
+        r"securities\s+appellate\s+tribunal", r"wilful\s+defaulter",
+        r"pledge\s+invocation", r"invocation\s+of\s+pledge",
+        r"rating\s+downgrade", r"downgraded\s+to", r"outlook\s+negative",
+        r"warning\s+letter", r"import\s+alert", r"\boai\b",
+        r"\bcirp\b", r"corporate\s+insolvency", r"insolvency", r"bankruptcy",
+    ]),
     ("Results", [r"financial\s+result", r"unaudited.*result", r"audited.*result", r"quarterly\s+result", r"earnings\s+release", r"outcome\s+of\s+board\s+meeting"]),
     ("Corp Action", [r"dividend", r"bonus\s+issue", r"stock\s+split", r"sub-?division", r"buyback", r"rights\s+issue", r"record\s+date"]),
     ("Regulatory / Rating", [
@@ -131,7 +203,7 @@ HIGH_SIGNAL_RULES = [
     ]),
     ("Order / Capex", [r"order\s+win", r"bagged\s+order", r"receipt\s+of\s+order", r"letter\s+of\s+award", r"work\s+order", r"contract\s+worth", r"purchase\s+order", r"capex", r"commercial\s+production", r"commissioning", r"capacity\s+expansion", r"mou\b"]),
     ("M&A / Deal", [r"acquisition", r"amalgamation", r"merger", r"demerger", r"joint\s+venture", r"divestment", r"slump\s+sale", r"stake\s+sale", r"open\s+offer"]),
-    ("Insider / PIT", [r"insider\s+trading", r"sast", r"reg\.?\s*29\(2\)", r"promoter.*acquir", r"pledge", r"inter-?se\s+transfer"]),
+    ("Insider / PIT", [r"insider\s+trading", r"sast", r"reg\.?\s*29\(2\)", r"promoter.*(acquir|dispos|sell|sold|bought)", r"bulk\s+deal", r"block\s+deal", r"substantial\s+acquisition", r"pledge", r"inter-?se\s+transfer"]),
     ("Fund Raise", [r"qip\b", r"preferential\s+issue", r"fund\s+rais", r"warrant", r"ncd\b", r"debenture"]),
     ("Press / Pres", [r"investor\s+presentation", r"earnings\s+presentation", r"press\s+release", r"media\s+release", r"transcript", r"concall", r"earnings\s+call", r"business\s+update", r"monthly\s+sales", r"operational\s+update"]),
     ("Management", [r"resignation\s+of.*(ceo|cfo|md|managing|director|auditor)", r"appointment\s+of.*(ceo|cfo|md|managing|director)", r"cessation\s+of.*(ceo|cfo|md)"]),
@@ -175,11 +247,31 @@ def normalize_company(name: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-def make_http_session(headers: dict, warm_url: str = ""):
+def parse_any_date(date_str: str):
+    """Parse common BSE/NSE/ISO dates ('15 Jan 2027', '15-Jan-2027', '2027-01-15', '15/01/2027')."""
+    s = str(date_str or "").strip()
+    if not s or s in ("-", "NA", "N/A", "Announced"):
+        return None
+    s_head = re.sub(r"T.*$", "", s).strip()
+    s_head = re.sub(r"\s+\d{2}:\d{2}.*$", "", s_head).strip()
+    for fmt in ("%Y-%m-%d", "%d %b %Y", "%d-%b-%Y", "%d %B %Y", "%d-%B-%Y", "%d/%m/%Y", "%d-%m-%Y", "%Y%m%d"):
+        try:
+            return datetime.strptime(s_head, fmt).date()
+        except Exception:
+            continue
+    return None
+
+
+def make_http_session(headers: dict, warm_url: str = "", impersonate: str = "chrome"):
+    """
+    Create a browser-fingerprinted session. When using curl_cffi, strip any manually
+    hardcoded User-Agent so it matches curl_cffi's TLS/Sec-Ch-Ua fingerprint (avoids Akamai 403).
+    """
     if cffi_requests is not None:
         try:
-            sess = cffi_requests.Session(impersonate="chrome")
-            sess.headers.update(headers)
+            sess = cffi_requests.Session(impersonate=impersonate)
+            clean_hdrs = {k: v for k, v in (headers or {}).items() if k.lower() != "user-agent"}
+            sess.headers.update(clean_hdrs)
             if warm_url:
                 try:
                     sess.get(warm_url, timeout=12)
@@ -187,15 +279,45 @@ def make_http_session(headers: dict, warm_url: str = ""):
                     pass
             return sess
         except Exception as e:
-            print(f"[WARN] curl_cffi init failed ({e}); falling back to requests.Session.")
+            print(f"[WARN] curl_cffi({impersonate}) init failed ({e}); falling back.")
     sess = requests.Session()
-    sess.headers.update(headers)
+    sess.headers.update(headers or {})
     if warm_url:
         try:
             sess.get(warm_url, timeout=12)
         except Exception:
             pass
     return sess
+
+
+def bse_api_get(http_sess, url: str, params: dict = None, timeout: int = 25):
+    """GET against api.bseindia.com with automatic curl_cffi profile rotation on HTTP 403."""
+    last_resp = None
+    try:
+        r = http_sess.get(url, params=params, timeout=timeout)
+        last_resp = r
+        if r.status_code != 403:
+            return r
+    except Exception as e:
+        print(f"[WARN] Primary BSE session error on {url}: {e}")
+
+    # Rotate curl_cffi TLS profiles if WAF returned HTTP 403
+    if cffi_requests is not None:
+        for prof in BSE_CFFI_PROFILES[1:]:
+            try:
+                alt = make_http_session(BSE_API_HEADERS, warm_url="https://www.bseindia.com/corporates/ann.html", impersonate=prof)
+                r2 = alt.get(url, params=params, timeout=timeout)
+                last_resp = r2
+                if r2.status_code == 200:
+                    print(f"[OK] BSE API accepted alternate TLS profile: {prof}")
+                    return r2
+            except Exception:
+                continue
+
+    if last_resp is not None and last_resp.status_code == 403:
+        srv = last_resp.headers.get("Server") or last_resp.headers.get("server") or "unknown"
+        print(f"[DIAG] BSE HTTP 403 on {url} (Server={srv}). Likely datacenter IP WAF block.")
+    return last_resp
 
 
 def send_telegram(text: str):
@@ -591,7 +713,10 @@ def _fetch_bse_ann_single_day_http(http_sess, target_date, max_pages: int) -> tu
             "subcategory": "-1",
         }
         try:
-            r = http_sess.get("https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w", params=params, timeout=25)
+            r = bse_api_get(http_sess, "https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w", params=params, timeout=25)
+            if r is None:
+                status = "DEGRADED"
+                break
             if r.status_code != 200:
                 status = f"HTTP_{r.status_code}"
                 print(f"[WARN] Direct AnnSubCategoryGetData({d_str}, p={page}) -> HTTP {r.status_code}")
@@ -938,13 +1063,13 @@ def fetch_bse_corporate_actions(bse_client, http_sess, watchlist: list[dict], da
             "segment": "0",
             "strSearch": "S",
         }
-        for label, getter in [("curl_cffi", http_sess.get), ("requests", requests.get)]:
+        for label, getter in [("bse_api_get", lambda u, **kw: bse_api_get(http_sess, u, **kw)), ("requests", requests.get)]:
             try:
                 kw = {"params": params, "timeout": 25}
                 if label == "requests":
                     kw["headers"] = BSE_HEADERS
                 r = getter("https://api.bseindia.com/BseIndiaAPI/api/DefaultData/w", **kw)
-                if r.status_code == 200 and r.text.strip():
+                if r is not None and r.status_code == 200 and r.text.strip():
                     data = r.json()
                     raw_rows = data if isinstance(data, list) else (data.get("Table", []) or [])
                     got_response = True
@@ -952,8 +1077,8 @@ def fetch_bse_corporate_actions(bse_client, http_sess, watchlist: list[dict], da
                     print(f"[OK] Direct DefaultData/w ({label}) returned {len(raw_rows)} rows.")
                     break
                 else:
-                    status = f"HTTP_{r.status_code}"
-                    print(f"[WARN] Direct DefaultData/w ({label}) HTTP {r.status_code}")
+                    status = f"HTTP_{r.status_code}" if r is not None else "DEGRADED"
+                    print(f"[WARN] Direct DefaultData/w ({label}) {status}")
             except Exception as e:
                 print(f"[WARN] Direct DefaultData/w ({label}) failed: {e}")
                 status = "DEGRADED"
@@ -1009,7 +1134,10 @@ def fetch_bse_results_calendar(bse_client, http_sess, watchlist: list[dict], fil
         ]
         for url, params in urls_to_try:
             try:
-                r = http_sess.get(url, params=params, timeout=20)
+                r = bse_api_get(http_sess, url, params=params, timeout=20)
+                if r is None:
+                    status = "DEGRADED"
+                    continue
                 if r.status_code == 200 and r.text.strip():
                     data = r.json()
                     cand = data if isinstance(data, list) else (data.get("Table", []) if isinstance(data, dict) else [])
@@ -1118,12 +1246,376 @@ def fetch_bse_notices_rss(http_sess, watchlist: list[dict]) -> tuple[list[dict],
 # ------------------------------------------------------------------
 # 6. Global Macro, Broker News RSS, YouTube XML & Weekly Movers
 # ------------------------------------------------------------------
-def fetch_global_macro() -> tuple[list[dict], str]:
-    tickers = [t[2] for t in GLOBAL_MACRO_TICKERS]
+def _parse_exchange_rss_dt(raw: str) -> datetime | None:
+    s = str(raw or "").strip()
+    if not s:
+        return None
+    try:
+        dt = parsedate_to_datetime(s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(IST)
+    except Exception:
+        pass
+    for fmt in ("%d-%b-%Y %H:%M:%S", "%d-%b-%Y %H:%M", "%d %b %Y %H:%M:%S", "%Y-%m-%d %H:%M:%S", "%d/%m/%Y %H:%M:%S", "%d-%m-%Y %H:%M:%S"):
+        try:
+            return datetime.strptime(s, fmt).replace(tzinfo=IST)
+        except Exception:
+            continue
+    return None
+
+
+def _build_wl_match_index(watchlist: list[dict]):
+    by_code = {w["bse_code"]: w for w in watchlist if w.get("bse_code")}
+    by_sym = {w["symbol"].upper(): w for w in watchlist if w.get("symbol")}
+    norms = []
+    for w in watchlist:
+        n = normalize_company(w.get("company", ""))
+        if len(n) >= 6:
+            norms.append((n, w))
+    # Match longest normalized names first so shorter prefixes don't collide
+    norms.sort(key=lambda x: len(x[0]), reverse=True)
+    return by_code, by_sym, norms
+
+
+def _match_watchlist_entity(blob: str, by_code: dict, by_sym: dict, norms: list):
+    """Match an exchange/regulator RSS item strictly to a watchlist company."""
+    for code, w in by_code.items():
+        if code and re.search(rf"\b{re.escape(code)}\b", blob):
+            return w
+    b_norm = normalize_company(blob)
+    for nname, w in norms:
+        if re.search(rf"(?:^|\s){re.escape(nname)}(?:$|\s)", b_norm):
+            return w
+    # Exact uppercase ticker match only for symbols >= 4 chars (avoids short acronym noise)
+    for sym, w in by_sym.items():
+        if len(sym) >= 4 and re.search(rf"(?:^|[\s(\[,:]){re.escape(sym)}(?:$|[\s)\],:])", blob):
+            return w
+    return None
+
+
+def _fetch_xml_text(http_sess, url: str, timeout: int = 20) -> tuple[str, str]:
+    """Fetch public XML RSS feed cleanly with browser headers and fallback requests."""
+    for client in (http_sess, requests):
+        try:
+            kw = {"timeout": timeout}
+            if client is requests:
+                kw["headers"] = RSS_HEADERS
+            else:
+                kw["headers"] = {"Accept": RSS_HEADERS["Accept"]}
+            r = client.get(url, **kw)
+            if r.status_code == 200 and r.text.strip().startswith("<"):
+                return r.text, "OK"
+            last_st = f"HTTP_{r.status_code}"
+        except Exception as e:
+            last_st = "DEGRADED"
+    return "", last_st
+
+
+def fetch_bse_announcements_rss(http_sess, watchlist: list[dict]) -> tuple[list[dict], str]:
+    """Fallback Layer 1: Official BSE announcements XML (www.bseindia.com/data/xml/announcements.xml)."""
+    if not watchlist:
+        return [], "EMPTY_WATCHLIST"
+    xml_text, st = _fetch_xml_text(http_sess, "https://www.bseindia.com/data/xml/announcements.xml", timeout=20)
+    if st != "OK":
+        return [], st
+    feed = feedparser.parse(xml_text)
+    by_code, by_sym, norms = _build_wl_match_index(watchlist)
+    filings = []
+    seen = set()
+    for entry in feed.entries[:350]:
+        title = str(entry.get("title", "")).strip()
+        summary = str(entry.get("summary", "") or entry.get("description", "")).strip()
+        link = str(entry.get("link", "")).strip()
+        pub_raw = str(entry.get("published", "")).strip()
+        pub_dt = _parse_exchange_rss_dt(pub_raw)
+        w = _match_watchlist_entity(f"{title} {summary}", by_code, by_sym, norms)
+        if not w:
+            continue
+        clean_desc = re.sub(r"<[^>]+>", " ", summary)
+        clean_desc = re.sub(r"\s+", " ", clean_desc).strip()
+        hl = clean_desc or title
+        nid = f"BSERSS_{w['symbol']}_{re.sub(r'[^A-Za-z0-9]', '', hl)[:32]}"
+        if nid in seen:
+            continue
+        seen.add(nid)
+        is_high, tag = classify_filing(hl, "BSE RSS", "")
+        alt_url = ""
+        if "AttachLive/" in link:
+            alt_url = link.replace("AttachLive/", "AttachHis/")
+        elif "AttachHis/" in link:
+            alt_url = link.replace("AttachHis/", "AttachLive/")
+        filings.append({
+            "news_id": nid,
+            "symbol": w["symbol"],
+            "company": w["company"] or w["symbol"],
+            "group": w["group"],
+            "bse_code": w["bse_code"],
+            "category": "BSE RSS Backup",
+            "tag": tag,
+            "high_signal": is_high,
+            "headline": hl,
+            "timestamp": pub_dt.strftime("%Y-%m-%d %H:%M IST") if pub_dt else pub_raw[:22],
+            "pdf_url": link if link.startswith("http") else "",
+            "pdf_alt_url": alt_url,
+            "nse_url": build_nse_filings_url(w["symbol"]),
+            "screener_url": f"https://www.screener.in/company/{quote_plus(w['symbol'])}/consolidated/",
+            "tv_url": f"https://www.tradingview.com/chart/?symbol=NSE%3A{quote_plus(w['symbol'])}",
+        })
+    return filings, f"OK_RSS({len(filings)})"
+
+
+def fetch_nse_rss_pack(watchlist: list[dict]) -> tuple[list[dict], list[dict], list[dict], str]:
+    """
+    Fallback Layer 2: Official cookie-free NSE public XML RSS feeds on nsearchives.nseindia.com.
+    Returns (filings, board_meetings_results_cal, circular_notices, status).
+    """
+    if not watchlist:
+        return [], [], [], "EMPTY_WATCHLIST"
+    nse_rss_sess = make_http_session(RSS_HEADERS)
+    by_code, by_sym, norms = _build_wl_match_index(watchlist)
+    filings, results_cal, notices = [], [], []
+    seen_f, seen_r, seen_n = set(), set(), set()
+    ok_feeds = 0
+
+    feeds_spec = [
+        ("ann", "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml"),
+        ("bm", "https://nsearchives.nseindia.com/content/RSS/Board_Meetings.xml"),
+        ("pit", "https://nsearchives.nseindia.com/content/RSS/Insider_Trading.xml"),
+        ("circ", "https://nsearchives.nseindia.com/content/RSS/Circulars.xml"),
+    ]
+    for kind, url in feeds_spec:
+        xml_text, st = _fetch_xml_text(nse_rss_sess, url, timeout=18)
+        if st != "OK":
+            continue
+        ok_feeds += 1
+        feed = feedparser.parse(xml_text)
+        for entry in feed.entries[:250]:
+            title = str(entry.get("title", "")).strip()
+            summary = re.sub(r"<[^>]+>", " ", str(entry.get("summary", "") or entry.get("description", "")))
+            summary = re.sub(r"\s+", " ", summary).strip()
+            link = str(entry.get("link", "")).strip()
+            pub_raw = str(entry.get("published", "")).strip()
+            pub_dt = _parse_exchange_rss_dt(pub_raw)
+            ts_str = pub_dt.strftime("%Y-%m-%d %H:%M IST") if pub_dt else pub_raw[:22]
+
+            w = _match_watchlist_entity(f"{title} {summary}", by_code, by_sym, norms)
+            if not w:
+                continue
+
+            if kind in ("ann", "pit"):
+                hl = summary or title
+                cat_lbl = "NSE RSS • Insider/PIT" if kind == "pit" else "NSE RSS"
+                nid = f"NSERSSXML_{kind}_{w['symbol']}_{re.sub(r'[^A-Za-z0-9]', '', hl)[:30]}"
+                if nid in seen_f:
+                    continue
+                seen_f.add(nid)
+                is_high, tag = classify_filing(hl, "Insider / PIT" if kind == "pit" else cat_lbl, "")
+                if kind == "pit" and not is_high:
+                    is_high, tag = True, "Insider / PIT"
+                filings.append({
+                    "news_id": nid,
+                    "symbol": w["symbol"],
+                    "company": w["company"] or w["symbol"],
+                    "group": w["group"],
+                    "bse_code": w["bse_code"],
+                    "category": cat_lbl,
+                    "tag": tag,
+                    "high_signal": is_high,
+                    "headline": hl,
+                    "timestamp": ts_str,
+                    "pdf_url": link if link.startswith("http") else "",
+                    "pdf_alt_url": "",
+                    "nse_url": build_nse_filings_url(w["symbol"]),
+                    "screener_url": f"https://www.screener.in/company/{quote_plus(w['symbol'])}/consolidated/",
+                    "tv_url": f"https://www.tradingview.com/chart/?symbol=NSE%3A{quote_plus(w['symbol'])}",
+                })
+            elif kind == "bm":
+                m_dt = re.search(r"\b(\d{1,2}[-\s][A-Za-z]{3}[-\s]\d{4})\b", f"{summary} {title}")
+                mdate = m_dt.group(1) if m_dt else (pub_dt.strftime("%Y-%m-%d") if pub_dt else "Announced")
+                key = (w["symbol"], mdate)
+                if key in seen_r:
+                    continue
+                seen_r.add(key)
+                results_cal.append({
+                    "symbol": w["symbol"],
+                    "company": w["company"] or w["symbol"],
+                    "group": w["group"],
+                    "bse_code": w["bse_code"],
+                    "meeting_date": mdate,
+                    "purpose": (summary or title)[:120],
+                    "nse_url": build_nse_filings_url(w["symbol"]),
+                })
+            elif kind == "circ":
+                nid = link or title[:80]
+                if nid in seen_n:
+                    continue
+                seen_n.add(nid)
+                notices.append({
+                    "notice_id": nid,
+                    "symbol": w["symbol"],
+                    "company": w["company"] or w["symbol"],
+                    "group": w["group"],
+                    "source_tag": "NSE Circular",
+                    "title": f"[NSE] {title}",
+                    "published": ts_str,
+                    "link": link,
+                })
+
+    status = f"OK_NSE_RSS({ok_feeds}/4)" if ok_feeds else "DEGRADED"
+    return filings, results_cal, notices, status
+
+
+def fetch_regulator_rss(http_sess, watchlist: list[dict]) -> tuple[list[dict], str]:
+    """
+    Official Regulator RSS (verified live):
+      - SEBI: https://www.sebi.gov.in/sebirss.xml
+      - RBI Press Releases: https://rbi.org.in/pressreleases_rss.xml
+      - RBI Notifications: https://rbi.org.in/notifications_rss.xml
+    Surfaces watchlist-specific orders, enforcement actions, and bank/NBFC penalties.
+    """
+    if not watchlist:
+        return [], "EMPTY_WATCHLIST"
+    by_code, by_sym, norms = _build_wl_match_index(watchlist)
+    reg_sess = make_http_session(RSS_HEADERS)
+    hits = []
+    seen = set()
+    ok_cnt = 0
+
+    reg_feeds = [
+        ("SEBI Order", "https://www.sebi.gov.in/sebirss.xml", True),
+        ("RBI Penalty/PR", "https://rbi.org.in/pressreleases_rss.xml", False),
+        ("RBI Directive", "https://rbi.org.in/notifications_rss.xml", False),
+    ]
+    for src_tag, url, skip_rc in reg_feeds:
+        xml_text, st = _fetch_xml_text(reg_sess, url, timeout=18)
+        if st != "OK":
+            continue
+        ok_cnt += 1
+        feed = feedparser.parse(xml_text)
+        for entry in feed.entries[:60]:
+            title = str(entry.get("title", "")).strip()
+            summary = re.sub(r"<[^>]+>", " ", str(entry.get("summary", "") or entry.get("description", "")))
+            link = str(entry.get("link", "")).strip()
+            pub_raw = str(entry.get("published", "")).strip()
+            pub_dt = _parse_exchange_rss_dt(pub_raw)
+            blob = f"{title} {summary}"
+            w = _match_watchlist_entity(blob, by_code, by_sym, norms)
+            if not w:
+                # Skip unrelated recovery certificates / general notices
+                if skip_rc and re.search(r"\b(rc\s*no|recovery\s+certificate|appeal\s+no)\b", title, re.I):
+                    continue
+                continue
+            nid = link or f"{src_tag}_{w['symbol']}_{title[:50]}"
+            if nid in seen:
+                continue
+            seen.add(nid)
+            hits.append({
+                "notice_id": nid,
+                "symbol": w["symbol"],
+                "company": w["company"] or w["symbol"],
+                "group": w["group"],
+                "source_tag": src_tag,
+                "title": f"[{src_tag}] {title}",
+                "published": pub_dt.strftime("%Y-%m-%d %H:%M IST") if pub_dt else pub_raw[:22],
+                "link": link,
+            })
+
+    return hits, (f"OK({ok_cnt}/3)" if ok_cnt else "DEGRADED")
+
+
+def _evaluate_tile_stress(name: str, last_val: float, chg_1d: float, chg_bps: float | None) -> dict | None:
+    """Return automated macro stress badge for key shock gauges."""
+    if name == "Brent Crude":
+        if chg_1d >= 3.5:
+            return {"level": "high", "label": "OIL SPIKE"}
+        if last_val >= 90.0:
+            return {"level": "high", "label": "STRESS >$90"}
+        if last_val >= 85.0:
+            return {"level": "warn", "label": "ELEVATED"}
+    elif name == "WTI Crude":
+        if chg_1d >= 3.5:
+            return {"level": "high", "label": "OIL SPIKE"}
+        if last_val >= 82.0:
+            return {"level": "high", "label": "STRESS >$82"}
+    elif name == "US 10Y Yield":
+        if chg_bps is not None and chg_bps >= 10.0:
+            return {"level": "high", "label": "YIELD SPIKE"}
+        if last_val >= 5.0:
+            return {"level": "high", "label": "STRESS >5%"}
+        if last_val >= 4.6:
+            return {"level": "warn", "label": "HIGH YIELD"}
+    elif name == "US 5Y Yield":
+        if last_val >= 4.9:
+            return {"level": "warn", "label": "HIGH YIELD"}
+    elif name == "US Dollar (DXY)":
+        if chg_1d >= 0.8:
+            return {"level": "high", "label": "DXY SURGE"}
+        if last_val >= 106.0:
+            return {"level": "high", "label": "STRONG USD"}
+        if last_val >= 104.0:
+            return {"level": "warn", "label": "FIRM USD"}
+    elif name == "USD / INR":
+        if chg_1d >= 0.6:
+            return {"level": "high", "label": "INR DROP"}
+        if last_val >= 90.0:
+            return {"level": "warn", "label": "WEAK INR"}
+    elif name == "India VIX":
+        if chg_1d >= 12.0:
+            return {"level": "high", "label": "VIX SPIKE"}
+        if last_val >= 20.0:
+            return {"level": "high", "label": "HIGH VIX"}
+        if last_val >= 16.0:
+            return {"level": "warn", "label": "ELEVATED VIX"}
+    elif name == "Gold Futures":
+        if chg_1d >= 2.0:
+            return {"level": "warn", "label": "SAFE HAVEN"}
+    return None
+
+
+def summarize_macro_regime(macro_items: list[dict]) -> dict:
+    """Compute overall VCP pre-trade macro regime from active stress badges."""
+    highs = []
+    warns = []
+    for m in macro_items:
+        st = m.get("stress")
+        if not st:
+            continue
+        unit = m.get("unit", "")
+        val_s = f"{m['last']:.2f}%" if unit == "%" else (f"{unit}{m['last']:.2f}" if unit else f"{m['last']:.2f}")
+        tag = f"{m['name']} {val_s} ({st['label']})"
+        if st.get("level") == "high":
+            highs.append(tag)
+        else:
+            warns.append(tag)
+    if len(highs) >= 2:
+        return {
+            "level": "SHOCK",
+            "label": "RISK-OFF / MACRO SHOCK",
+            "summary": "Multiple cross-asset stress thresholds active — tighten VCP breakout selectivity & watch gap risk.",
+            "triggers": highs + warns,
+        }
+    if len(highs) == 1 or len(warns) >= 2:
+        return {
+            "level": "CAUTION",
+            "label": "CAUTION / ELEVATED STRESS",
+            "summary": "Elevated macro headwind(s) active — favor relative-strength leaders and avoid stretched entries.",
+            "triggers": highs + warns,
+        }
+    return {
+        "level": "NORMAL",
+        "label": "NORMAL MACRO REGIME",
+        "summary": "No major cross-asset stress triggers active across crude, yields, DXY, INR, or VIX.",
+        "triggers": warns,
+    }
+
+
+def fetch_global_macro() -> tuple[list[dict], dict, str]:
+    tickers = [t[3] for t in GLOBAL_MACRO_TICKERS]
     out = []
     try:
         df = yf.download(tickers, period="15d", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True)
-        for region, name, tk in GLOBAL_MACRO_TICKERS:
+        for kind, region, name, tk, unit, headwind_up in GLOBAL_MACRO_TICKERS:
             try:
                 sub = df[tk] if isinstance(df.columns, pd.MultiIndex) else df
                 closes = sub["Close"].dropna()
@@ -1134,21 +1626,205 @@ def fetch_global_macro() -> tuple[list[dict], str]:
                 chg_1d = ((last_val - prev_val) / prev_val) * 100.0 if prev_val else 0.0
                 base_5d = float(closes.iloc[-6]) if len(closes) >= 6 else float(closes.iloc[0])
                 chg_5d = ((last_val - base_5d) / base_5d) * 100.0 if base_5d else 0.0
+                chg_bps = round((last_val - prev_val) * 100.0, 1) if unit == "%" else None
+                chg_bps_5d = round((last_val - base_5d) * 100.0, 1) if unit == "%" else None
+                stress = _evaluate_tile_stress(name, last_val, chg_1d, chg_bps)
                 out.append({
+                    "kind": kind,
                     "region": region,
                     "name": name,
                     "ticker": tk,
+                    "unit": unit,
+                    "headwind_up": headwind_up,
                     "last": round(last_val, 2),
                     "chg_1d": round(chg_1d, 2),
                     "chg_5d": round(chg_5d, 2),
+                    "chg_bps": chg_bps,
+                    "chg_bps_5d": chg_bps_5d,
+                    "stress": stress,
                     "date": closes.index[-1].strftime("%Y-%m-%d"),
                 })
             except Exception:
                 continue
-        return out, ("OK" if out else "DEGRADED")
+        regime = summarize_macro_regime(out)
+        return out, regime, ("OK" if out else "DEGRADED")
     except Exception as e:
         print(f"[WARN] Global macro download failed: {e}")
-        return [], "DEGRADED"
+        return [], summarize_macro_regime([]), "DEGRADED"
+
+
+MACRO_TRUSTED_DOMAINS = (
+    "reuters.com",
+    "bloomberg.com",
+    "ft.com",
+    "wsj.com",
+    "cnbc.com",
+    "oilprice.com",
+    "rbi.org.in",
+    "federalreserve.gov",
+    "economictimes.indiatimes.com",
+    "livemint.com",
+    "business-standard.com",
+    "moneycontrol.com",
+    "cnbctv18.com",
+    "ndtvprofit.com",
+    "informistmedia.com",
+)
+
+MACRO_TRUSTED_PUBLISHERS = (
+    "reuters",
+    "bloomberg",
+    "financial times",
+    "wall street journal",
+    "wsj",
+    "cnbc",
+    "oilprice",
+    "rbi",
+    "reserve bank of india",
+    "economic times",
+    "mint",
+    "livemint",
+    "business standard",
+    "moneycontrol",
+    "ndtv profit",
+    "informist",
+)
+
+MACRO_CAT_RULES = [
+    ("Geopolitics / Energy", re.compile(
+        r"(hormuz|iran|israel|middle\s+east|gulf|opec|brent|wti|crude|oil\s+price|oil\s+market|tanker|red\s+sea|shipping|"
+        r"ukraine|russia|venezuela|sanction|pipeline|lng\b|refiner|airstrike|missile|war\s+premium|energy\s+crisis)",
+        re.I,
+    )),
+    ("Tariffs / Trade", re.compile(
+        r"(tariff|trade\s+war|rare\s+earth|export\s+control|us-china|china\s+trade|semiconductor\s+(ban|sanction|export)|"
+        r"section\s+301|duties|customs\s+duty|supply\s+chain|embargo)",
+        re.I,
+    )),
+    ("Fed / Yields / FX", re.compile(
+        r"(federal\s+reserve|\bfed\b|fomc|powell|treasury\s+yield|10-year|bond\s+yield|\bcpi\b|\bpce\b|inflation|"
+        r"interest\s+rate|rate\s+hike|rate\s+cut|\brbi\b|mpc\b|repo\s+rate|rupee|usd/inr|dollar\s+index|\bdxy\b|forex\s+reserves|fii\s+outflow)",
+        re.I,
+    )),
+    ("Gold / Commodities", re.compile(
+        r"(gold\s+price|bullion|spot\s+gold|gold\s+futures|silver\s+price|copper|safe\s+haven|precious\s+metal|commodit)",
+        re.I,
+    )),
+]
+
+
+def classify_macro_headline(title: str) -> str:
+    t = title or ""
+    for cat, pat in MACRO_CAT_RULES:
+        if pat.search(t):
+            return cat
+    return "Global Macro"
+
+
+def _is_trusted_macro_source(src_name: str, src_href: str, link: str) -> bool:
+    blob_url = f"{src_href} {link}".lower()
+    if any(b in blob_url for b in BLOCKED_NEWS_DOMAINS):
+        return False
+    src_low = (src_name or "").lower()
+    if any(d in blob_url for d in MACRO_TRUSTED_DOMAINS):
+        return True
+    if any(p in src_low for p in MACRO_TRUSTED_PUBLISHERS):
+        return True
+    return False
+
+
+def fetch_geopolitics_macro_rss() -> tuple[list[dict], str]:
+    """
+    Fetch institutional Geopolitics, Energy, Central Bank & Commodities headlines:
+      - Direct RSS: OilPrice.com, Financial Times Markets, RBI Press Releases (macro-filtered)
+      - Compact Google News RSS across Reuters, Bloomberg, FT, WSJ, CNBC, OilPrice & Indian macro desks
+    """
+    now_dt = now_ist()
+    is_weekend = now_dt.weekday() in (5, 6, 0)
+    win_tag = "when:4d" if is_weekend else "when:3d"
+    max_hrs = 108 if is_weekend else 78
+    cutoff_dt = now_dt - timedelta(hours=max_hrs)
+
+    items = []
+    seen_urls = set()
+    ok_sources = 0
+
+    def _add_item(title: str, link: str, src_name: str, src_href: str, pub_dt: datetime | None, cat_hint: str = ""):
+        if not title or not link or link in seen_urls:
+            return
+        if not _is_trusted_macro_source(src_name, src_href, link):
+            return
+        if pub_dt is not None and pub_dt < cutoff_dt:
+            return
+        cat = classify_macro_headline(title)
+        if cat == "Global Macro" and cat_hint:
+            cat = cat_hint
+        seen_urls.add(link)
+        # Priority: Geopolitics/Energy & Fed/Yields first when tie-breaking dedup
+        desk_prio_type = "Global Wire" if any(k in f"{src_name} {src_href} {link}".lower() for k in ("reuters", "bloomberg", "ft.com", "financial times", "rbi")) else "Business Desk"
+        items.append({
+            "title": title,
+            "source": src_name or "Macro Wire",
+            "category": cat,
+            "desk_type": desk_prio_type,
+            "published": pub_dt.strftime("%Y-%m-%d %H:%M IST") if pub_dt else "",
+            "link": link,
+            "_ts": pub_dt.timestamp() if pub_dt else 0.0,
+        })
+
+    # 1. Direct cookie-free RSS feeds (OilPrice, FT Markets, RBI macro releases)
+    rss_sess = make_http_session(RSS_HEADERS)
+    direct_macro = [
+        ("OilPrice.com", "https://oilprice.com/rss/main", "https://oilprice.com", "Geopolitics / Energy", False),
+        ("Financial Times", "https://www.ft.com/markets?format=rss", "https://www.ft.com", "", True),
+        ("RBI", "https://rbi.org.in/pressreleases_rss.xml", "https://rbi.org.in", "Fed / Yields / FX", True),
+    ]
+    for d_name, d_url, d_href, cat_hint, require_cue in direct_macro:
+        xml_txt, st = _fetch_xml_text(rss_sess, d_url, timeout=16)
+        if st != "OK":
+            continue
+        ok_sources += 1
+        dfeed = feedparser.parse(xml_txt)
+        for entry in dfeed.entries[:35]:
+            raw_t = str(entry.get("title", "")).strip()
+            link = str(entry.get("link", "")).strip()
+            if not raw_t:
+                continue
+            if require_cue and classify_macro_headline(raw_t) == "Global Macro":
+                continue
+            pub_dt = _parse_rss_dt(entry)
+            _add_item(raw_t, link, d_name, d_href, pub_dt, cat_hint=cat_hint)
+
+    # 2. Targeted Google News RSS queries across top global & Indian macro wires
+    gnews_macro_specs = [
+        (f'("Strait of Hormuz" OR "Iran" OR "OPEC" OR "Brent" OR "crude oil" OR "sanctions" OR "Middle East") (site:reuters.com OR site:bloomberg.com OR site:ft.com OR site:oilprice.com) {win_tag}', "Geopolitics / Energy"),
+        (f'("Federal Reserve" OR "FOMC" OR "Treasury yield" OR "US CPI" OR "inflation" OR "dollar index" OR "RBI" OR "rupee") (site:reuters.com OR site:bloomberg.com OR site:ft.com OR site:cnbc.com) {win_tag}', "Fed / Yields / FX"),
+        (f'("tariffs" OR "trade war" OR "rare earth" OR "export controls" OR "US-China" OR "semiconductor") (site:reuters.com OR site:bloomberg.com OR site:ft.com OR site:wsj.com) {win_tag}', "Tariffs / Trade"),
+        (f'("gold prices" OR "crude oil" OR "rupee" OR "RBI" OR "FII" OR "Hormuz") (site:livemint.com OR site:economictimes.indiatimes.com OR site:business-standard.com OR site:cnbctv18.com) {win_tag}', ""),
+    ]
+    for q, cat_hint in gnews_macro_specs:
+        try:
+            url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl=en-IN&gl=IN&ceid=IN:en"
+            feed = feedparser.parse(url)
+            if feed.entries:
+                ok_sources += 1
+            for entry in feed.entries[:25]:
+                raw_t = str(entry.get("title", "")).strip()
+                link = str(entry.get("link", "")).strip()
+                if not raw_t:
+                    continue
+                clean_title, src_name, src_href = _extract_entry_source(entry, raw_t)
+                pub_dt = _parse_rss_dt(entry)
+                _add_item(clean_title, link, src_name, src_href, pub_dt, cat_hint=cat_hint)
+        except Exception as e:
+            print(f"[WARN] Macro RSS query error: {e}")
+
+    deduped = dedupe_similar_articles(items, jaccard_threshold=0.65)
+    deduped.sort(key=lambda x: x["_ts"], reverse=True)
+    for m in deduped:
+        m.pop("_ts", None)
+        m.pop("desk_type", None)
+    return deduped[:30], (f"OK({len(deduped)})" if ok_sources else "DEGRADED")
 
 
 TRUSTED_NEWS_DOMAINS = (
@@ -1164,12 +1840,22 @@ TRUSTED_NEWS_DOMAINS = (
     "businesstoday.in",
     "etnownews.com",
     "zeebiz.com",
+    "informistmedia.com",
+    "pulse.zerodha.com",
     # Global Institutional Wires
     "reuters.com",
     "bloomberg.com",
-    # Legal & Governance Red-Flag Desks
+    # Legal, Regulator & Credit Rating Desks
     "barandbench.com",
     "livelaw.in",
+    "sebi.gov.in",
+    "rbi.org.in",
+    "crisilratings.com",
+    "icra.in",
+    "careratings.com",
+    "indiaratings.co.in",
+    "the-ken.com",
+    "themorningcontext.com",
     # Hindi Business Desks
     "hindi.moneycontrol.com",
     "hindi.economictimes.com",
@@ -1197,12 +1883,23 @@ TRUSTED_NEWS_PUBLISHERS = (
     "business today",
     "et now",
     "zee business",
+    "informist",
+    "pulse by zerodha",
     "reuters",
     "bloomberg",
     "bar & bench",
     "bar and bench",
     "livelaw",
     "live law",
+    "sebi",
+    "rbi",
+    "crisil",
+    "icra",
+    "careedge",
+    "care ratings",
+    "india ratings",
+    "the ken",
+    "the morning context",
 )
 
 HINDI_NEWS_MARKERS = (
@@ -1219,17 +1916,34 @@ HINDI_NEWS_MARKERS = (
 LEGAL_DESK_MARKERS = (
     "barandbench.com",
     "livelaw.in",
+    "sebi.gov.in",
+    "rbi.org.in",
     "bar & bench",
     "bar and bench",
     "livelaw",
     "live law",
+    "enforcement",
+)
+
+RATING_DESK_MARKERS = (
+    "crisilratings.com",
+    "icra.in",
+    "careratings.com",
+    "indiaratings.co.in",
+    "crisil",
+    "icra",
+    "careedge",
+    "care ratings",
+    "india ratings",
 )
 
 GLOBAL_DESK_MARKERS = (
     "reuters.com",
     "bloomberg.com",
+    "informistmedia.com",
     "reuters",
     "bloomberg",
+    "informist",
 )
 
 BLOCKED_NEWS_DOMAINS = (
@@ -1303,15 +2017,109 @@ def _is_trusted_news_source(src_name: str, src_href: str, link: str) -> bool:
 def classify_news_desk(src_name: str, src_href: str, link: str, title: str = "", lang_hint: str = "EN") -> tuple[str, str]:
     """Return (lang, desk_type) where lang in {'EN','HI'} and desk_type categorizes signal desk."""
     blob = f"{src_name} {src_href} {link}".lower()
-    has_devanagari = bool(re.search(r"[ऀ-ॿ]", title or ""))
+    has_devanagari = bool(re.search(r"[\u0900-\u097F]", title or ""))
     lang = "HI" if (lang_hint == "HI" or has_devanagari or any(m in blob for m in HINDI_NEWS_MARKERS)) else "EN"
     if any(m in blob for m in LEGAL_DESK_MARKERS):
         return lang, "Legal / Red Flag"
+    if any(m in blob for m in RATING_DESK_MARKERS):
+        return lang, "Credit Rating"
     if any(m in blob for m in GLOBAL_DESK_MARKERS):
         return lang, "Global Wire"
     if lang == "HI":
         return "HI", "Hindi Desk"
     return "EN", "Business Desk"
+
+
+def _matches_stock_headline(title: str, symbol: str, company: str) -> bool:
+    """
+    Strictly verify a stock actually appears in the ARTICLE HEADLINE itself
+    (prevents Google's full-page/footer 'Latest Stories' matches from leaking in).
+    Extra strict for short 2–3 character tickers.
+    """
+    t = str(title or "").strip()
+    if not t:
+        return False
+    sym = clean_symbol(symbol)
+    t_norm = normalize_company(t)
+
+    # 1. Core multi-word or distinctive company name (e.g. 'abc industries' -> 'abc')
+    raw_c = re.sub(r"\([^)]*\)", " ", str(company or "")).strip()
+    raw_c = re.sub(r",?\s*\b(Limited|Ltd\.?|Private|Pvt\.?|PLC|Inc\.?)\b\.?", " ", raw_c, flags=re.I)
+    raw_c = re.sub(r"\s+", " ", raw_c).strip()
+    c_words = [w for w in raw_c.split() if len(w) >= 2]
+    # Full core company phrase (up to 3 words, keeping 'Industries' etc. when first token is short!)
+    if len(c_words) >= 2:
+        short_2w = f"{c_words[0]} {c_words[1]}".lower()
+        if len(short_2w) >= 6 and re.search(rf"\b{re.escape(short_2w)}\b", t.lower()):
+            return True
+    if len(t_norm) >= 3 and len(normalize_company(company)) >= 6:
+        comp_norm = normalize_company(company)
+        if re.search(rf"(?:^|\s){re.escape(comp_norm)}(?:$|\s)", t_norm):
+            return True
+
+    # 2. Exact ticker symbol match (strict case/word-boundary rules for short 2–3 letter tickers!)
+    if sym:
+        if len(sym) >= 4:
+            if re.search(rf"(?<![A-Za-z0-9]){re.escape(sym)}(?![A-Za-z0-9])", t, re.I):
+                return True
+        elif len(sym) in (2, 3):
+            # Must appear EXACT UPPERCASE with word boundary (not lowercase word or footer substring)
+            if re.search(rf"(?<![A-Za-z0-9]){re.escape(sym)}(?![A-Za-z0-9])", t):
+                # Reject common 2-3 letter English words unless paired with finance cue
+                ambiguous = {"IT", "ON", "UP", "IN", "AT", "TO", "GO", "NO", "OR", "AS", "BY", "BE", "IS", "OF", "ALL", "ONE", "NEW", "SUN", "OIL", "GAS", "RED", "MAX", "BEL"}
+                if sym not in ambiguous or re.search(r"(share|stock|q[1-4]|fy\d|result|order|target|rating|dividend|ltd|ind|corp|nse|bse|sebi)", t, re.I):
+                    return True
+    return False
+
+
+_DEDUP_STOP = {"the", "a", "an", "to", "of", "for", "in", "on", "at", "and", "or", "by", "from", "with", "as", "is", "are", "after", "over", "amid", "says", "report", "reports", "shares", "share", "stock", "stocks", "rs", "crore", "cr", "lakh"}
+_DESK_PRIORITY = {
+    "Legal / Red Flag": 0,
+    "Credit Rating": 1,
+    "Global Wire": 2,
+    "Business Desk": 3,
+    "Hindi Desk": 4,
+}
+
+
+def dedupe_similar_articles(items: list[dict], jaccard_threshold: float = 0.68) -> list[dict]:
+    """Collapse syndicated near-duplicate headlines (PTI/Reuters rewrites), keeping highest-tier desk."""
+    from difflib import SequenceMatcher
+
+    if len(items) <= 1:
+        return items
+
+    def _toks(title: str) -> set[str]:
+        words = re.findall(r"[a-z0-9\u0900-\u097f]{2,}", (title or "").lower())
+        return {w for w in words if w not in _DEDUP_STOP}
+
+    ordered = sorted(
+        items,
+        key=lambda x: (_DESK_PRIORITY.get(x.get("desk_type", "Business Desk"), 5), -(x.get("_ts") or 0.0)),
+    )
+    kept = []
+    kept_sigs = []
+    for it in ordered:
+        t_clean = re.sub(r"[^a-z0-9\u0900-\u097f ]", " ", (it.get("title") or "").lower()).strip()
+        toks = _toks(t_clean)
+        dup = False
+        for kt, ktoks in kept_sigs:
+            if t_clean == kt:
+                dup = True
+                break
+            if toks and ktoks:
+                inter = len(toks & ktoks)
+                union = len(toks | ktoks)
+                if union and (inter / union) >= jaccard_threshold:
+                    dup = True
+                    break
+            if len(t_clean) > 25 and len(kt) > 25 and SequenceMatcher(None, t_clean, kt).ratio() >= 0.80:
+                dup = True
+                break
+        if not dup:
+            kept.append(it)
+            kept_sigs.append((t_clean, toks))
+    return kept
 
 
 def _is_stale_quarter_result_headline(title: str, ref_dt: datetime) -> bool:
@@ -1347,33 +2155,56 @@ def fetch_broker_news_rss(watchlist: list[dict]) -> tuple[list[dict], str]:
     if not watchlist:
         return [], "EMPTY_WATCHLIST"
 
-    site_en_1 = "(site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com OR site:business-standard.com OR site:cnbctv18.com)"
-    site_en_2 = "(site:ndtvprofit.com OR site:thehindubusinessline.com OR site:financialexpress.com OR site:businesstoday.in OR site:etnownews.com OR site:zeebiz.com OR site:reuters.com OR site:bloomberg.com)"
-    site_legal = "(site:barandbench.com OR site:livelaw.in)"
-    site_hi = "(site:hindi.moneycontrol.com OR site:hindi.economictimes.com OR site:hindi.cnbctv18.com OR site:zeebiz.com/hindi)"
+    now_dt = now_ist()
+    # Widen lookback automatically on weekends/Mondays so Saturday/Sunday Media tabs stay rich
+    is_weekend = now_dt.weekday() in (5, 6, 0)
+    win_tag = "when:4d" if is_weekend else "when:3d"
+    max_hrs_std = 108 if is_weekend else 80
 
+    # Shorter 3–4 domain site: groups (avoids silent 0-result truncation on Google News RSS!)
     query_specs = [
-        (f'("target price" OR "initiates coverage" OR "upgrade" OR "downgrade" OR "buy rating" OR "brokerage") {site_en_1} when:2d', "en-IN", "IN:en", "EN", 54),
-        (f'("order win" OR "bagged order" OR "earnings" OR "dividend" OR "buyback" OR "acquisition" OR "capex") {site_en_1} when:2d', "en-IN", "IN:en", "EN", 54),
-        (f'("target price" OR "brokerage" OR "upgrade" OR "order win" OR "earnings" OR "dividend" OR "acquisition" OR "block deal") {site_en_2} when:2d', "en-IN", "IN:en", "EN", 54),
-        (f'("SEBI" OR "NCLT" OR "NCLAT" OR "GST" OR "penalty" OR "insolvency" OR "probe" OR "show cause") {site_legal} when:5d', "en-IN", "IN:en", "EN", 130),
-        (f'("target price" OR "brokerage" OR "order" OR "dividend" OR "results" OR "share" OR "stock") {site_hi} when:2d', "hi", "IN:hi", "HI", 54),
+        (f'("target price" OR "upgrade" OR "downgrade" OR "buy rating" OR "brokerage") (site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com) {win_tag}', "en-IN", "IN:en", "EN", max_hrs_std),
+        (f'("order win" OR "earnings" OR "dividend" OR "buyback" OR "acquisition" OR "capex") (site:moneycontrol.com OR site:business-standard.com OR site:cnbctv18.com) {win_tag}', "en-IN", "IN:en", "EN", max_hrs_std),
+        (f'("target price" OR "order" OR "results" OR "block deal" OR "acquisition" OR "rating") (site:ndtvprofit.com OR site:thehindubusinessline.com OR site:financialexpress.com) {win_tag}', "en-IN", "IN:en", "EN", max_hrs_std),
+        (f'("target price" OR "order" OR "results" OR "upgrade" OR "downgrade" OR "share") (site:businesstoday.in OR site:etnownews.com OR site:zeebiz.com) {win_tag}', "en-IN", "IN:en", "EN", max_hrs_std),
+        (f'("India" OR "NSE" OR "BSE" OR "SEBI" OR "acquisition" OR "block deal") (site:reuters.com OR site:bloomberg.com OR site:informistmedia.com) when:5d', "en-IN", "IN:en", "EN", 130),
+        (f'("SEBI" OR "NCLT" OR "NCLAT" OR "GST" OR "penalty" OR "CBI" OR "ED" OR "SFIO" OR "fraud" OR "insolvency") (site:barandbench.com OR site:livelaw.in) when:7d', "en-IN", "IN:en", "EN", 175),
+        (f'("target price" OR "order" OR "dividend" OR "results" OR "share") (site:hindi.moneycontrol.com OR site:hindi.economictimes.com OR site:hindi.cnbctv18.com OR site:zeebiz.com/hindi) {win_tag}', "hi", "IN:hi", "HI", max_hrs_std),
     ]
 
-    now_dt = now_ist()
     matches = []
-    seen = set()
-    common_words = {"TOTAL", "IDEA", "POWER", "INDIA", "STEEL", "BANK", "ENERGY", "SOLAR", "METRO", "TREND", "PRIME"}
-    match_tokens = []
-    for w in watchlist:
-        toks = []
-        if len(w["symbol"]) >= 4 and w["symbol"] not in common_words:
-            toks.append(w["symbol"].lower())
-        norm = normalize_company(w["company"])
-        if len(norm) >= 6:
-            toks.append(norm)
-        if toks:
-            match_tokens.append((w, toks))
+    seen_urls = set()
+
+    def _try_match_entry(raw_title: str, link: str, src_name: str, src_href: str, pub_dt: datetime | None, lang_hint: str, cutoff_dt: datetime):
+        if not raw_title or link in seen_urls:
+            return
+        if not _is_trusted_news_source(src_name, src_href, link):
+            return
+        if pub_dt is not None and pub_dt < cutoff_dt:
+            return
+        if _is_stale_quarter_result_headline(raw_title, now_dt):
+            return
+        hit_w = None
+        for w in watchlist:
+            if _matches_stock_headline(raw_title, w["symbol"], w.get("company", "")):
+                hit_w = w
+                break
+        if not hit_w:
+            return
+        seen_urls.add(link)
+        lang, desk_type = classify_news_desk(src_name, src_href, link, raw_title, lang_hint=lang_hint)
+        pub_disp = pub_dt.strftime("%Y-%m-%d %H:%M IST") if pub_dt else ""
+        matches.append({
+            "symbol": hit_w["symbol"],
+            "company": hit_w["company"] or hit_w["symbol"],
+            "title": raw_title,
+            "source": src_name or desk_type,
+            "lang": lang,
+            "desk_type": desk_type,
+            "published": pub_disp,
+            "link": link,
+            "_ts": pub_dt.timestamp() if pub_dt else 0.0,
+        })
 
     try:
         for q, hl_param, ceid_param, lang_hint, max_hrs in query_specs:
@@ -1381,61 +2212,35 @@ def fetch_broker_news_rss(watchlist: list[dict]) -> tuple[list[dict], str]:
             feed = feedparser.parse(url)
             cutoff_dt = now_dt - timedelta(hours=max_hrs)
             for entry in feed.entries[:65]:
-                raw_title = str(entry.get("title", "")).strip()
+                raw_t = str(entry.get("title", "")).strip()
                 link = str(entry.get("link", "")).strip()
-                if not raw_title:
-                    continue
-
-                clean_title, src_name, src_href = _extract_entry_source(entry, raw_title)
-                if not _is_trusted_news_source(src_name, src_href, link):
-                    continue
-
+                clean_title, src_name, src_href = _extract_entry_source(entry, raw_t)
                 pub_dt = _parse_rss_dt(entry)
-                if pub_dt is not None and pub_dt < cutoff_dt:
-                    continue
+                _try_match_entry(clean_title, link, src_name, src_href, pub_dt, lang_hint, cutoff_dt)
 
-                if _is_stale_quarter_result_headline(clean_title, now_dt):
-                    continue
+        # Direct cookie-free RSS backups: Mint Markets + Pulse by Zerodha
+        rss_sess = make_http_session(RSS_HEADERS)
+        direct_feeds = [
+            ("Mint Markets", "https://www.livemint.com/rss/markets", "https://www.livemint.com"),
+            ("Pulse by Zerodha", "https://pulse.zerodha.com/feed.xml", "https://pulse.zerodha.com"),
+        ]
+        cutoff_dir = now_dt - timedelta(hours=max_hrs_std)
+        for d_name, d_url, d_href in direct_feeds:
+            xml_txt, st = _fetch_xml_text(rss_sess, d_url, timeout=15)
+            if st != "OK":
+                continue
+            dfeed = feedparser.parse(xml_txt)
+            for entry in dfeed.entries[:50]:
+                raw_t = str(entry.get("title", "")).strip()
+                link = str(entry.get("link", "")).strip()
+                pub_dt = _parse_rss_dt(entry)
+                _try_match_entry(raw_t, link, d_name, d_href, pub_dt, "EN", cutoff_dir)
 
-                dedup_key = re.sub(r"[^a-z0-9\u0900-\u097f]", "", clean_title.lower())[:70]
-                if dedup_key in seen:
-                    continue
-
-                t_low = clean_title.lower()
-                t_norm = normalize_company(clean_title)
-                hit_w = None
-                for w, toks in match_tokens:
-                    for tok in toks:
-                        if " " in tok:
-                            if tok in t_norm:
-                                hit_w = w
-                                break
-                        elif re.search(rf"\b{re.escape(tok)}\b", t_low):
-                            hit_w = w
-                            break
-                    if hit_w:
-                        break
-                if hit_w:
-                    seen.add(dedup_key)
-                    lang, desk_type = classify_news_desk(src_name, src_href, link, clean_title, lang_hint=lang_hint)
-                    pub_disp = pub_dt.strftime("%Y-%m-%d %H:%M IST") if pub_dt else str(entry.get("published", "")).strip()
-                    sort_ts = pub_dt.timestamp() if pub_dt else 0.0
-                    matches.append({
-                        "symbol": hit_w["symbol"],
-                        "company": hit_w["company"] or hit_w["symbol"],
-                        "title": clean_title,
-                        "source": src_name or desk_type,
-                        "lang": lang,
-                        "desk_type": desk_type,
-                        "published": pub_disp,
-                        "link": link,
-                        "_ts": sort_ts,
-                    })
-
-        matches.sort(key=lambda x: x["_ts"], reverse=True)
-        for m in matches:
+        deduped = dedupe_similar_articles(matches, jaccard_threshold=0.68)
+        deduped.sort(key=lambda x: x["_ts"], reverse=True)
+        for m in deduped:
             m.pop("_ts", None)
-        return matches[:50], "OK"
+        return deduped[:50], f"OK({len(deduped)})"
     except Exception as e:
         print(f"[WARN] Broker news RSS failed: {e}")
         return [], "DEGRADED"
@@ -1646,12 +2451,29 @@ def build_and_send_telegram(mode: str, payload: dict, new_high_filings: list[dic
     ]
 
     if mode in ("morning", "weekly") and payload["global_macro"]:
-        lines.append("<b>🌍 Global Macro (1D / 5D)</b>")
+        reg = payload.get("macro_regime") or {}
+        if reg.get("level") in ("SHOCK", "CAUTION"):
+            lines.append(f"<b>⚠️ Macro Regime: {reg.get('label', '')}</b>")
+            if reg.get("triggers"):
+                lines.append(f"<i>{' · '.join(reg['triggers'][:4])}</i>")
+            lines.append("")
+        lines.append("<b>🌍 Global Macro &amp; Shock Gauges</b>")
+        tg_names = ("Brent Crude", "Gold Futures", "US 10Y Yield", "US Dollar (DXY)", "USD / INR", "India VIX", "S&P 500", "Nasdaq Comp", "Nikkei 225", "Nifty 50")
         for m in payload["global_macro"]:
-            if m["name"] in ("S&P 500", "Nasdaq Comp", "Euro Stoxx 50", "Shanghai Comp", "Nikkei 225", "KOSPI", "FTSE 100", "Nifty 50", "USD / INR", "Brent Crude"):
-                ico = "🟢" if m["chg_1d"] >= 0 else "🔴"
-                lines.append(f"{ico} {m['name']}: {m['chg_1d']:+.2f}% (5d {m['chg_5d']:+.1f}%)")
+            if m["name"] in tg_names:
+                if m.get("unit") == "%" and m.get("chg_bps") is not None:
+                    ico = "🔺" if m["chg_bps"] >= 0 else "🔻"
+                    lines.append(f"{ico} {m['name']}: {m['last']:.2f}% ({m['chg_bps']:+.0f} bps)")
+                else:
+                    ico = "🟢" if m["chg_1d"] >= 0 else "🔴"
+                    u = m.get("unit", "")
+                    lines.append(f"{ico} {m['name']}: {u}{m['last']:.2f} ({m['chg_1d']:+.2f}%, 5d {m['chg_5d']:+.1f}%)")
         lines.append("")
+        if payload.get("macro_news"):
+            lines.append("<b>🌐 Geopolitics &amp; Central Bank Wire</b>")
+            for mn in payload["macro_news"][:4]:
+                lines.append(f"• [{mn['category']}] {mn['title'][:95]} <i>({mn['source']})</i>")
+            lines.append("")
 
     if new_high_filings:
         lines.append(f"<b>🏛️ New High-Signal Filings ({len(new_high_filings)})</b>")
@@ -1699,12 +2521,12 @@ def build_and_send_telegram(mode: str, payload: dict, new_high_filings: list[dic
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Standalone Equity Research & Filings Terminal v1.6")
+    parser = argparse.ArgumentParser(description="Standalone Equity Research & Filings Terminal v1.8")
     parser.add_argument("--mode", choices=["morning", "midday", "evening", "weekly"], default="evening")
     parser.add_argument("--no-telegram", action="store_true")
     args = parser.parse_args()
 
-    print(f"=== Standalone Research Terminal v1.6 [{args.mode.upper()}] @ {now_ist_str()} ===")
+    print(f"=== Standalone Research Terminal v1.8 [{args.mode.upper()}] @ {now_ist_str()} ===")
     watchlist = load_watchlist()
     print(f"[INFO] Loaded {len(watchlist)} symbols from watchlist.csv.")
 
@@ -1716,7 +2538,9 @@ def main():
         except Exception as e:
             print(f"[WARN] Could not init BSE client: {e}")
 
-    http_sess = make_http_session(BSE_HEADERS, warm_url="https://www.bseindia.com/")
+    prev_out = load_json(OUT_JSON, {})
+    today_date = now_ist().date()
+    http_sess = make_http_session(BSE_API_HEADERS, warm_url="https://www.bseindia.com/corporates/ann.html", impersonate="chrome")
 
     try:
         refresh_bse_scrip_map(watchlist, bse_client, http_sess)
@@ -1741,24 +2565,95 @@ def main():
         if BSE_TMP_DIR.exists():
             shutil.rmtree(BSE_TMP_DIR, ignore_errors=True)
 
+    # Anti-403 XML RSS Fallback Layer (BSE announcements.xml + cookie-free NSE public XML RSS pack)
+    st_nse_rss = "SKIPPED"
+    nse_rss_notices = []
+    if st_ann != "OK" or st_res not in ("OK", "OK_FROM_FILINGS"):
+        print(f"[INFO] BSE API status (ann={st_ann}, act={st_act}, res={st_res}) — engaging official XML RSS fallbacks...")
+        bse_rss_filings, st_bse_rss = fetch_bse_announcements_rss(http_sess, watchlist)
+        nse_rss_filings, nse_rss_res, nse_rss_notices, st_nse_rss = fetch_nse_rss_pack(watchlist)
+        extra_f = bse_rss_filings + nse_rss_filings
+        if extra_f:
+            seen_fids = {f["news_id"] for f in filings}
+            for ef in extra_f:
+                if ef["news_id"] not in seen_fids:
+                    filings.append(ef)
+                    seen_fids.add(ef["news_id"])
+            if st_ann != "OK":
+                st_ann = f"RSS_FALLBACK({st_ann})"
+        if nse_rss_res:
+            seen_rk = {(r["symbol"], r["meeting_date"]) for r in results_cal}
+            for rr in nse_rss_res:
+                if (rr["symbol"], rr["meeting_date"]) not in seen_rk:
+                    results_cal.append(rr)
+                    seen_rk.add((rr["symbol"], rr["meeting_date"]))
+            if st_res != "OK":
+                st_res = f"NSE_RSS({st_res})"
+
     # Supplement with NSE-only stocks (e.g., stocks listed exclusively on NSE)
     nse_filings, nse_actions, st_nse_only = fetch_nse_only_updates(watchlist, days_back=days_back)
     if nse_filings:
-        filings = filings + nse_filings
-        high_f = sorted([m for m in filings if m["high_signal"]], key=lambda x: x["timestamp"], reverse=True)
-        rout_f = sorted([m for m in filings if not m["high_signal"]], key=lambda x: x["timestamp"], reverse=True)
-        filings = high_f + rout_f
+        seen_fids = {f["news_id"] for f in filings}
+        for nf in nse_filings:
+            if nf["news_id"] not in seen_fids:
+                filings.append(nf)
+                seen_fids.add(nf["news_id"])
     if nse_actions:
         corp_actions = corp_actions + nse_actions
 
+    # Smart Cache Retention: never wipe upcoming corp actions / results / recent filings on transient HTTP_403!
+    if st_act != "OK" and not corp_actions:
+        cached_act = []
+        for a in prev_out.get("corporate_actions", []):
+            ex_d = parse_any_date(a.get("ex_date", ""))
+            if ex_d is None or ex_d >= today_date:
+                cached_act.append(a)
+        if cached_act:
+            corp_actions = cached_act
+            st_act = f"CACHED_FALLBACK({st_act})"
+
+    if st_res not in ("OK", "OK_FROM_FILINGS") and len(results_cal) < len(prev_out.get("results_calendar", [])):
+        seen_rk = {(r["symbol"], r["meeting_date"]) for r in results_cal}
+        kept_cache = 0
+        for r in prev_out.get("results_calendar", []):
+            md = parse_any_date(r.get("meeting_date", ""))
+            if md is None or md >= today_date:
+                if (r["symbol"], r["meeting_date"]) not in seen_rk:
+                    results_cal.append(r)
+                    seen_rk.add((r["symbol"], r["meeting_date"]))
+                    kept_cache += 1
+        if kept_cache and str(st_res).startswith("HTTP_"):
+            st_res = f"CACHED_FALLBACK({st_res})"
+
+    if str(st_ann).startswith(("HTTP_", "RSS_FALLBACK")) and len(filings) == 0:
+        cutoff_keep = (today_date - timedelta(days=4)).strftime("%Y-%m-%d")
+        cached_f = [f for f in prev_out.get("filings", []) if str(f.get("timestamp", ""))[:10] >= cutoff_keep]
+        if cached_f:
+            filings = cached_f
+            st_ann = f"CACHED_FALLBACK({st_ann})"
+
+    # Final filing sort: high-signal newest first, then routine newest first
+    high_f = sorted([m for m in filings if m.get("high_signal")], key=lambda x: x.get("timestamp", ""), reverse=True)
+    rout_f = sorted([m for m in filings if not m.get("high_signal")], key=lambda x: x.get("timestamp", ""), reverse=True)
+    filings = high_f + rout_f
+
+    # Official BSE Notices + NSE Circulars + SEBI/RBI Regulator RSS
     notices, st_not = fetch_bse_notices_rss(http_sess, watchlist)
-    global_macro, st_mac = fetch_global_macro()
+    reg_notices, st_reg = fetch_regulator_rss(http_sess, watchlist)
+    seen_nids = {n["notice_id"] for n in notices}
+    for n in (reg_notices + nse_rss_notices):
+        if n["notice_id"] not in seen_nids:
+            notices.append(n)
+            seen_nids.add(n["notice_id"])
+
+    global_macro, macro_regime, st_mac = fetch_global_macro()
+    macro_news, st_mnews = fetch_geopolitics_macro_rss() if args.mode in ("evening", "weekly", "morning") else ([], "SKIPPED_MIDDAY")
     broker_news, st_brk = fetch_broker_news_rss(watchlist) if args.mode in ("evening", "weekly", "morning") else ([], "SKIPPED_MIDDAY")
     yt_videos, st_yt = fetch_youtube_feeds(watchlist) if args.mode in ("evening", "weekly", "morning") else ([], "SKIPPED_MIDDAY")
     weekly_summary = compute_weekly_movers(watchlist) if args.mode == "weekly" else None
-
-    prev_out = load_json(OUT_JSON, {})
     if args.mode == "midday":
+        if not macro_news:
+            macro_news = prev_out.get("macro_news", [])
         if not broker_news:
             broker_news = prev_out.get("broker_news", [])
         if not yt_videos:
@@ -1789,22 +2684,29 @@ def main():
         "bse_actions": st_act,
         "bse_results": st_res,
         "bse_notices": st_not,
+        "nse_rss": st_nse_rss,
+        "regulator_rss": st_reg,
         "nse_only": st_nse_only,
         "global_macro": st_mac,
+        "macro_news": st_mnews,
         "broker_news": st_brk,
         "youtube": st_yt,
     }
     degraded = [k for k, v in sources_status.items() if str(v).startswith("HTTP_") or v == "DEGRADED"]
+    cached_fb = [k for k, v in sources_status.items() if "CACHED_FALLBACK" in str(v) or "RSS_FALLBACK" in str(v)]
     if not watchlist:
         health = {
             "status": "EMPTY_WATCHLIST",
             "message": "Watchlist is empty. Use the Watchlist tab to add stocks or bulk upload a CSV/XLSX file.",
             "sources": sources_status,
         }
-    elif degraded:
+    elif degraded or cached_fb:
+        flagged = sorted(set(degraded + cached_fb))
+        status_lbl = "PARTIAL_CACHED" if cached_fb and not any(k in ("global_macro", "broker_news") for k in degraded) else "DEGRADED"
+        note = "Using BSE/NSE/SEBI/RBI XML RSS + last valid cached calendar while BSE API returns 403 from cloud IP." if any("403" in str(sources_status[k]) for k in flagged) else "Check Actions log if persistent."
         health = {
-            "status": "DEGRADED",
-            "message": f"Feed warning on {', '.join(degraded)} ({', '.join(f'{k}={sources_status[k]}' for k in degraded)}) — check Actions log if persistent.",
+            "status": status_lbl,
+            "message": f"Partial fallback on {', '.join(flagged)} ({', '.join(f'{k}={sources_status[k]}' for k in flagged)}) — {note}",
             "sources": sources_status,
         }
     else:
@@ -1825,6 +2727,8 @@ def main():
             "health": health,
         },
         "global_macro": global_macro,
+        "macro_regime": macro_regime,
+        "macro_news": macro_news[:30],
         "filings": filings[:200],
         "corporate_actions": corp_actions[:100],
         "results_calendar": results_cal[:100],
